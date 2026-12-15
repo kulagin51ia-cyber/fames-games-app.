@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -7,6 +8,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#100d1c">
 <title>FAMES GAMES</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:25px 16px 40px;background:#100d1c;color:white;font-family:Arial,sans-serif}
@@ -33,8 +37,10 @@ header{text-align:center;padding:25px 0 30px}
 footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 </style>
 </head>
+
 <body>
 <main class="container">
+
 <header>
 <div class="logo">FAMES <span>GAMES</span></div>
 <div class="subtitle">PLAY • COMPETE • WIN</div>
@@ -90,6 +96,30 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 </div>
 
 <footer>FAMES GAMES © 2026</footer>
+
 </main>
+
+<script>
+const tg = window.Telegram?.WebApp;
+
+if (tg) {
+    tg.ready();
+    tg.expand();
+
+    tg.setHeaderColor("#100d1c");
+    tg.setBackgroundColor("#100d1c");
+
+    tg.BackButton.show();
+
+    tg.BackButton.onClick(() => {
+        if (window.location.pathname.endsWith("home.html")) {
+            tg.close();
+        } else {
+            window.location.href = "home.html";
+        }
+    });
+}
+</script>
+
 </body>
 </html>
