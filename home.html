@@ -1,98 +1,226 @@
 
 
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100d1c">
 <title>FAMES GAMES</title>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:25px 16px 40px;background:#100d1c;color:white;font-family:Arial,sans-serif}
-.container{max-width:520px;margin:auto}
-header{text-align:center;padding:25px 0 30px}
-.logo{font-size:36px;font-weight:900;letter-spacing:1px}
-.logo span{color:#a78bfa}
-.subtitle{color:#958ba8;font-size:11px;letter-spacing:4px;margin-top:9px}
-.welcome{background:linear-gradient(135deg,#302047,#191426);border:1px solid #55406f;border-radius:20px;padding:24px;margin-bottom:25px}
-.welcome h1{font-size:24px;margin:0 0 10px}
-.welcome p{color:#c1b6d0;line-height:1.5;font-size:14px;margin:0}
-.section-title{font-size:19px;margin:28px 0 14px}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.game{display:block;text-decoration:none;color:white;background:#1d1929;border:1px solid #393047;border-radius:17px;padding:18px 14px;min-height:150px;transition:.2s}
-.game:active{transform:scale(.97)}
-.game .emoji{font-size:34px;margin-bottom:13px}
-.game h3{font-size:15px;margin:0 0 7px}
-.game p{font-size:12px;color:#a99fb9;margin:0;line-height:1.4}
-.tag{display:inline-block;margin-top:12px;padding:5px 9px;border-radius:20px;background:#382b50;color:#cbb6fa;font-size:10px}
-.soon{opacity:.65}
-.feature{background:#1d1929;border:1px solid #393047;border-radius:17px;padding:19px;margin-top:12px}
-.feature h3{margin:0 0 7px;font-size:16px}
-.feature p{margin:0;color:#a99fb9;font-size:13px;line-height:1.5}
-footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background: #100d1c;
+}
+
+body {
+    margin: 0;
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+    background: #100d1c;
+    color: white;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 520px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 25px 0 30px;
+}
+
+.logo {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: 1px;
+}
+
+.logo span {
+    color: #a78bfa;
+}
+
+.subtitle {
+    color: #958ba8;
+    font-size: 11px;
+    letter-spacing: 4px;
+    margin-top: 9px;
+}
+
+.welcome {
+    background: linear-gradient(135deg,#302047,#191426);
+    border: 1px solid #55406f;
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 24px;
+    margin: 0 0 10px;
+}
+
+.welcome p {
+    color: #c1b6d0;
+    line-height: 1.5;
+    font-size: 14px;
+    margin: 0;
+}
+
+.section-title {
+    font-size: 19px;
+    margin: 28px 0 14px;
+}
+
+.games {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.game {
+    display: block;
+    text-decoration: none;
+    color: white;
+    background: #1d1929;
+    border: 1px solid #393047;
+    border-radius: 17px;
+    padding: 18px 14px;
+    min-height: 150px;
+    transition: .2s;
+}
+
+.game:active {
+    transform: scale(.97);
+}
+
+.game .emoji {
+    font-size: 34px;
+    margin-bottom: 13px;
+}
+
+.game h3 {
+    font-size: 15px;
+    margin: 0 0 7px;
+}
+
+.game p {
+    font-size: 12px;
+    color: #a99fb9;
+    margin: 0;
+    line-height: 1.4;
+}
+
+.tag {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #382b50;
+    color: #cbb6fa;
+    font-size: 10px;
+}
+
+.soon {
+    opacity: .65;
+}
+
+.feature {
+    background: #1d1929;
+    border: 1px solid #393047;
+    border-radius: 17px;
+    padding: 19px;
+    margin-top: 12px;
+}
+
+.feature h3 {
+    margin: 0 0 7px;
+    font-size: 16px;
+}
+
+.feature p {
+    margin: 0;
+    color: #a99fb9;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+footer {
+    text-align: center;
+    color: #756b83;
+    font-size: 11px;
+    margin-top: 35px;
+}
 </style>
 </head>
 
 <body>
+
 <main class="container">
 
 <header>
-<div class="logo">FAMES <span>GAMES</span></div>
-<div class="subtitle">PLAY • COMPETE • WIN</div>
+    <div class="logo">FAMES <span>GAMES</span></div>
+    <div class="subtitle">PLAY • COMPETE • WIN</div>
 </header>
 
 <section class="welcome">
-<h1>Добро пожаловать! 🎮</h1>
-<p>Играй в любимые игры, соревнуйся с друзьями и становись лучшим игроком FAMES GAMES.</p>
+    <h1>Добро пожаловать! 🎮</h1>
+    <p>Играй в любимые игры, соревнуйся с друзьями и становись лучшим игроком FAMES GAMES.</p>
 </section>
 
 <h2 class="section-title">🎯 Наши игры</h2>
 
 <div class="games">
+
 <a class="game" href="index.html">
-<div class="emoji">❌</div>
-<h3>Крестики-нолики</h3>
-<p>Сразись с компьютером</p>
-<span class="tag">Играть</span>
+    <div class="emoji">❌</div>
+    <h3>Крестики-нолики</h3>
+    <p>Сразись с компьютером</p>
+    <span class="tag">Играть</span>
 </a>
 
 <a class="game" href="checkers.html">
-<div class="emoji">♟️</div>
-<h3>Шашки</h3>
-<p>Классическая настольная игра</p>
-<span class="tag">Играть</span>
+    <div class="emoji">♟️</div>
+    <h3>Шашки</h3>
+    <p>Классическая настольная игра</p>
+    <span class="tag">Играть</span>
 </a>
 
 <div class="game soon">
-<div class="emoji">🚢</div>
-<h3>Морской бой</h3>
-<p>Сражения на морском поле</p>
-<span class="tag">Скоро</span>
+    <div class="emoji">🚢</div>
+    <h3>Морской бой</h3>
+    <p>Сражения на морском поле</p>
+    <span class="tag">Скоро</span>
 </div>
 
 <div class="game soon">
-<div class="emoji">🃏</div>
-<h3>Карточные игры</h3>
-<p>Сыграй в любимые карточные игры</p>
-<span class="tag">Скоро</span>
+    <div class="emoji">🃏</div>
+    <h3>Карточные игры</h3>
+    <p>Сыграй в любимые карточные игры</p>
+    <span class="tag">Скоро</span>
 </div>
+
 </div>
 
 <h2 class="section-title">🏆 Возможности платформы</h2>
 
 <div class="feature">
-<h3>🏆 Турниры</h3>
-<p>Соревнования между игроками, турнирные сетки и таблицы результатов. Скоро.</p>
+    <h3>🏆 Турниры</h3>
+    <p>Соревнования между игроками, турнирные сетки и таблицы результатов. Скоро.</p>
 </div>
 
 <div class="feature">
-<h3>👤 Профиль игрока</h3>
-<p>Личная статистика, победы, достижения и рейтинг. Скоро.</p>
+    <h3>👤 Профиль игрока</h3>
+    <p>Личная статистика, победы, достижения и рейтинг. Скоро.</p>
 </div>
 
 <footer>FAMES GAMES © 2026</footer>
@@ -100,26 +228,53 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 </main>
 
 <script>
-const tg = window.Telegram?.WebApp;
+(function () {
+    const tg = window.Telegram && window.Telegram.WebApp;
 
-if (tg) {
+    if (!tg) return;
+
     tg.ready();
     tg.expand();
+
+    if (typeof tg.requestFullscreen === "function") {
+        try {
+            tg.requestFullscreen();
+        } catch (e) {
+            console.log("Fullscreen unavailable", e);
+        }
+    }
 
     tg.setHeaderColor("#100d1c");
     tg.setBackgroundColor("#100d1c");
 
-    tg.BackButton.show();
+    const isHome = () => {
+        const path = window.location.pathname;
+        return path === "/" || path.endsWith("/home.html");
+    };
+
+    function syncBackButton() {
+        if (isHome()) {
+            tg.BackButton.hide();
+        } else {
+            tg.BackButton.show();
+        }
+    }
 
     tg.BackButton.onClick(() => {
-        if (window.location.pathname.endsWith("home.html")) {
-            tg.close();
-        } else {
+        if (!isHome()) {
             window.location.href = "home.html";
+        } else {
+            tg.close();
         }
     });
-}
+
+    syncBackButton();
+
+    window.addEventListener("pageshow", syncBackButton);
+})();
 </script>
 
 </body>
 </html>
+
+
