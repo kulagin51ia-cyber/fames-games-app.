@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -35,6 +36,7 @@ h2{font-size:23px;margin:0 0 8px}
 .score strong{display:block;font-size:22px;margin-bottom:5px}
 .score small{color:#a99fb9;font-size:11px}
 .secondary{width:100%;background:#292237;color:white;border:1px solid #514266;border-radius:12px;padding:13px;cursor:pointer}
+.note{font-size:11px;color:#827790;text-align:center;margin-top:12px}
 footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 </style>
 </head>
@@ -66,12 +68,13 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 </div>
 
 <div class="panel">
-<div class="label">СТАТИСТИКА</div>
+<div class="label">ТВОЯ СТАТИСТИКА</div>
 <div class="score">
 <div><strong id="wins">0</strong><small>Победы</small></div>
 <div><strong id="draws">0</strong><small>Ничьи</small></div>
 <div><strong id="losses">0</strong><small>Поражения</small></div>
 </div>
+<div class="note">Статистика сохраняется на этом устройстве</div>
 <div class="actions">
 <button class="secondary" id="resetScore">Сбросить статистику</button>
 </div>
@@ -82,14 +85,44 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 <script>
 const boardEl=document.getElementById("board");
 const statusEl=document.getElementById("status");
+
 let board=Array(9).fill("");
 let active=true;
 let difficulty="easy";
-let score={wins:0,draws:0,losses:0};
 let thinking=false;
 let timer=null;
 
-const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const STORAGE_KEY="fames_tictactoe_stats";
+
+function loadScore(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(saved&&Number.isInteger(saved.wins)&&Number.isInteger(saved.draws)&&Number.isInteger(saved.losses)){
+   return {
+    wins:Math.max(0,saved.wins),
+    draws:Math.max(0,saved.draws),
+    losses:Math.max(0,saved.losses)
+   };
+  }
+ }catch(e){}
+ return {wins:0,draws:0,losses:0};
+}
+
+let score=loadScore();
+
+function saveScore(){
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(score));
+ }catch(e){
+  console.warn("Не удалось сохранить статистику",e);
+ }
+}
+
+const lines=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
 
 function winner(b){
  for(const [a,c,d] of lines){
@@ -119,14 +152,26 @@ function updateScore(){
 function finish(result){
  active=false;
  thinking=false;
- if(result==="X"){statusEl.textContent="🏆 Ты победил!";score.wins++;}
- else if(result==="O"){statusEl.textContent="🤖 Компьютер победил!";score.losses++;}
- else{statusEl.textContent="🤝 Ничья!";score.draws++;}
+
+ if(result==="X"){
+  statusEl.textContent="🏆 Ты победил!";
+  score.wins++;
+ }else if(result==="O"){
+  statusEl.textContent="🤖 Компьютер победил!";
+  score.losses++;
+ }else{
+  statusEl.textContent="🤝 Ничья!";
+  score.draws++;
+ }
+
+ saveScore();
  updateScore();
  render();
 }
 
-function available(b){return b.map((v,i)=>v?null:i).filter(v=>v!==null);}
+function available(b){
+ return b.map((v,i)=>v?null:i).filter(v=>v!==null);
+}
 
 function winningMove(b,mark){
  for(const i of available(b)){
@@ -139,37 +184,55 @@ function winningMove(b,mark){
 
 function playerMove(i){
  if(!active||thinking||board[i])return;
+
  board[i]="X";
  const result=winner(board);
- if(result){render();finish(result);return;}
+
+ if(result){
+  finish(result);
+  return;
+ }
+
  thinking=true;
  statusEl.textContent="🤖 Компьютер думает...";
  render();
+
  timer=setTimeout(computerMove,450);
 }
 
 function computerMove(){
  if(!active)return;
+
  let move=null;
+
  if(difficulty==="easy"){
   const empty=available(board);
   move=empty[Math.floor(Math.random()*empty.length)];
  }else{
   move=winningMove(board,"O");
   if(move===null)move=winningMove(board,"X");
+
   if(move===null&&board[4]==="")move=4;
+
   if(move===null){
    const corners=[0,2,6,8].filter(i=>board[i]==="");
    if(corners.length)move=corners[Math.floor(Math.random()*corners.length)];
   }
+
   if(move===null){
    const empty=available(board);
    move=empty[Math.floor(Math.random()*empty.length)];
   }
  }
+
  if(move!==null)board[move]="O";
+
  const result=winner(board);
- if(result){finish(result);return;}
+ if(result){
+  finish(result);
+  return;
+ }
+
  thinking=false;
  active=true;
  statusEl.textContent="Твой ход — ❌";
@@ -178,6 +241,8 @@ function computerMove(){
 
 function newGame(){
  if(timer)clearTimeout(timer);
+ timer=null;
+
  board=Array(9).fill("");
  active=true;
  thinking=false;
@@ -202,7 +267,10 @@ document.getElementById("medium").addEventListener("click",()=>{
 });
 
 document.getElementById("resetScore").addEventListener("click",()=>{
+ if(!confirm("Точно сбросить всю статистику?"))return;
+
  score={wins:0,draws:0,losses:0};
+ saveScore();
  updateScore();
 });
 
