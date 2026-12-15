@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100d1c">
+<title>FAMES GAMES — Шашки</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 12px 35px;background:#100d1c;color:white;font-family:Arial,sans-serif}
+.container{max-width:480px;margin:auto}
+header{margin:10px 0 24px}
+.logo{font-size:29px;font-weight:900}
+.logo span{color:#a78bfa}
+.subtitle{color:#958ba8;font-size:11px;letter-spacing:3px;margin-top:7px}
+.back{display:inline-block;color:#bba5e9;text-decoration:none;margin-bottom:20px;font-size:14px}
+h2{font-size:24px;margin:0 0 7px}
+.description{color:#a99fb9;font-size:13px;margin-bottom:20px}
+.panel{background:#1d1929;border:1px solid #393047;border-radius:17px;padding:15px;margin-bottom:14px}
+.status{text-align:center;font-size:16px;font-weight:bold;padding:7px 0 14px}
+.board{width:100%;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid #57416e;border-radius:7px;overflow:hidden}
+.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:0;padding:0}
+.light{background:#eadcc7}
+.dark{background:#785b4b}
+.square.selected{box-shadow:inset 0 0 0 4px #b78cff}
+.square.target:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#c9a7ff;opacity:.9}
+.piece{width:76%;height:76%;border-radius:50%;position:relative;z-index:1;box-shadow:0 3px 5px #0008;display:flex;align-items:center;justify-content:center}
+.white-piece{background:radial-gradient(circle at 35% 30%,#fff,#d5c9b9 70%);border:3px solid #a99a88}
+.black-piece{background:radial-gradient(circle at 35% 30%,#777,#17131d 70%);border:3px solid #08070a}
+.king:after{content:"♛";font-size:clamp(14px,4vw,25px);color:#e7bd72;text-shadow:0 1px 3px #000}
+.info{display:flex;justify-content:space-between;gap:8px;color:#bcb0ca;font-size:12px;margin-top:13px}
+.info strong{color:white}
+.actions{display:flex;gap:9px;margin-top:14px}
+button.control{flex:1;background:#8656d6;color:white;border:0;border-radius:11px;padding:13px 8px;font-size:13px;font-weight:bold;cursor:pointer}
+button.secondary{background:#292237;border:1px solid #514266}
+.rules{font-size:12px;color:#bcb0ca;line-height:1.6}
+.rules strong{color:white}
+footer{text-align:center;color:#756b83;font-size:11px;margin-top:25px}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+<div class="logo">FAMES <span>GAMES</span></div>
+<div class="subtitle">PLAY • COMPETE • WIN</div>
+</header>
+
+<a class="back" href="home.html">← На главную</a>
+<h2>♟️ Шашки</h2>
+<div class="description">Классические русские шашки · 2 игрока</div>
+
+<section class="panel">
+<div class="status" id="status">Ход белых</div>
+<div class="board" id="board"></div>
+<div class="info">
+<span>⚪ Белые: <strong id="whiteCount">12</strong></span>
+<span>⚫ Чёрные: <strong id="blackCount">12</strong></span>
+</div>
+<div class="actions">
+<button class="control" id="restart">↻ Новая игра</button>
+<button class="control secondary" id="rulesBtn">Правила</button>
+</div>
+</section>
+
+<section class="panel" id="rulesPanel" hidden>
+<div class="rules">
+<strong>Правила игры:</strong><br>
+• Белые ходят первыми.<br>
+• Обычная шашка ходит по диагонали вперёд на одну клетку.<br>
+• Бить можно вперёд и назад. Взятие обязательно.<br>
+• Если после взятия можно бить снова, нужно продолжить серию.<br>
+• Дамка ходит по диагонали на любое расстояние.<br>
+• Дамка может брать шашки на расстоянии.<br>
+• Побеждает тот, кто лишил соперника всех ходов или шашек.
+</div>
+</section>
+
+<footer>FAMES GAMES © 2026</footer>
+</main>
+
+<script>
+const boardEl=document.getElementById("board");
+const statusEl=document.getElementById("status");
+const whiteCountEl=document.getElementById("whiteCount");
+const blackCountEl=document.getElementById("blackCount");
+
+let board=[];
+let turn="w";
+let selected=null;
+let legalMoves=[];
+let gameOver=false;
+
+const directions=[
+ [-1,-1],[-1,1],[1,-1],[1,1]
+];
+
+function initialBoard(){
+ const b=Array(64).fill("");
+ for(let r=0;r<3;r++){
+  for(let c=0;c<8;c++){
+   if((r+c)%2===1)b[r*8+c]="b";
+  }
+ }
+ for(let r=5;r<8;r++){
+  for(let c=0;c<8;c++){
+   if((r+c)%2===1)b[r*8+c]="w";
+  }
+ }
+ return b;
+}
+
+function isWhite(p){return p==="w"||p==="W";}
+function isBlack(p){return p==="b"||p==="B";}
+function isKing(p){return p==="W"||p==="B";}
+function isEnemy(a,b){
+ return a&&b&&((isWhite(a)&&isBlack(b))||(isBlack(a)&&isWhite(b)));
+}
+function inside(r,c){return r>=0&&r<8&&c>=0&&c<8;}
+
+function countPieces(){
+ let w=0,b=0;
+ board.forEach(p=>{
+  if(isWhite(p))w++;
+  if(isBlack(p))b++;
+ });
+ whiteCountEl.textContent=w;
+ blackCountEl.textContent=b;
+}
+
+function captureOptions(b,pos,piece){
+ const r=Math.floor(pos/8);
+ const c=pos%8;
+ const result=[];
+
+ if(!isKing(piece)){
+  for(const [dr,dc] of directions){
+   const er=r+dr,ec=c+dc;
+   const tr=r+2*dr,tc=c+2*dc;
+   if(!inside(tr,tc)||!inside(er,ec))continue;
+   const enemy=b[er*8+ec];
+   if(isEnemy(piece,enemy)&&!b[tr*8+tc]){
+    result.push({to:tr*8+tc,captured:er*8+ec});
+   }
+  }
+ }else{
+  for(const [dr,dc] of directions){
+   let nr=r+dr,nc=c+dc;
+   let enemyPos=null;
+   while(inside(nr,nc)){
+    const index=nr*8+nc;
+    const target=b[index];
+
+    if(!target){
+     if(enemyPos!==null){
+      result.push({to:index,captured:enemyPos});
+     }
+    }else{
+     if(enemyPos!==null||!isEnemy(piece,target))break;
+     enemyPos=index;
+    }
+
+    nr+=dr;
+    nc+=dc;
+   }
+  }
+ }
+ return result;
+}
+
+function capturePaths(b,pos,piece,path=[],captured=[]){
+ const options=captureOptions(b,pos,piece);
+
+ if(options.length===0){
+  return captured.length?[{
+   path:path,
+   captured:captured,
+   boardAfter:b
+  }]:[];
+ }
+
+ let results=[];
+
+ for(const option of options){
+  const next=b.slice();
+  next[pos]="";
+  next[option.captured]="";
+
+  let nextPiece=piece;
+  const row=Math.floor(option.to/8);
+
+  if(piece==="w"&&row===0)nextPiece="W";
+  if(piece==="b"&&row===7)nextPiece="B";
+
+  next[option.to]=nextPiece;
+
+  results=results.concat(
+   capturePaths(
+    next,
+    option.to,
+    nextPiece,
+    path.concat(option.to),
+    captured.concat(option.captured)
+   )
+  );
+ }
+ return results;
+}
+
+function simpleMoves(b,pos,piece){
+ const r=Math.floor(pos/8);
+ const c=pos%8;
+ const moves=[];
+
+ if(!isKing(piece)){
+  const dr=piece==="w"?-1:1;
+  for(const dc of [-1,1]){
+   const nr=r+dr,nc=c+dc;
+   if(inside(nr,nc)&&!b[nr*8+nc]){
+    let nextPiece=piece;
+    if(piece==="w"&&nr===0)nextPiece="W";
+    if(piece==="b"&&nr===7)nextPiece="B";
+    const next=b.slice();
+    next[pos]="";
+    next[nr*8+nc]=nextPiece;
+    moves.push({path:[nr*8+nc],captured:[],boardAfter:next});
+   }
+  }
+ }else{
+  for(const [dr,dc] of directions){
+   let nr=r+dr,nc=c+dc;
+   while(inside(nr,nc)&&!b[nr*8+nc]){
+    const next=b.slice();
+    next[pos]="";
+    next[nr*8+nc]=piece;
+    moves.push({path:[nr*8+nc],captured:[],boardAfter:next});
+    nr+=dr;
+    nc+=dc;
+   }
+  }
+ }
+ return moves;
+}
+
+function getAllMoves(){
+ let captures=[];
+ let normal=[];
+
+ for(let pos=0;pos<64;pos++){
+  const piece=board[pos];
+  if(!piece)continue;
+  if(turn==="w"&&!isWhite(piece))continue;
+  if(turn==="b"&&!isBlack(piece))continue;
+
+  const paths=capturePaths(board,pos,piece);
+  paths.forEach(move=>{
+   captures.push({...move,from:pos});
+  });
+
+  if(paths.length===0){
+   simpleMoves(board,pos,piece).forEach(move=>{
+    normal.push({...move,from:pos});
+   });
+  }
+ }
+
+ return captures.length?captures:normal;
+}
+
+function render(){
+ boardEl.innerHTML="";
+
+ const movesForSelected=selected===null?[]:
+  legalMoves.filter(m=>m.from===selected);
+
+ for(let r=0;r<8;r++){
+  for(let c=0;c<8;c++){
+   const pos=r*8+c;
+   const square=document.createElement("button");
+   square.className="square "+((r+c)%2===0?"light":"dark");
+
+   if(pos===selected)square.classList.add("selected");
+
+   if(movesForSelected.some(m=>m.path[m.path.length-1]===pos)){
+    square.classList.add("target");
+   }
+
+   const piece=board[pos];
+
+   if(piece){
+    const pieceEl=document.createElement("div");
+    pieceEl.className="piece "+(isWhite(piece)?"white-piece":"black-piece");
+    if(isKing(piece))pieceEl.classList.add("king");
+    square.appendChild(pieceEl);
+   }
+
+   square.addEventListener("click",()=>clickSquare(pos));
+   boardEl.appendChild(square);
+  }
+ }
+
+ countPieces();
+}
+
+function clickSquare(pos){
+ if(gameOver)return;
+
+ const piece=board[pos];
+
+ if(selected!==null){
+  const chosen=legalMoves.find(m=>
+   m.from===selected&&m.path[m.path.length-1]===pos
+  );
+
+  if(chosen){
+   makeMove(chosen);
+   return;
+  }
+ }
+
+ if(piece&&(turn==="w"?isWhite(piece):isBlack(piece))){
+  const moves=legalMoves.filter(m=>m.from===pos);
+  if(moves.length){
+   selected=pos;
+   render();
+   return;
+  }
+ }
+
+ selected=null;
+ render();
+}
+
+function makeMove(move){
+ board=move.boardAfter.slice();
+ selected=null;
+ turn=turn==="w"?"b":"w";
+
+ legalMoves=getAllMoves();
+
+ const whiteLeft=board.some(isWhite);
+ const blackLeft=board.some(isBlack);
+
+ if(!whiteLeft||!blackLeft||legalMoves.length===0){
+  gameOver=true;
+
+  let winner;
+  if(!whiteLeft)winner="чёрные";
+  else if(!blackLeft)winner="белые";
+  else winner=turn==="w"?"чёрные":"белые";
+
+  statusEl.textContent="🏆 Победили "+winner+"!";
+ }else{
+  statusEl.textContent=turn==="w"?"Ход белых":"Ход чёрных";
+ }
+
+ render();
+}
+
+function newGame(){
+ board=initialBoard();
+ turn="w";
+ selected=null;
+ gameOver=false;
+ legalMoves=getAllMoves();
+ statusEl.textContent="Ход белых";
+ render();
+}
+
+document.getElementById("restart").addEventListener("click",newGame);
+
+document.getElementById("rulesBtn").addEventListener("click",()=>{
+ const panel=document.getElementById("rulesPanel");
+ panel.hidden=!panel.hidden;
+});
+
+newGame();
+</script>
+</body>
+</html>
