@@ -1,237 +1,271 @@
+
 <!DOCTYPE html>
-
 <html lang="ru">
-
 <head>
-
-  <meta charset="UTF-8">
-
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <meta name="theme-color" content="#100d1c">
-
-  <title>FAMES GAMES</title>
-
-  <style>
-
-    * { box-sizing: border-box; }
-
-    body {
-
-      margin: 0;
-
-      padding: 24px 18px 40px;
-
-      background: #100d1c;
-
-      color: white;
-
-      font-family: Arial, sans-serif;
-
-    }
-
-    .container { max-width: 500px; margin: auto; }
-
-    header { margin: 15px 0 30px; }
-
-    .logo {
-
-      font-size: 30px;
-
-      font-weight: 900;
-
-      letter-spacing: 1px;
-
-    }
-
-    .logo span { color: #a78bfa; }
-
-    .subtitle {
-
-      color: #958ba8;
-
-      font-size: 12px;
-
-      letter-spacing: 3px;
-
-      margin-top: 7px;
-
-    }
-
-    .welcome {
-
-      background: linear-gradient(135deg,#302052,#19142b);
-
-      border: 1px solid #554078;
-
-      border-radius: 20px;
-
-      padding: 22px;
-
-      margin-bottom: 27px;
-
-    }
-
-    .welcome h2 { margin: 0 0 9px; font-size: 22px; }
-
-    .welcome p { color: #c2b8d5; font-size: 14px; margin: 0; }
-
-    h3 { font-size: 18px; margin-bottom: 15px; }
-
-    .games {
-
-      display: grid;
-
-      grid-template-columns: 1fr 1fr;
-
-      gap: 12px;
-
-    }
-
-    .game {
-
-      background: #1d1929;
-
-      border: 1px solid #393047;
-
-      border-radius: 17px;
-
-      padding: 20px 14px;
-
-      min-height: 135px;
-
-    }
-
-    .emoji { font-size: 34px; margin-bottom: 14px; }
-
-    .game strong { display: block; font-size: 15px; }
-
-    .game small { color: #a69bb7; display: block; margin-top: 7px; }
-
-    .soon { opacity: .65; }
-
-    .section { margin-top: 30px; }
-
-    .profile {
-
-      background: #1d1929;
-
-      border: 1px solid #393047;
-
-      border-radius: 17px;
-
-      padding: 18px;
-
-      color: #c2b8d5;
-
-      font-size: 14px;
-
-    }
-
-    footer {
-
-      text-align: center;
-
-      color: #756b83;
-
-      font-size: 11px;
-
-      margin-top: 35px;
-
-      letter-spacing: 2px;
-
-    }
-
-  </style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d1c">
+<title>FAMES GAMES — Крестики-нолики</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 18px 40px;
+ background:#100d1c;color:white;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:460px;margin:auto}
+header{margin:12px 0 25px}
+.logo{font-size:29px;font-weight:900;letter-spacing:1px}
+.logo span{color:#a78bfa}
+.subtitle{color:#958ba8;font-size:11px;letter-spacing:3px;margin-top:7px}
+.back{
+ color:#bba5e9;text-decoration:none;font-size:14px;
+ display:inline-block;margin-bottom:22px
+}
+h2{font-size:23px;margin:0 0 8px}
+.description{color:#a99fb9;font-size:14px;margin-bottom:24px}
+.panel{
+ background:#1d1929;border:1px solid #393047;
+ border-radius:18px;padding:17px;margin-bottom:16px
+}
+.label{font-size:12px;color:#a99fb9;margin-bottom:10px}
+.difficulties{display:flex;gap:9px}
+.diff{
+ flex:1;border:1px solid #514266;background:#292237;
+ color:white;border-radius:11px;padding:12px 5px;
+ font-size:13px;cursor:pointer
+}
+.diff.active{background:#6543a0;border-color:#a78bfa}
+.status{
+ text-align:center;font-size:17px;font-weight:bold;
+ padding:17px 5px
+}
+.board{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:9px;max-width:350px;margin:auto
+}
+.cell{
+ aspect-ratio:1;background:#292237;
+ border:1px solid #49385f;border-radius:15px;
+ display:flex;align-items:center;justify-content:center;
+ font-size:clamp(48px,15vw,75px);font-weight:bold;
+ cursor:pointer;transition:.15s;
+}
+.cell:active{transform:scale(.96)}
+.cell.x{color:#a78bfa}
+.cell.o{color:#f0b66a}
+.cell:disabled{cursor:default}
+.actions{display:flex;gap:10px;margin-top:19px}
+button.primary{
+ flex:1;background:#8656d6;color:white;border:0;
+ border-radius:12px;padding:15px;font-size:15px;
+ font-weight:bold;cursor:pointer
+}
+button.secondary{
+ background:#292237;color:white;border:1px solid #514266;
+ border-radius:12px;padding:14px;font-size:14px;cursor:pointer
+}
+.score{
+ display:grid;grid-template-columns:repeat(3,1fr);gap:9px;
+ text-align:center
+}
+.score div{
+ background:#292237;border-radius:12px;padding:13px 5px
+}
+.score strong{display:block;font-size:22px;margin-bottom:5px}
+.score small{color:#a99fb9;font-size:11px}
+.note{color:#82778f;font-size:12px;text-align:center;margin-top:20px}
+</style>
 </head>
-
 <body>
+<div class="container">
+<header>
+ <div class="logo">FAMES <span>GAMES</span></div>
+ <div class="subtitle">PLAY • COMPETE • WIN</div>
+</header>
 
-  <main class="container">
+<a class="back" href="index.html">← На главную</a>
 
-    <header>
+<h2>❌ Крестики-нолики</h2>
+<div class="description">Сыграй против компьютера и одержи победу!</div>
 
-      <div class="logo">FAMES <span>GAMES</span></div>
+<div class="panel">
+ <div class="label">СЛОЖНОСТЬ</div>
+ <div class="difficulties">
+  <button class="diff active" id="easy">Лёгкая</button>
+  <button class="diff" id="medium">Средняя</button>
+ </div>
+</div>
 
-      <div class="subtitle">PLAY • COMPETE • WIN</div>
+<div class="panel">
+ <div class="status" id="status">Твой ход — ❌</div>
+ <div class="board" id="board"></div>
+ <div class="actions">
+  <button class="primary" id="restart">↻ Новая игра</button>
+ </div>
+</div>
 
-    </header>
+<div class="panel">
+ <div class="label">СТАТИСТИКА</div>
+ <div class="score">
+  <div><strong id="wins">0</strong><small>Победы</small></div>
+  <div><strong id="draws">0</strong><small>Ничьи</small></div>
+  <div><strong id="losses">0</strong><small>Поражения</small></div>
+ </div>
+ <div class="actions">
+  <button class="secondary" id="resetScore" style="width:100%">Сбросить статистику</button>
+ </div>
+</div>
 
-    <section class="welcome">
+<div class="note">FAMES GAMES © 2026</div>
+</div>
 
-      <h2>Добро пожаловать! 🎮</h2>
+<script>
+const boardEl=document.getElementById("board");
+const statusEl=document.getElementById("status");
+const winsEl=document.getElementById("wins");
+const drawsEl=document.getElementById("draws");
+const lossesEl=document.getElementById("losses");
 
-      <p>Играй с друзьями, соревнуйся с другими игроками и поднимайся в рейтинге!</p>
+let board=Array(9).fill("");
+let active=true;
+let difficulty="easy";
+let score={wins:0,draws:0,losses:0};
 
-    </section>
+const combinations=[
+ [0,1,2],[3,4,5],[6,7,8],
+ [0,3,6],[1,4,7],[2,5,8],
+ [0,4,8],[2,4,6]
+];
 
-    <h3>🎯 Игры</h3>
+function winner(b){
+ for(const line of combinations){
+  const [a,c,d]=line;
+  if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];
+ }
+ if(b.every(Boolean))return "draw";
+ return null;
+}
 
-    <section class="games">
+function render(){
+ boardEl.innerHTML="";
+ board.forEach((value,i)=>{
+  const cell=document.createElement("button");
+  cell.className="cell "+(value==="X"?"x":value==="O"?"o":"");
+  cell.textContent=value==="X"?"×":value==="O"?"○":"";
+  cell.disabled=!!value||!active;
+  cell.setAttribute("aria-label","Клетка "+(i+1));
+  cell.addEventListener("click",()=>playerMove(i));
+  boardEl.appendChild(cell);
+ });
+}
 
-      <div class="game">
+function updateScore(){
+ winsEl.textContent=score.wins;
+ drawsEl.textContent=score.draws;
+ lossesEl.textContent=score.losses;
+}
 
-        <div class="emoji">❌⭕</div>
+function finish(result){
+ active=false;
+ if(result==="X"){
+  statusEl.textContent="🏆 Ты победил!";
+  score.wins++;
+ }else if(result==="O"){
+  statusEl.textContent="🤖 Компьютер победил!";
+  score.losses++;
+ }else{
+  statusEl.textContent="🤝 Ничья!";
+  score.draws++;
+ }
+ updateScore();
+ render();
+}
 
-        <strong>Крестики-нолики</strong>
+function playerMove(i){
+ if(!active||board[i])return;
+ board[i]="X";
+ render();
+ const result=winner(board);
+ if(result){finish(result);return;}
+ active=false;
+ statusEl.textContent="🤖 Компьютер думает...";
+ setTimeout(computerMove,450);
+}
 
-        <small>Скоро появится</small>
+function available(b){
+ return b.map((v,i)=>v?null:i).filter(v=>v!==null);
+}
 
-      </div>
+function findWinningMove(b,mark){
+ for(const i of available(b)){
+  const copy=b.slice();
+  copy[i]=mark;
+  if(winner(copy)===mark)return i;
+ }
+ return null;
+}
 
-      <div class="game soon">
+function computerMove(){
+ if(winner(board)){finish(winner(board));return;}
 
-        <div class="emoji">♟️</div>
+ let move=null;
 
-        <strong>Шашки</strong>
+ if(difficulty==="easy"){
+  move=available(board)[Math.floor(Math.random()*available(board).length)];
+ }else{
+  move=findWinningMove(board,"O");
+  if(move===null)move=findWinningMove(board,"X");
+  if(move===null&&board[4]==="")move=4;
+  if(move===null){
+   const corners=[0,2,6,8].filter(i=>board[i]==="");
+   if(corners.length)move=corners[Math.floor(Math.random()*corners.length)];
+  }
+  if(move===null){
+   const empty=available(board);
+   move=empty[Math.floor(Math.random()*empty.length)];
+  }
+ }
 
-        <small>Скоро</small>
+ if(move!==null)board[move]="O";
+ render();
+ const result=winner(board);
+ if(result){finish(result);return;}
+ active=true;
+ statusEl.textContent="Твой ход — ❌";
+}
 
-      </div>
+function newGame(){
+ board=Array(9).fill("");
+ active=true;
+ statusEl.textContent="Твой ход — ❌";
+ render();
+}
 
-      <div class="game soon">
+document.getElementById("restart").onclick=newGame;
 
-        <div class="emoji">🚢</div>
+document.getElementById("easy").onclick=()=>{
+ difficulty="easy";
+ document.getElementById("easy").classList.add("active");
+ document.getElementById("medium").classList.remove("active");
+ newGame();
+};
 
-        <strong>Морской бой</strong>
+document.getElementById("medium").onclick=()=>{
+ difficulty="medium";
+ document.getElementById("medium").classList.add("active");
+ document.getElementById("easy").classList.remove("active");
+ newGame();
+};
 
-        <small>Скоро</small>
+document.getElementById("resetScore").onclick=()=>{
+ if(!confirm("Сбросить всю статистику?"))return;
+ score={wins:0,draws:0,losses:0};
+ updateScore();
+};
 
-      </div>
-
-      <div class="game soon">
-
-        <div class="emoji">🃏</div>
-
-        <strong>Карточные игры</strong>
-
-        <small>Скоро</small>
-
-      </div>
-
-    </section>
-
-    <section class="section">
-
-      <h3>🏆 Турниры</h3>
-
-      <div class="profile">Турниры скоро появятся. Следи за обновлениями!</div>
-
-    </section>
-
-    <section class="section">
-
-      <h3>👤 Профиль игрока</h3>
-
-      <div class="profile">Профиль и рейтинг будут доступны после подключения Telegram.</div>
-
-    </section>
-
-    <footer>FAMES GAMES © 2026</footer>
-
-  </main>
-
+render();
+updateScore();
+</script>
 </body>
-
 </html>
