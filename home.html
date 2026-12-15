@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -59,7 +60,6 @@ header{text-align:center;padding:25px 0 30px}
     color:#cbb6fa;
     font-size:10px
 }
-.soon{opacity:.65}
 .feature{
     background:#1d1929;
     border:1px solid #393047;
@@ -104,14 +104,14 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 <span class="tag">Играть</span>
 </a>
 
-<div class="game soon">
+<a class="game" href="battleship.html">
 <div class="emoji">🚢</div>
 <h3>Морской бой</h3>
-<p>Сражения на морском поле</p>
-<span class="tag">Скоро</span>
-</div>
+<p>Сразись с компьютером или другом</p>
+<span class="tag">Играть</span>
+</a>
 
-<div class="game soon">
+<div class="game" style="opacity:.65">
 <div class="emoji">🃏</div>
 <h3>Карточные игры</h3>
 <p>Сыграй в любимые карточные игры</p>
@@ -149,12 +149,7 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 
     tg.setHeaderColor("#100d1c");
     tg.setBackgroundColor("#100d1c");
-
-    // На главной системная кнопка Telegram скрыта.
     tg.BackButton.hide();
-
-    // Если пользователь нажмёт системную кнопку закрытия,
-    // Telegram самостоятельно закроет Mini App.
 })();
 </script>
 
