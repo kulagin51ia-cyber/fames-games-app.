@@ -1,0 +1,98 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100d1c">
+<title>FAMES GAMES</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:24px 18px 40px;
+ background:#100d1c;color:white;
+ font-family:Arial,sans-serif
+}
+.container{max-width:500px;margin:auto}
+header{margin:15px 0 30px}
+.logo{font-size:30px;font-weight:900}
+.logo span{color:#a78bfa}
+.subtitle{color:#958ba8;font-size:12px;letter-spacing:3px;margin-top:7px}
+.welcome{
+ background:linear-gradient(135deg,#302052,#19142b);
+ border:1px solid #554078;border-radius:20px;
+ padding:22px;margin-bottom:27px
+}
+.welcome h2{margin:0 0 9px;font-size:22px}
+.welcome p{color:#c2b8d5;font-size:14px;line-height:1.5;margin:0}
+h3{font-size:18px;margin-bottom:15px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.game{
+ display:block;text-decoration:none;color:white;
+ background:#1d1929;border:1px solid #393047;
+ border-radius:17px;padding:20px 14px;min-height:135px
+}
+.game:active{transform:scale(.98)}
+.emoji{font-size:34px;margin-bottom:14px}
+.game strong{display:block;font-size:15px}
+.game small{color:#a69bb7;display:block;margin-top:7px}
+.soon{opacity:.55}
+.section{margin-top:30px}
+.profile{
+ background:#1d1929;border:1px solid #393047;
+ border-radius:17px;padding:18px;
+ color:#c2b8d5;font-size:14px;line-height:1.5
+}
+footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
+</style>
+</head>
+<body>
+<main class="container">
+<header>
+ <div class="logo">FAMES <span>GAMES</span></div>
+ <div class="subtitle">PLAY • COMPETE • WIN</div>
+</header>
+
+<section class="welcome">
+ <h2>Добро пожаловать! 🎮</h2>
+ <p>Играй с друзьями, соревнуйся с другими игроками и поднимайся в рейтинге!</p>
+</section>
+
+<h3>🎯 Игры</h3>
+<section class="games">
+ <a class="game" href="index.html">
+  <div class="emoji">❌⭕</div>
+  <strong>Крестики-нолики</strong>
+  <small>Играть против компьютера</small>
+ </a>
+ <div class="game soon">
+  <div class="emoji">♟️</div>
+  <strong>Шашки</strong>
+  <small>Скоро</small>
+ </div>
+ <div class="game soon">
+  <div class="emoji">🚢</div>
+  <strong>Морской бой</strong>
+  <small>Скоро</small>
+ </div>
+ <div class="game soon">
+  <div class="emoji">🃏</div>
+  <strong>Карточные игры</strong>
+  <small>Скоро</small>
+ </div>
+</section>
+
+<section class="section">
+ <h3>🏆 Турниры</h3>
+ <div class="profile">Турниры скоро появятся. Следи за обновлениями!</div>
+</section>
+
+<section class="section">
+ <h3>👤 Профиль игрока</h3>
+ <div class="profile">Профиль и рейтинг появятся после подключения Telegram.</div>
+</section>
+
+<footer>FAMES GAMES © 2026</footer>
+</main>
+</body>
+</html>
