@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -76,21 +77,25 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:25px}
 <div class="small">Или введи код комнаты друга:</div>
 <input id="roomInput" maxlength="6" placeholder="КОД">
 <button class="control secondary" id="joinRoom">Подключиться</button>
+
 <div id="roomInfo" class="hidden">
 <div class="small">Код твоей комнаты:</div>
 <div class="room-code" id="roomCode"></div>
 <div class="small" id="roomStatus">Ожидаем второго игрока...</div>
 </div>
+
 <div class="small" id="onlineMessage" style="margin-top:12px"></div>
 </section>
 
 <section class="panel">
 <div class="status" id="status">Ход белых</div>
 <div class="board" id="board"></div>
+
 <div class="info">
 <span>⚪ Белые: <strong id="whiteCount">12</strong></span>
 <span>⚫ Чёрные: <strong id="blackCount">12</strong></span>
 </div>
+
 <div class="actions">
 <button class="control" id="restart">↻ Новая игра</button>
 <button class="control secondary" id="rulesBtn">Правила</button>
@@ -112,6 +117,8 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:25px}
 <footer>FAMES GAMES © 2026</footer>
 </main>
 
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <script>
 const API="https://secret-santa-bot-p3gv.onrender.com";
 
@@ -119,6 +126,7 @@ const boardEl=document.getElementById("board");
 const statusEl=document.getElementById("status");
 const whiteCountEl=document.getElementById("whiteCount");
 const blackCountEl=document.getElementById("blackCount");
+const restartBtn=document.getElementById("restart");
 
 let board=[];
 let turn="w";
@@ -131,168 +139,286 @@ let socket=null;
 let myColor=null;
 let roomCode=null;
 let onlineReady=false;
+let rematchVotes=0;
+let iVoted=false;
+let roundNumber=1;
 
 const directions=[[-1,-1],[-1,1],[1,-1],[1,1]];
 
 function initialBoard(){
  const b=Array(64).fill("");
+
  for(let r=0;r<3;r++){
   for(let c=0;c<8;c++){
    if((r+c)%2===1)b[r*8+c]="b";
   }
  }
+
  for(let r=5;r<8;r++){
   for(let c=0;c<8;c++){
    if((r+c)%2===1)b[r*8+c]="w";
   }
  }
+
  return b;
 }
 
 function isWhite(p){return p==="w"||p==="W"}
 function isBlack(p){return p==="b"||p==="B"}
 function isKing(p){return p==="W"||p==="B"}
-function isEnemy(a,b){return a&&b&&((isWhite(a)&&isBlack(b))||(isBlack(a)&&isWhite(b)))}
-function inside(r,c){return r>=0&&r<8&&c>=0&&c<8}
+
+function isEnemy(a,b){
+ return a&&b&&(
+  (isWhite(a)&&isBlack(b))||
+  (isBlack(a)&&isWhite(b))
+ );
+}
+
+function inside(r,c){
+ return r>=0&&r<8&&c>=0&&c<8;
+}
 
 function countPieces(){
  let w=0,b=0;
+
  board.forEach(p=>{
   if(isWhite(p))w++;
   if(isBlack(p))b++;
  });
+
  whiteCountEl.textContent=w;
  blackCountEl.textContent=b;
 }
 
 function captureOptions(b,pos,piece){
- const r=Math.floor(pos/8),c=pos%8;
+ const r=Math.floor(pos/8);
+ const c=pos%8;
  const result=[];
 
  if(!isKing(piece)){
   for(const [dr,dc] of directions){
    const er=r+dr,ec=c+dc;
    const tr=r+2*dr,tc=c+2*dc;
+
    if(!inside(tr,tc)||!inside(er,ec))continue;
+
    const enemy=b[er*8+ec];
+
    if(isEnemy(piece,enemy)&&!b[tr*8+tc]){
-    result.push({to:tr*8+tc,captured:er*8+ec});
+    result.push({
+     to:tr*8+tc,
+     captured:er*8+ec
+    });
    }
   }
  }else{
   for(const [dr,dc] of directions){
    let nr=r+dr,nc=c+dc,enemyPos=null;
+
    while(inside(nr,nc)){
-    const index=nr*8+nc,target=b[index];
+    const index=nr*8+nc;
+    const target=b[index];
+
     if(!target){
-     if(enemyPos!==null)result.push({to:index,captured:enemyPos});
+     if(enemyPos!==null){
+      result.push({
+       to:index,
+       captured:enemyPos
+      });
+     }
     }else{
      if(enemyPos!==null||!isEnemy(piece,target))break;
      enemyPos=index;
     }
-    nr+=dr;nc+=dc;
+
+    nr+=dr;
+    nc+=dc;
    }
   }
  }
+
  return result;
 }
 
 function capturePaths(b,pos,piece,path=[],captured=[]){
  const options=captureOptions(b,pos,piece);
+
  if(options.length===0){
-  return captured.length?[{path,captured,boardAfter:b}]:[];
+  return captured.length?[{
+   path,
+   captured,
+   boardAfter:b
+  }]:[];
  }
+
  let results=[];
+
  for(const option of options){
   const next=b.slice();
+
   next[pos]="";
   next[option.captured]="";
+
   let nextPiece=piece;
   const row=Math.floor(option.to/8);
+
   if(piece==="w"&&row===0)nextPiece="W";
   if(piece==="b"&&row===7)nextPiece="B";
+
   next[option.to]=nextPiece;
-  results=results.concat(capturePaths(next,option.to,nextPiece,path.concat(option.to),captured.concat(option.captured)));
+
+  results=results.concat(
+   capturePaths(
+    next,
+    option.to,
+    nextPiece,
+    path.concat(option.to),
+    captured.concat(option.captured)
+   )
+  );
  }
+
  return results;
 }
 
 function simpleMoves(b,pos,piece){
- const r=Math.floor(pos/8),c=pos%8,moves=[];
+ const r=Math.floor(pos/8);
+ const c=pos%8;
+ const moves=[];
+
  if(!isKing(piece)){
   const dr=piece==="w"?-1:1;
+
   for(const dc of [-1,1]){
    const nr=r+dr,nc=c+dc;
+
    if(inside(nr,nc)&&!b[nr*8+nc]){
     let nextPiece=piece;
+
     if(piece==="w"&&nr===0)nextPiece="W";
     if(piece==="b"&&nr===7)nextPiece="B";
+
     const next=b.slice();
-    next[pos]="";next[nr*8+nc]=nextPiece;
-    moves.push({path:[nr*8+nc],captured:[],boardAfter:next});
+
+    next[pos]="";
+    next[nr*8+nc]=nextPiece;
+
+    moves.push({
+     path:[nr*8+nc],
+     captured:[],
+     boardAfter:next
+    });
    }
   }
  }else{
   for(const [dr,dc] of directions){
    let nr=r+dr,nc=c+dc;
+
    while(inside(nr,nc)&&!b[nr*8+nc]){
     const next=b.slice();
-    next[pos]="";next[nr*8+nc]=piece;
-    moves.push({path:[nr*8+nc],captured:[],boardAfter:next});
-    nr+=dr;nc+=dc;
+
+    next[pos]="";
+    next[nr*8+nc]=piece;
+
+    moves.push({
+     path:[nr*8+nc],
+     captured:[],
+     boardAfter:next
+    });
+
+    nr+=dr;
+    nc+=dc;
    }
   }
  }
+
  return moves;
 }
 
 function getAllMoves(){
  let captures=[],normal=[];
+
  for(let pos=0;pos<64;pos++){
   const piece=board[pos];
+
   if(!piece)continue;
   if(turn==="w"&&!isWhite(piece))continue;
   if(turn==="b"&&!isBlack(piece))continue;
+
   const paths=capturePaths(board,pos,piece);
-  paths.forEach(move=>captures.push({...move,from:pos}));
+
+  paths.forEach(move=>{
+   captures.push({...move,from:pos});
+  });
+
   if(paths.length===0){
-   simpleMoves(board,pos,piece).forEach(move=>normal.push({...move,from:pos}));
+   simpleMoves(board,pos,piece).forEach(move=>{
+    normal.push({...move,from:pos});
+   });
   }
  }
+
  return captures.length?captures:normal;
 }
 
 function render(){
  boardEl.innerHTML="";
- const movesForSelected=selected===null?[]:legalMoves.filter(m=>m.from===selected);
+
+ const movesForSelected=selected===null?
+  []:legalMoves.filter(m=>m.from===selected);
+
  for(let r=0;r<8;r++){
   for(let c=0;c<8;c++){
    const pos=r*8+c;
+
    const square=document.createElement("button");
-   square.className="square "+((r+c)%2===0?"light":"dark");
+
+   square.className="square "+
+    ((r+c)%2===0?"light":"dark");
+
    if(pos===selected)square.classList.add("selected");
-   if(movesForSelected.some(m=>m.path[m.path.length-1]===pos))square.classList.add("target");
+
+   if(movesForSelected.some(
+    m=>m.path[m.path.length-1]===pos
+   )){
+    square.classList.add("target");
+   }
+
    const piece=board[pos];
+
    if(piece){
     const pieceEl=document.createElement("div");
-    pieceEl.className="piece "+(isWhite(piece)?"white-piece":"black-piece");
+
+    pieceEl.className="piece "+
+     (isWhite(piece)?"white-piece":"black-piece");
+
     if(isKing(piece))pieceEl.classList.add("king");
+
     square.appendChild(pieceEl);
    }
+
    square.addEventListener("click",()=>clickSquare(pos));
    boardEl.appendChild(square);
   }
  }
+
  countPieces();
 }
 
 function clickSquare(pos){
  if(gameOver)return;
- if(mode==="online"&&(!onlineReady||turn!==myColor))return;
+
+ if(mode==="online"&&
+   (!onlineReady||turn!==myColor))return;
 
  const piece=board[pos];
+
  if(selected!==null){
-  const chosen=legalMoves.find(m=>m.from===selected&&m.path[m.path.length-1]===pos);
+  const chosen=legalMoves.find(
+   m=>m.from===selected&&
+   m.path[m.path.length-1]===pos
+  );
+
   if(chosen){
    if(mode==="online"){
     if(socket&&socket.readyState===WebSocket.OPEN){
@@ -305,17 +431,21 @@ function clickSquare(pos){
    }else{
     makeMove(chosen);
    }
+
    return;
   }
  }
+
  if(piece&&(turn==="w"?isWhite(piece):isBlack(piece))){
   const moves=legalMoves.filter(m=>m.from===pos);
+
   if(moves.length){
    selected=pos;
    render();
    return;
   }
  }
+
  selected=null;
  render();
 }
@@ -324,6 +454,7 @@ function makeMove(move){
  board=move.boardAfter.slice();
  selected=null;
  turn=turn==="w"?"b":"w";
+
  legalMoves=getAllMoves();
  checkEnd();
  render();
@@ -332,146 +463,255 @@ function makeMove(move){
 function checkEnd(){
  const whiteLeft=board.some(isWhite);
  const blackLeft=board.some(isBlack);
+
  if(!whiteLeft||!blackLeft||legalMoves.length===0){
   gameOver=true;
+
   let winner;
+
   if(!whiteLeft)winner="чёрные";
   else if(!blackLeft)winner="белые";
   else winner=turn==="w"?"чёрные":"белые";
+
   statusEl.textContent="🏆 Победили "+winner+"!";
  }else{
   statusEl.textContent=turn==="w"?"Ход белых":"Ход чёрных";
  }
 }
 
-function newGame(){
- if(mode==="online"){
-  if(!confirm("Начать новую локальную игру? Онлайн-комната останется отдельно."))return;
-  disconnect();
-  setMode("local");
- }
+function newLocalGame(){
  board=initialBoard();
  turn="w";
  selected=null;
  gameOver=false;
+
  legalMoves=getAllMoves();
+
  statusEl.textContent="Ход белых";
+
+ restartBtn.textContent="↻ Новая игра";
+ restartBtn.disabled=false;
+
  render();
+}
+
+function newGame(){
+ if(mode==="online"){
+  if(gameOver){
+   requestRematch();
+  }else{
+   showMessage("Онлайн-партия уже идёт. Завершите её для реванша.");
+  }
+
+  return;
+ }
+
+ newLocalGame();
 }
 
 function setMode(next){
  mode=next;
- document.getElementById("localMode").classList.toggle("active",mode==="local");
- document.getElementById("onlineMode").classList.toggle("active",mode==="online");
- document.getElementById("onlinePanel").classList.toggle("hidden",mode!=="online");
+
+ document.getElementById("localMode")
+  .classList.toggle("active",mode==="local");
+
+ document.getElementById("onlineMode")
+  .classList.toggle("active",mode==="online");
+
+ document.getElementById("onlinePanel")
+  .classList.toggle("hidden",mode!=="online");
+
  selected=null;
  render();
 }
 
 function disconnect(){
  if(socket){
+  socket.onclose=null;
   socket.close();
   socket=null;
  }
+
  onlineReady=false;
  myColor=null;
  roomCode=null;
+ rematchVotes=0;
+ iVoted=false;
+ roundNumber=1;
 }
 
 function getTelegramData(){
  if(!window.Telegram||!window.Telegram.WebApp)return "";
+
  return window.Telegram.WebApp.initData||"";
 }
 
 async function createRoom(){
  const initData=getTelegramData();
+
  if(!initData){
   showMessage("Открой игру через Telegram, чтобы создать комнату.");
   return;
  }
+
  showMessage("Создаём комнату...");
+
  try{
   const response=await fetch(API+"/api/checkers/rooms",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({initData})
   });
+
   const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Не удалось создать комнату");
+
+  if(!response.ok){
+   throw new Error(data.error||"Не удалось создать комнату");
+  }
+
   roomCode=data.code;
+
   document.getElementById("roomCode").textContent=roomCode;
   document.getElementById("roomInfo").classList.remove("hidden");
-  document.getElementById("roomStatus").textContent="Ожидаем второго игрока...";
+  document.getElementById("roomStatus").textContent=
+   "Ожидаем второго игрока...";
+
   showMessage("");
+
   connectRoom(roomCode);
+
  }catch(error){
   showMessage(error.message);
  }
 }
 
 async function joinRoom(){
- const code=document.getElementById("roomInput").value.trim().toUpperCase();
+ const code=document.getElementById("roomInput")
+  .value.trim().toUpperCase();
+
  if(code.length!==6){
   showMessage("Введи шестизначный код комнаты.");
   return;
  }
+
  if(!getTelegramData()){
   showMessage("Открой игру через Telegram.");
   return;
  }
+
  roomCode=code;
+
+ document.getElementById("roomCode").textContent=code;
+ document.getElementById("roomInfo").classList.remove("hidden");
+
  showMessage("Подключаемся к комнате...");
+
  connectRoom(code);
 }
 
 function connectRoom(code){
  disconnect();
+
  roomCode=code;
+
  const initData=getTelegramData();
- const url=API.replace(/^https:/,"wss:").replace(/^http:/,"ws:")+
+
+ const url=API.replace(/^https:/,"wss:")
+  .replace(/^http:/,"ws:")+
   "/ws/checkers/"+encodeURIComponent(code)+
   "?initData="+encodeURIComponent(initData);
 
  socket=new WebSocket(url);
 
  socket.onopen=()=>{
-  showMessage("Соединение установлено. Ожидаем состояние игры...");
+  showMessage("Соединение установлено.");
  };
 
  socket.onmessage=(event)=>{
   let data;
-  try{data=JSON.parse(event.data)}catch(e){return}
+
+  try{
+   data=JSON.parse(event.data);
+  }catch(e){
+   return;
+  }
+
   if(data.type==="error"){
    showMessage(data.message||"Ошибка игры");
    return;
   }
+
   if(data.type!=="state")return;
 
   if(Array.isArray(data.board)&&data.board.length===64){
    board=data.board;
   }
-  if(data.turn==="w"||data.turn==="b")turn=data.turn;
 
-  if(data.your_color)myColor=data.your_color;
+  if(data.turn==="w"||data.turn==="b"){
+   turn=data.turn;
+  }
+
+  if(data.your_color){
+   myColor=data.your_color;
+  }
+
+  if(data.round){
+   roundNumber=data.round;
+  }
+
+  rematchVotes=data.rematch_votes||0;
+  iVoted=!!data.you_voted;
+
   if(data.players&&data.players.length>=2){
    onlineReady=true;
-   document.getElementById("roomStatus").textContent="Оба игрока подключены!";
+
+   document.getElementById("roomStatus").textContent=
+    "Оба игрока подключены! Раунд "+roundNumber;
   }else{
    onlineReady=false;
-   document.getElementById("roomStatus").textContent="Ожидаем второго игрока...";
+
+   document.getElementById("roomStatus").textContent=
+    "Ожидаем второго игрока...";
   }
 
   selected=null;
   legalMoves=getAllMoves();
+
   gameOver=data.status==="finished";
+
   if(gameOver){
-   statusEl.textContent=data.winner==="draw"?"Ничья!":"Партия завершена";
+   statusEl.textContent=data.winner==="draw"?
+    "Ничья!":"Партия завершена";
+
+   restartBtn.textContent=
+    "🤝 Реванш ("+rematchVotes+"/2)";
+
+   restartBtn.disabled=iVoted;
+
+   if(iVoted){
+    showMessage("Ты согласился на реванш. Ожидаем соперника...");
+   }else{
+    showMessage("Партия завершена. Можно сыграть реванш!");
+   }
+
   }else if(!onlineReady){
    statusEl.textContent="Ожидаем соперника...";
+   restartBtn.textContent="↻ Новая игра";
+   restartBtn.disabled=true;
+
   }else{
-   statusEl.textContent=turn==="w"?"Ход белых":"Ход чёрных";
-   if(myColor)statusEl.textContent+=" · Ты играешь "+(myColor==="w"?"белыми":"чёрными");
+   statusEl.textContent=
+    (turn==="w"?"Ход белых":"Ход чёрных")+
+    " · Ты играешь "+(myColor==="w"?"белыми":"чёрными");
+
+   restartBtn.textContent="↻ Новая игра";
+   restartBtn.disabled=true;
+
+   if(data.round>1){
+    showMessage("Раунд "+roundNumber+" · Онлайн-игра");
+   }
   }
+
   render();
  };
 
@@ -481,48 +721,65 @@ function connectRoom(code){
 
  socket.onclose=()=>{
   onlineReady=false;
-  if(mode==="online")showMessage("Соединение закрыто.");
+
+  if(mode==="online"){
+   showMessage("Соединение закрыто.");
+  }
  };
+}
+
+function requestRematch(){
+ if(mode!=="online"||!gameOver)return;
+
+ if(!socket||socket.readyState!==WebSocket.OPEN){
+  showMessage("Нет соединения с комнатой.");
+  return;
+ }
+
+ if(iVoted)return;
+
+ socket.send(JSON.stringify({
+  type:"rematch"
+ }));
+
+ showMessage("Запрос на реванш отправлен.");
 }
 
 function showMessage(message){
  document.getElementById("onlineMessage").textContent=message;
 }
 
+// =====================================
+// BUTTONS
+// =====================================
+
 document.getElementById("localMode").addEventListener("click",()=>{
  disconnect();
  setMode("local");
  newLocalGame();
+ showMessage("");
 });
-
-function newLocalGame(){
- board=initialBoard();
- turn="w";
- selected=null;
- gameOver=false;
- legalMoves=getAllMoves();
- statusEl.textContent="Ход белых";
- render();
-}
 
 document.getElementById("onlineMode").addEventListener("click",()=>{
  setMode("online");
  showMessage("Создай комнату или введи код друга.");
 });
 
-document.getElementById("createRoom").addEventListener("click",createRoom);
-document.getElementById("joinRoom").addEventListener("click",joinRoom);
+document.getElementById("createRoom")
+ .addEventListener("click",createRoom);
 
-document.getElementById("restart").addEventListener("click",newGame);
+document.getElementById("joinRoom")
+ .addEventListener("click",joinRoom);
+
+restartBtn.addEventListener("click",newGame);
 
 document.getElementById("rulesBtn").addEventListener("click",()=>{
- const panel=document.getElementById("rulesPanel");
- panel.classList.toggle("hidden");
+ document.getElementById("rulesPanel")
+  .classList.toggle("hidden");
 });
 
 newLocalGame();
-</script>
 
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</script>
 </body>
 </html>
