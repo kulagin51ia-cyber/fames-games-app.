@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -9,41 +10,38 @@
 <title>FAMES GAMES — Морской бой</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#100d1c;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
-header{display:flex;align-items:center;gap:12px;padding:18px 16px}
-.back{color:#c8b8ff;text-decoration:none;background:#211a35;padding:10px 14px;border-radius:12px}
+body{margin:0;background:#100d1c;color:white;font-family:Arial,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:17px}
 h1{font-size:21px;margin:0}
-main{max-width:760px;margin:auto;padding:8px 14px 35px}
-.panel{background:#1b162b;border:1px solid #34294d;border-radius:18px;padding:16px;margin-bottom:14px}
+main{max-width:760px;margin:auto;padding:8px 13px 35px}
+.panel{background:#1b162b;border:1px solid #34294d;border-radius:17px;padding:15px;margin-bottom:13px}
 h2{font-size:18px;margin:0 0 12px}
 p{color:#b9b1ca;line-height:1.45}
 button,input{font:inherit}
-button{border:0;border-radius:12px;padding:12px 15px;background:#7653d6;color:#fff;font-weight:700;cursor:pointer}
-button:disabled{opacity:.45;cursor:default}
-button.secondary{background:#302644}
-button.green{background:#287b62}
-button.red{background:#a44758}
-input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-radius:12px;padding:13px;margin:8px 0}
+button{border:0;border-radius:11px;padding:12px 14px;background:#7653d6;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45}
+.secondary{background:#302644}
+.green{background:#287b62}
+.back{color:#c8b8ff;text-decoration:none;background:#211a35;padding:10px 13px;border-radius:11px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .hidden{display:none!important}
-.status{background:#29203d;padding:12px;border-radius:12px;margin:10px 0;color:#e5dcff}
+.status{background:#29203d;padding:12px;border-radius:11px;margin:10px 0;color:#e5dcff;line-height:1.4}
+input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-radius:11px;padding:13px;margin:8px 0}
 .boards{display:grid;grid-template-columns:1fr;gap:18px}
-.board-wrap{min-width:0}
-.board-title{font-weight:bold;margin:8px 0;text-align:center}
-.board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#302744;padding:4px;border-radius:10px;max-width:420px;margin:auto;touch-action:manipulation}
+.board-title{text-align:center;font-weight:bold;margin:8px 0}
+.board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#302744;padding:4px;border-radius:9px;max-width:420px;margin:auto}
 .cell{aspect-ratio:1;min-width:0;border:0;border-radius:3px;padding:0;background:#426b91;position:relative}
 .cell.ship{background:#8c829d}
 .cell.hit{background:#d64d58}
 .cell.miss{background:#d5dce7}
 .cell.sunk{background:#8e2635}
-.cell.selected{outline:2px solid #ffe27a;outline-offset:-2px}
 .cell:disabled{opacity:1}
 .cell.miss:after{content:"";width:22%;height:22%;background:#546174;border-radius:50%;position:absolute;inset:39%}
 .cell.hit:after,.cell.sunk:after{content:"×";font-size:clamp(12px,4vw,23px);font-weight:bold;color:white;position:absolute;inset:0;display:grid;place-items:center}
-.small{font-size:13px;color:#a99fbd}
 .ship-list{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.ship-chip{background:#302644;border-radius:9px;padding:8px 10px;font-size:13px}
+.ship-chip{background:#302644;padding:9px 11px;border-radius:9px;font-size:13px}
 .ship-chip.active{background:#7653d6}
+.small{font-size:13px;color:#a99fbd}
 .footer{text-align:center;color:#817891;font-size:12px;padding:15px}
 @media(min-width:650px){.boards{grid-template-columns:1fr 1fr}}
 </style>
@@ -57,7 +55,7 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 <main>
 <section id="menu" class="panel">
 <h2>Выбери режим</h2>
-<p>Сразись с компьютером или сыграй с другом онлайн.</p>
+<p>Сразись с компьютером или сыграй с другом.</p>
 <div class="actions">
 <button onclick="startLocal()">🤖 Против компьютера</button>
 <button class="secondary" onclick="showOnline()">🌐 Онлайн с другом</button>
@@ -67,10 +65,8 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 <section id="onlineMenu" class="panel hidden">
 <h2>Онлайн-игра</h2>
 <p>Создай комнату или введи код комнаты друга.</p>
-<div class="actions">
 <button onclick="createRoom()">Создать комнату</button>
-</div>
-<input id="roomInput" maxlength="8" placeholder="Код комнаты">
+<input id="roomInput" maxlength="12" placeholder="Код комнаты">
 <div class="actions">
 <button class="green" onclick="joinRoom()">Войти в комнату</button>
 <button class="secondary" onclick="backMenu()">Назад</button>
@@ -87,8 +83,8 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 
 <section id="placement" class="panel">
 <h2>Расстановка кораблей</h2>
-<p id="placementHelp">Выбери корабль и нажми на поле. Корабли не должны соприкасаться даже углами.</p>
-<div class="ship-list" id="shipList"></div>
+<p>Выбирай корабль, поворачивай его и нажимай на нужную клетку своего поля. Корабли не должны соприкасаться даже углами.</p>
+<div id="shipList" class="ship-list"></div>
 <div class="actions">
 <button class="secondary" onclick="rotateShip()">↻ Повернуть</button>
 <button class="green" onclick="autoPlace()">Авторасстановка</button>
@@ -98,11 +94,11 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 
 <section class="panel">
 <div class="boards">
-<div class="board-wrap">
+<div>
 <div class="board-title">Твоё поле</div>
 <div id="ownBoard" class="board"></div>
 </div>
-<div class="board-wrap">
+<div>
 <div class="board-title" id="enemyTitle">Поле противника</div>
 <div id="enemyBoard" class="board"></div>
 </div>
@@ -110,20 +106,19 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 <div class="small" style="text-align:center;margin-top:10px">🔴 Попадание · ⚪ Промах · ✖ Потопленный корабль</div>
 </section>
 
-<div class="panel hidden" id="finishPanel">
+<section id="finishPanel" class="panel hidden">
 <h2 id="finishTitle">Игра окончена</h2>
 <div class="actions">
 <button onclick="rematch()">🔄 Новая игра</button>
 <button class="secondary" onclick="backMenu()">В меню</button>
 </div>
-</div>
+</section>
 
 <div class="panel">
-<div class="actions">
 <button class="secondary" onclick="backMenu()">В меню</button>
 </div>
-</div>
 </section>
+
 <div class="footer">FAMES GAMES</div>
 </main>
 
@@ -132,115 +127,177 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 const API="https://secret-santa-bot-p3gv.onrender.com";
 const FLEET=[4,3,3,2,2,2,1,1,1,1];
 const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();}
+if(tg){tg.ready();tg.expand()}
 
 const $=id=>document.getElementById(id);
+
 let mode="local";
-let playerShips=[],enemyShips=[],playerShots=[],enemyShots=[];
-let selectedShip=0,vertical=false,placed=false;
-let localTurn=true,computerBusy=false,finished=false;
-let ws=null,roomCode="",myMark="A",onlineState=null;
-let onlinePlaced=false,rematchSent=false;
+let playerShips=[],enemyShips=[];
+let playerShots=[],enemyShots=[];
+let remaining={4:1,3:2,2:3,1:4};
+let selectedLength=4;
+let vertical=false;
+let placed=false;
+let localTurn=true;
+let computerBusy=false;
+let finished=false;
+
+let ws=null;
+let roomCode="";
+let myMark="A";
+let onlineState=null;
+let onlinePlaced=false;
 
 function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
-function status(text){$("status").textContent=text}
-function randomInt(n){return Math.floor(Math.random()*n)}
-function cellList(){return Array.from({length:100},(_,i)=>i)}
+function status(s){$("status").textContent=s}
+function rand(n){return Math.floor(Math.random()*n)}
+function cells(){return Array.from({length:100},(_,i)=>i)}
+
 function neighbors(c){
- const x=c%10,y=Math.floor(c/10),a=[];
- for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-  let nx=x+dx,ny=y+dy;
-  if(nx>=0&&nx<10&&ny>=0&&ny<10)a.push(ny*10+nx);
+ const x=c%10,y=Math.floor(c/10),out=[];
+ for(let dy=-1;dy<=1;dy++){
+  for(let dx=-1;dx<=1;dx++){
+   const nx=x+dx,ny=y+dy;
+   if(nx>=0&&nx<10&&ny>=0&&ny<10)out.push(ny*10+nx);
+  }
  }
- return a;
+ return out;
 }
-function hasCell(ships,c){return ships.some(s=>s.includes(c))}
+
+function hasCell(ships,c){
+ return ships.some(s=>s.includes(c));
+}
+
+function makeShip(start,len,vert){
+ const x=start%10,y=Math.floor(start/10),out=[];
+ for(let i=0;i<len;i++){
+  const nx=x+(vert?0:i);
+  const ny=y+(vert?i:0);
+  if(nx>9||ny>9)return null;
+  out.push(ny*10+nx);
+ }
+ return out;
+}
+
 function validShip(ship,ships){
- if(ship.some(c=>c<0||c>=100)||new Set(ship).size!==ship.length)return false;
- if(ship.some(c=>hasCell(ships,c)))return false;
- for(const c of ship)for(const n of neighbors(c)){
-  if(hasCell(ships,n))return false;
+ if(!ship||ship.some(c=>c<0||c>=100))return false;
+ for(const c of ship){
+  for(const n of neighbors(c)){
+   if(hasCell(ships,n))return false;
+  }
  }
  return true;
 }
-function makeShip(start,len,isVertical){
- const x=start%10,y=Math.floor(start/10),a=[];
- for(let i=0;i<len;i++){
-  const nx=x+(isVertical?0:i),ny=y+(isVertical?i:0);
-  if(nx>9||ny>9)return null;
-  a.push(ny*10+nx);
- }
- return a;
-}
-function randomFleet(){
- const ships=[];
- for(const len of FLEET){
-  let found=false;
-  for(let tries=0;tries<3000&&!found;tries++){
-   const ship=makeShip(randomInt(100),len,Math.random()<.5);
-   if(ship&&validShip(ship,ships)){ships.push(ship);found=true;}
+
+function randomFleet(existing=[]){
+ for(let attempt=0;attempt<100;attempt++){
+  const result=existing.map(s=>s.slice());
+  let success=true;
+  const counts={4:1,3:2,2:3,1:4};
+  for(const s of existing)counts[s.length]--;
+  for(const len of FLEET){
+   if(counts[len]<=0)continue;
+   let found=false;
+   for(let tries=0;tries<1500;tries++){
+    const ship=makeShip(rand(100),len,Math.random()<0.5);
+    if(validShip(ship,result)){
+     result.push(ship);
+     counts[len]--;
+     found=true;
+     break;
+    }
+   }
+   if(!found){success=false;break}
   }
-  if(!found)return randomFleet();
+  if(success&&result.length===10)return result;
  }
- return ships;
+ return null;
 }
+
 function resetPlacement(){
- playerShips=[];selectedShip=0;vertical=false;placed=false;
- renderShipList();renderBoards();
+ playerShips=[];
+ remaining={4:1,3:2,2:3,1:4};
+ selectedLength=4;
+ vertical=false;
+ placed=false;
+ renderShipList();
+ renderBoards();
 }
+
 function renderShipList(){
- const box=$("shipList");box.innerHTML="";
- const counts={4:1,3:2,2:3,1:4};
- FLEET.forEach((len,i)=>{
-  const done=playerShips.some(s=>s.length===len && FLEET.slice(0,i).filter(x=>x===len).length===playerShips.filter(s=>s.length===len).length);
-  const chip=document.createElement("button");
-  chip.className="ship-chip"+(selectedShip===i?" active":"");
-  chip.textContent=(done?"✓ ":"")+len+" палуб";
-  chip.disabled=placed||done;
-  chip.onclick=()=>{selectedShip=i;renderShipList()};
-  box.appendChild(chip);
+ const box=$("shipList");
+ box.innerHTML="";
+ [4,3,2,1].forEach(len=>{
+  const b=document.createElement("button");
+  b.className="ship-chip"+(selectedLength===len?" active":"");
+  b.textContent=len+" палуб · осталось "+remaining[len];
+  b.disabled=remaining[len]===0||placed;
+  b.onclick=()=>{
+   selectedLength=len;
+   renderShipList();
+  };
+  box.appendChild(b);
  });
 }
-function nextShipIndex(){
- for(let i=0;i<FLEET.length;i++){
-  const sameBefore=FLEET.slice(0,i).filter(x=>x===FLEET[i]).length;
-  if(playerShips.filter(s=>s.length===FLEET[i]).length<=sameBefore)return i;
- }
- return -1;
+
+function rotateShip(){
+ vertical=!vertical;
+ status(vertical?"Выбрано вертикальное положение.":"Выбрано горизонтальное положение.");
 }
-function selectNextShip(){
- selectedShip=nextShipIndex();
- renderShipList();
-}
-function rotateShip(){vertical=!vertical;status(vertical?"Корабли ставятся вертикально.":"Корабли ставятся горизонтально.")}
+
 function placeManual(cell){
  if(placed)return;
- const idx=nextShipIndex();
- if(idx<0)return;
- selectedShip=idx;
- const ship=makeShip(cell,FLEET[idx],vertical);
- if(!ship||!validShip(ship,playerShips)){
-  status("Здесь нельзя поставить корабль. Попробуй другое место.");
+ if(remaining[selectedLength]<=0){
+  status("Корабли такой длины уже расставлены.");
+  return;
+ }
+ const ship=makeShip(cell,selectedLength,vertical);
+ if(!validShip(ship,playerShips)){
+  status("Сюда нельзя поставить корабль. Выбери другое место.");
   return;
  }
  playerShips.push(ship);
- selectNextShip();
+ remaining[selectedLength]--;
+ const next=[4,3,2,1].find(n=>remaining[n]>0);
+ if(next!==undefined)selectedLength=next;
+ renderShipList();
  renderBoards();
- if(playerShips.length===10)status("Все корабли расставлены. Нажми «Готово».");
- else status("Корабль установлен. Осталось: "+(10-playerShips.length));
+ const left=Object.values(remaining).reduce((a,b)=>a+b,0);
+ status(left===0?"Все корабли расставлены! Нажми «Готово».":"Корабль установлен. Осталось кораблей: "+left);
 }
+
 function autoPlace(){
  if(placed)return;
- playerShips=randomFleet();
- selectedShip=-1;
- renderShipList();renderBoards();
- status("Корабли расставлены автоматически. Нажми «Готово».");
+ const result=randomFleet(playerShips);
+ if(!result){
+  status("Не получилось дополнить расстановку. Попробуй ещё раз.");
+  return;
+ }
+ playerShips=result;
+ remaining={4:0,3:0,2:0,1:0};
+ renderShipList();
+ renderBoards();
+ status("Все корабли расставлены автоматически. Нажми «Готово».");
 }
-function renderBoard(element,ships,shots,clickable,showShips){
- const box=$(element);box.innerHTML="";
+
+function normalizeShots(arr){
+ if(!Array.isArray(arr))return [];
+ return arr.map(s=>{
+  if(typeof s==="number")return {cell:s,result:"miss"};
+  return {
+   cell:Number(s.cell??s.index??s.position),
+   result:s.result||(s.hit?"hit":"miss")
+  };
+ }).filter(s=>Number.isInteger(s.cell)&&s.cell>=0&&s.cell<100);
+}
+
+function renderBoard(id,ships,shots,clickable,showShips,clickHandler){
+ const box=$(id);
+ box.innerHTML="";
  for(let i=0;i<100;i++){
-  const b=document.createElement("button");b.className="cell";
+  const b=document.createElement("button");
+  b.className="cell";
   const ship=hasCell(ships,i);
   const shot=shots.find(s=>s.cell===i);
   if(showShips&&ship)b.classList.add("ship");
@@ -250,185 +307,282 @@ function renderBoard(element,ships,shots,clickable,showShips){
    else b.classList.add("hit");
   }
   b.disabled=!clickable;
-  if(clickable)b.onclick=()=>mode==="local"?(placed?shootLocal(i):placeManual(i)):onlineClick(i);
+  if(clickable)b.onclick=()=>clickHandler(i);
   box.appendChild(b);
  }
 }
+
 function renderBoards(){
  if(mode==="local"){
-  renderBoard("ownBoard",playerShips,enemyShots,false,true);
-  renderBoard("enemyBoard",enemyShips,playerShots,placed&&localTurn&&!finished,false);
+  renderBoard("ownBoard",playerShips,enemyShots,!placed, true,placeManual);
+  renderBoard("enemyBoard",[],playerShots,placed&&localTurn&&!computerBusy&&!finished,false,shootLocal);
  }else{
   const own=onlineState?.your_ships||playerShips;
   const incoming=normalizeShots(onlineState?.incoming_shots);
   const outgoing=normalizeShots(onlineState?.your_shots);
+  const canPlace=!onlinePlaced;
   const canShoot=onlineState?.status==="playing"&&onlineState?.current_turn===myMark&&!finished;
-  renderBoard("ownBoard",own,incoming,false,true);
-  renderBoard("enemyBoard",[],outgoing,canShoot,false);
+  renderBoard("ownBoard",own,incoming,canPlace,true,placeManual);
+  renderBoard("enemyBoard",[],outgoing,canShoot,false,onlineClick);
  }
 }
-function normalizeShots(arr){
- if(!Array.isArray(arr))return [];
- return arr.map(s=>typeof s==="number"?{cell:s,result:"miss"}:{
-  cell:Number(s.cell??s.index??s.position),
-  result:s.result|| (s.hit?"hit":"miss")
- }).filter(s=>Number.isInteger(s.cell));
-}
+
 function showGame(){
  hide("menu");hide("onlineMenu");show("game");hide("finishPanel");
 }
+
 function startLocal(){
- mode="local";showGame();hide("roomInfo");$("gameTitle").textContent="Морской бой — против компьютера";
- resetPlacement();enemyShips=randomFleet();playerShots=[];enemyShots=[];
- localTurn=true;computerBusy=false;finished=false;
- show("placement");$("placementHelp").textContent="Выбери корабль и нажми на поле. Корабли не должны соприкасаться даже углами.";
+ if(ws){ws.close();ws=null}
+ mode="local";
+ showGame();
+ hide("roomInfo");
+ $("gameTitle").textContent="Морской бой — против компьютера";
+ resetPlacement();
+ enemyShips=randomFleet();
+ playerShots=[];
+ enemyShots=[];
+ localTurn=true;
+ computerBusy=false;
+ finished=false;
+ show("placement");
  status("Расставь свои корабли.");
  renderBoards();
 }
+
 function showOnline(){
- hide("menu");show("onlineMenu");$("onlineMessage").classList.add("hidden");
+ hide("menu");show("onlineMenu");
+ $("onlineMessage").classList.add("hidden");
 }
+
 function backMenu(){
  if(ws){ws.close();ws=null}
- finished=true;computerBusy=false;
+ finished=true;
+ computerBusy=false;
  hide("game");hide("onlineMenu");show("menu");
 }
+
 function allSunk(ships,shots){
  return ships.every(ship=>ship.every(c=>shots.some(s=>s.cell===c)));
 }
-function shootLocal(cell){
- if(finished||!placed||!localTurn||computerBusy||playerShots.some(s=>s.cell===cell))return;
- const ship=enemyShips.find(s=>s.includes(cell));
- playerShots.push({cell,result:"miss"});
- if(ship){
-  const sunk=ship.every(c=>playerShots.some(s=>s.cell===c));
-  playerShots[playerShots.length-1].result=sunk?"sunk":"hit";
+
+function recordShot(shots,ships,cell){
+ const ship=ships.find(s=>s.includes(cell));
+ shots.push({cell,result:"miss"});
+ if(!ship)return false;
+ const sunk=ship.every(c=>shots.some(s=>s.cell===c));
+ shots[shots.length-1].result=sunk?"sunk":"hit";
+ if(sunk){
+  for(const c of ship){
+   const old=shots.find(s=>s.cell===c);
+   if(old)old.result="sunk";
+  }
  }
- if(allSunk(enemyShips,playerShots)){renderBoards();endLocal(true);return}
- renderBoards();
- if(ship){
-  status("Попадание! Твой ход продолжается.");
+ return true;
+}
+
+function shootLocal(cell){
+ if(finished||!placed||!localTurn||computerBusy)return;
+ if(playerShots.some(s=>s.cell===cell))return;
+
+ const hit=recordShot(playerShots,enemyShips,cell);
+ if(allSunk(enemyShips,playerShots)){
+  renderBoards();endLocal(true);return;
+ }
+
+ if(hit){
+  status("Попадание! Стреляй ещё раз.");
  }else{
-  localTurn=false;computerBusy=true;
+  localTurn=false;
+  computerBusy=true;
   status("Мимо! Ход компьютера.");
+ }
+ renderBoards();
+
+ if(!hit){
   setTimeout(computerMove,650);
  }
 }
+
 function computerMove(){
- if(finished||localTurn||!computerBusy)return;
- const available=cellList().filter(c=>!enemyShots.some(s=>s.cell===c));
- if(!available.length){
-  computerBusy=false;localTurn=true;status("Все клетки проверены. Твой ход.");return;
+ if(finished||!computerBusy||localTurn)return;
+
+ const available=cells().filter(c=>!enemyShots.some(s=>s.cell===c));
+ if(available.length===0){
+  computerBusy=false;
+  localTurn=true;
+  status("Твой ход!");
+  renderBoards();
+  return;
  }
- const cell=available[randomInt(available.length)];
- const ship=playerShips.find(s=>s.includes(cell));
- enemyShots.push({cell,result:"miss"});
- if(ship){
-  const sunk=ship.every(c=>enemyShots.some(s=>s.cell===c));
-  enemyShots[enemyShots.length-1].result=sunk?"sunk":"hit";
- }
+
+ const cell=available[rand(available.length)];
+ const hit=recordShot(enemyShots,playerShips,cell);
+
  if(allSunk(playerShips,enemyShots)){
-  computerBusy=false;renderBoards();endLocal(false);return;
+  renderBoards();
+  endLocal(false);
+  return;
  }
- renderBoards();
- if(ship){
+
+ if(hit){
   status("Компьютер попал! Он стреляет ещё раз.");
+  renderBoards();
   setTimeout(computerMove,650);
  }else{
   computerBusy=false;
   localTurn=true;
   status("Компьютер промахнулся. Твой ход!");
+  renderBoards();
  }
 }
+
 function endLocal(won){
- finished=true;computerBusy=false;
+ finished=true;
+ computerBusy=false;
  $("finishTitle").textContent=won?"🏆 Ты победил!":"😔 Компьютер победил";
- show("finishPanel");status("Игра окончена.");
+ show("finishPanel");
+ status("Игра окончена.");
+ renderBoards();
 }
+
 function confirmPlacement(){
  if(playerShips.length!==10){
-  status("Сначала расставь все 10 кораблей или нажми «Авторасстановка».");
+  status("Расставь все 10 кораблей или нажми «Авторасстановка».");
   return;
  }
- placed=true;hide("placement");
+ placed=true;
+ hide("placement");
+
  if(mode==="local"){
-  localTurn=true;status("Твой ход. Стреляй по полю противника.");
+  localTurn=true;
+  status("Твой ход! Стреляй по полю противника.");
  }else{
+  onlinePlaced=true;
   sendOnline({type:"place",ships:playerShips});
   status("Корабли отправлены. Ждём второго игрока...");
  }
  renderBoards();
 }
+
 function rematch(){
- if(mode==="local"){startLocal();return}
+ if(mode==="local"){
+  startLocal();
+  return;
+ }
  if(!ws||ws.readyState!==1)return;
  sendOnline({type:"rematch"});
  status("Запрос на реванш отправлен. Ждём согласия второго игрока.");
- $("finishTitle").textContent="Ожидаем согласия...";
 }
+
 async function createRoom(){
  try{
   const initData=tg?.initData||"";
-  if(!initData){showOnlineError("Открой игру через Telegram, чтобы создать онлайн-комнату.");return}
-  $("onlineMessage").textContent="Создаём комнату...";
-  show("onlineMessage");
+  if(!initData){
+   showOnlineError("Открой игру через Telegram, чтобы играть онлайн.");
+   return;
+  }
+  showOnlineError("Создаём комнату...");
   const res=await fetch(API+"/api/battleship/rooms",{
-   method:"POST",headers:{"Content-Type":"application/json"},
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
    body:JSON.stringify({initData})
   });
   const data=await res.json();
-  if(!res.ok||!data.code)throw new Error(data.detail||data.error||"Не удалось создать комнату");
-  connectOnline(data.code,data.mark||"A");
+  if(!res.ok)throw new Error(data.detail||data.error||"Ошибка создания комнаты");
+  const code=data.code||data.room_code;
+  if(!code)throw new Error("Сервер не вернул код комнаты");
+  connectOnline(code,data.mark||"A");
  }catch(e){showOnlineError(e.message)}
 }
+
 function joinRoom(){
  const code=$("roomInput").value.trim().toUpperCase();
  if(!code){showOnlineError("Введи код комнаты.");return}
+ if(!tg?.initData){showOnlineError("Открой игру через Telegram.");return}
  connectOnline(code,"B");
 }
+
 function showOnlineError(msg){
- $("onlineMessage").textContent=msg;show("onlineMessage");
+ $("onlineMessage").textContent=msg;
+ show("onlineMessage");
 }
-function connectOnline(code,mark){
- if(ws){ws.close();ws=null}
- mode="online";roomCode=code;myMark=mark;onlinePlaced=false;rematchSent=false;
- showGame();resetPlacement();
- $("gameTitle").textContent="Морской бой — онлайн";
- $("roomInfo").textContent="Код комнаты: "+code+" · Отправь его другу";
- show("roomInfo");show("placement");
- playerShots=[];enemyShots=[];finished=false;
- const initData=tg?.initData||"";
- const url="wss://secret-santa-bot-p3gv.onrender.com/ws/battleship/"+encodeURIComponent(code)+"?initData="+encodeURIComponent(initData);
- ws=new WebSocket(url);
- status("Подключаемся к комнате...");
- ws.onopen=()=>status("Подключено. Расставь корабли.");
- ws.onmessage=e=>{
-  let data;
-  try{data=JSON.parse(e.data)}catch{return}
-  if(data.type==="error"||data.error){status(data.message||data.error);return}
-  onlineState=data;
-  if(data.mark)myMark=data.mark;
-  if(data.your_mark)myMark=data.your_mark;
-  if(data.status==="setup"){
-   if(data.your_ships&&data.your_ships.length){playerShips=data.your_ships;onlinePlaced=true;hide("placement")}
-   else if(!onlinePlaced)show("placement");
-   status(data.your_ships?.length?"Ждём, пока второй игрок расставит корабли.":"Расставь корабли и нажми «Готово».");
-  }else if(data.status==="playing"){
-   onlinePlaced=true;hide("placement");
-   status(data.current_turn===myMark?"Твой ход! Выбери клетку на поле противника.":"Ход противника.");
-  }else if(data.status==="finished"){
-   finished=true;show("finishPanel");
-   $("finishTitle").textContent=data.winner===myMark?"🏆 Ты победил!":"Игра окончена";
-   status("Партия завершена.");
-  }
-  renderBoards();
- };
- ws.onerror=()=>status("Ошибка соединения. Проверь код комнаты и попробуй снова.");
- ws.onclose=()=>{if(!finished)status("Соединение закрыто.");};
-}
+
 function sendOnline(obj){
  if(ws&&ws.readyState===1)ws.send(JSON.stringify(obj));
 }
+
+function connectOnline(code,mark){
+ if(ws){ws.close();ws=null}
+ mode="online";
+ roomCode=code;
+ myMark=mark;
+ onlineState=null;
+ onlinePlaced=false;
+ finished=false;
+ showGame();
+ resetPlacement();
+ $("gameTitle").textContent="Морской бой — онлайн";
+ $("roomInfo").textContent="Код комнаты: "+code+" · Отправь его другу";
+ show("roomInfo");
+ show("placement");
+
+ const initData=tg?.initData||"";
+ const url="wss://secret-santa-bot-p3gv.onrender.com/ws/battleship/"+
+  encodeURIComponent(code)+"?initData="+encodeURIComponent(initData);
+
+ ws=new WebSocket(url);
+ status("Подключаемся к комнате...");
+
+ ws.onopen=()=>status("Подключено. Расставь свои корабли.");
+
+ ws.onmessage=e=>{
+  let data;
+  try{data=JSON.parse(e.data)}catch{return}
+
+  if(data.type==="error"||data.error){
+   status(data.message||data.error);
+   return;
+  }
+
+  onlineState=data;
+  if(data.mark)myMark=data.mark;
+  if(data.your_mark)myMark=data.your_mark;
+
+  if(data.status==="setup"){
+   if(data.your_ships&&data.your_ships.length){
+    playerShips=data.your_ships;
+    onlinePlaced=true;
+    hide("placement");
+    status("Ждём, пока второй игрок расставит корабли.");
+   }else if(!onlinePlaced){
+    show("placement");
+    status("Расставь корабли и нажми «Готово».");
+   }
+  }
+
+  if(data.status==="playing"){
+   onlinePlaced=true;
+   hide("placement");
+   status(data.current_turn===myMark?
+    "Твой ход! Выбирай клетку противника.":
+    "Ход противника.");
+  }
+
+  if(data.status==="finished"){
+   finished=true;
+   show("finishPanel");
+   $("finishTitle").textContent=data.winner===myMark?
+    "🏆 Ты победил!":"Игра окончена";
+   status("Партия завершена.");
+  }
+
+  renderBoards();
+ };
+
+ ws.onerror=()=>status("Ошибка соединения. Проверь подключение.");
+ ws.onclose=()=>{if(!finished)status("Соединение закрыто.")};
+}
+
 function onlineClick(cell){
  if(!onlineState||onlineState.status!=="playing"||onlineState.current_turn!==myMark||finished)return;
  const shots=normalizeShots(onlineState.your_shots);
