@@ -12,7 +12,10 @@
 <style>
 *{box-sizing:border-box}
 html{background:#100d1c;min-height:100%}
-body{margin:0;padding:20px 16px calc(40px + env(safe-area-inset-bottom));background:#100d1c;color:white;font-family:Arial,sans-serif;min-height:100vh}
+body{
+ margin:0;padding:20px 16px calc(40px + env(safe-area-inset-bottom));
+ background:#100d1c;color:white;font-family:Arial,sans-serif;min-height:100vh
+}
 .container{max-width:460px;margin:auto}
 header{margin:12px 0 25px}
 .logo{font-size:29px;font-weight:900}
@@ -23,22 +26,60 @@ h2{font-size:23px;margin:0 0 8px}
 .description{color:#a99fb9;font-size:14px;margin-bottom:22px}
 .panel{background:#1d1929;border:1px solid #393047;border-radius:18px;padding:17px;margin-bottom:15px}
 .label{font-size:12px;color:#a99fb9;margin-bottom:10px}
-.difficulties{display:flex;gap:9px}
-.diff{flex:1;background:#292237;color:white;border:1px solid #514266;border-radius:11px;padding:12px 5px;cursor:pointer}
-.diff.active{background:#6543a0;border-color:#a78bfa}
-.status{text-align:center;font-size:17px;font-weight:bold;padding:12px 5px 18px}
+button,input{font-family:Arial,sans-serif}
+button{cursor:pointer}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{
+ background:#292237;color:white;border:1px solid #514266;
+ border-radius:12px;padding:15px 7px;font-size:14px;font-weight:bold
+}
+.mode.active{background:#6543a0;border-color:#a78bfa}
+.primary{
+ width:100%;background:#8656d6;color:white;border:0;
+ border-radius:12px;padding:15px;font-size:15px;font-weight:bold
+}
+.secondary{
+ width:100%;background:#292237;color:white;border:1px solid #514266;
+ border-radius:12px;padding:13px;font-size:14px
+}
+.input{
+ width:100%;background:#292237;color:white;border:1px solid #514266;
+ border-radius:12px;padding:15px;font-size:17px;text-align:center;
+ letter-spacing:4px;text-transform:uppercase;outline:none
+}
+.input:focus{border-color:#a78bfa}
+.actions{display:flex;gap:10px;margin-top:12px}
+.hidden{display:none!important}
+.status{text-align:center;font-size:16px;font-weight:bold;padding:12px 5px 18px}
 .board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:350px;margin:auto}
-.cell{aspect-ratio:1;background:#292237;border:1px solid #49385f;border-radius:15px;color:white;font-size:clamp(48px,15vw,75px);font-weight:bold;cursor:pointer}
-.cell.x{color:#a78bfa}.cell.o{color:#f0b66a}
+.cell{
+ aspect-ratio:1;background:#292237;border:1px solid #49385f;
+ border-radius:15px;color:white;font-size:clamp(48px,15vw,75px);font-weight:bold
+}
+.cell.x{color:#a78bfa}
+.cell.o{color:#f0b66a}
 .cell:disabled{cursor:default}
-.actions{display:flex;gap:10px;margin-top:18px}
-.primary{width:100%;background:#8656d6;color:white;border:0;border-radius:12px;padding:15px;font-size:15px;font-weight:bold;cursor:pointer}
+.difficulties{display:flex;gap:9px}
+.diff{
+ flex:1;background:#292237;color:white;border:1px solid #514266;
+ border-radius:11px;padding:12px 5px
+}
+.diff.active{background:#6543a0;border-color:#a78bfa}
 .score{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;text-align:center}
 .score div{background:#292237;border-radius:12px;padding:13px 5px}
 .score strong{display:block;font-size:22px;margin-bottom:5px}
 .score small{color:#a99fb9;font-size:11px}
-.secondary{width:100%;background:#292237;color:white;border:1px solid #514266;border-radius:12px;padding:13px;cursor:pointer}
 .note{font-size:11px;color:#827790;text-align:center;margin-top:12px}
+.room-code{
+ font-size:30px;font-weight:bold;letter-spacing:5px;
+ color:#c5a5ff;text-align:center;margin:15px 0
+}
+.player-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.player{
+ background:#292237;border-radius:12px;padding:13px 8px;text-align:center;
+ font-size:13px;overflow-wrap:anywhere
+}
+.player strong{display:block;font-size:17px;margin-bottom:6px}
 footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 </style>
 </head>
@@ -47,74 +88,175 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 <main class="container">
 
 <header>
-<div class="logo">FAMES <span>GAMES</span></div>
-<div class="subtitle">PLAY • COMPETE • WIN</div>
+ <div class="logo">FAMES <span>GAMES</span></div>
+ <div class="subtitle">PLAY • COMPETE • WIN</div>
 </header>
 
 <a class="back" href="home.html">← На главную</a>
+
 <h2>❌ Крестики-нолики</h2>
-<div class="description">Сыграй против компьютера!</div>
+<div class="description">Выбери режим игры!</div>
 
 <div class="panel">
-<div class="label">СЛОЖНОСТЬ</div>
-<div class="difficulties">
-<button class="diff active" id="easy">Лёгкая</button>
-<button class="diff" id="medium">Средняя</button>
-</div>
-</div>
-
-<div class="panel">
-<div class="status" id="status">Твой ход — ❌</div>
-<div class="board" id="board"></div>
-<div class="actions">
-<button class="primary" id="restart">↻ Новая игра</button>
-</div>
+ <div class="modes">
+  <button class="mode active" id="aiMode">🤖 С компьютером</button>
+  <button class="mode" id="friendMode">👥 С другом</button>
+ </div>
 </div>
 
-<div class="panel">
-<div class="label">ТВОЯ СТАТИСТИКА</div>
-<div class="score">
-<div><strong id="wins">0</strong><small>Победы</small></div>
-<div><strong id="draws">0</strong><small>Ничьи</small></div>
-<div><strong id="losses">0</strong><small>Поражения</small></div>
-</div>
-<div class="note">Статистика сохраняется на этом устройстве</div>
-<div class="actions">
-<button class="secondary" id="resetScore">Сбросить статистику</button>
-</div>
-</div>
+<!-- AI MODE -->
+
+<section id="aiSection">
+
+ <div class="panel">
+  <div class="label">СЛОЖНОСТЬ</div>
+  <div class="difficulties">
+   <button class="diff active" id="easy">Лёгкая</button>
+   <button class="diff" id="medium">Средняя</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="status" id="aiStatus">Твой ход — ❌</div>
+  <div class="board" id="aiBoard"></div>
+  <div class="actions">
+   <button class="primary" id="restart">↻ Новая игра</button>
+  </div>
+ </div>
+
+ <div class="panel">
+  <div class="label">ТВОЯ СТАТИСТИКА</div>
+  <div class="score">
+   <div><strong id="wins">0</strong><small>Победы</small></div>
+   <div><strong id="draws">0</strong><small>Ничьи</small></div>
+   <div><strong id="losses">0</strong><small>Поражения</small></div>
+  </div>
+  <div class="note">Статистика сохраняется на этом устройстве</div>
+  <div class="actions">
+   <button class="secondary" id="resetScore">Сбросить статистику</button>
+  </div>
+ </div>
+
+</section>
+
+<!-- FRIEND MODE -->
+
+<section id="friendSection" class="hidden">
+
+ <div class="panel" id="roomMenu">
+  <h3 style="margin-top:0">👥 Игра с другом</h3>
+  <p style="color:#a99fb9;font-size:13px;line-height:1.5">
+   Создай комнату и пригласи друга или присоединись к уже созданной комнате.
+  </p>
+
+  <button class="primary" id="createRoom">➕ Создать комнату</button>
+
+  <div style="text-align:center;color:#827790;margin:17px 0">ИЛИ</div>
+
+  <input class="input" id="roomInput" maxlength="6" placeholder="КОД КОМНАТЫ">
+
+  <div class="actions">
+   <button class="secondary" id="joinRoom">Войти в комнату</button>
+  </div>
+ </div>
+
+ <div class="panel hidden" id="gameRoom">
+
+  <div class="label">КОД ИГРОВОЙ КОМНАТЫ</div>
+  <div class="room-code" id="roomCode">------</div>
+
+  <button class="secondary" id="copyCode">📋 Скопировать код</button>
+
+  <div style="margin-top:20px" class="player-list">
+   <div class="player">
+    <strong>❌</strong>
+    <span id="playerX">Игрок 1</span>
+   </div>
+   <div class="player">
+    <strong>⭕</strong>
+    <span id="playerO">Ожидание...</span>
+   </div>
+  </div>
+
+  <div class="status" id="friendStatus">Ожидаем второго игрока...</div>
+
+  <div class="board" id="friendBoard"></div>
+
+  <div class="actions">
+   <button class="secondary" id="leaveRoom">← Выйти из комнаты</button>
+  </div>
+
+  <div class="note">Не закрывай игру во время партии.</div>
+ </div>
+
+</section>
 
 <footer>FAMES GAMES © 2026</footer>
 </main>
 
 <script>
 (function(){
-    const tg = window.Telegram?.WebApp;
-    if(!tg) return;
+ const tg=window.Telegram?.WebApp;
+ if(!tg)return;
 
-    tg.ready();
-    tg.expand();
+ tg.ready();
+ tg.expand();
 
-    if(typeof tg.requestFullscreen === "function"){
-        tg.requestFullscreen();
-    }
+ if(typeof tg.requestFullscreen==="function"){
+  tg.requestFullscreen();
+ }
 
-    tg.setHeaderColor("#100d1c");
-    tg.setBackgroundColor("#100d1c");
+ tg.setHeaderColor("#100d1c");
+ tg.setBackgroundColor("#100d1c");
+ tg.BackButton.show();
 
-    tg.BackButton.show();
-
-    tg.BackButton.onClick(function(){
-        window.location.href = "home.html";
-    });
+ tg.BackButton.onClick(function(){
+  window.location.href="home.html";
+ });
 })();
 </script>
 
 <script>
-const boardEl=document.getElementById("board");
-const statusEl=document.getElementById("status");
+// =====================================
+// COMMON
+// =====================================
 
-let board=Array(9).fill("");
+const tg=window.Telegram?.WebApp;
+
+const API="https://secret-santa-bot-p3gv.onrender.com";
+
+function getInitData(){
+ return tg?.initData||"";
+}
+
+function showError(message){
+ alert(message);
+}
+
+function showMode(mode){
+ document.getElementById("aiMode").classList.toggle("active",mode==="ai");
+ document.getElementById("friendMode").classList.toggle("active",mode==="friend");
+
+ document.getElementById("aiSection").classList.toggle("hidden",mode!=="ai");
+ document.getElementById("friendSection").classList.toggle("hidden",mode!=="friend");
+
+ if(mode==="ai" && friendSocket){
+  closeFriendRoom();
+ }
+}
+
+document.getElementById("aiMode").onclick=()=>showMode("ai");
+document.getElementById("friendMode").onclick=()=>showMode("friend");
+
+
+// =====================================
+// AI GAME
+// =====================================
+
+const aiBoardEl=document.getElementById("aiBoard");
+const aiStatus=document.getElementById("aiStatus");
+
+let aiBoard=Array(9).fill("");
 let active=true;
 let difficulty="easy";
 let thinking=false;
@@ -126,11 +268,7 @@ function loadScore(){
  try{
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));
   if(saved&&Number.isInteger(saved.wins)&&Number.isInteger(saved.draws)&&Number.isInteger(saved.losses)){
-   return {
-    wins:Math.max(0,saved.wins),
-    draws:Math.max(0,saved.draws),
-    losses:Math.max(0,saved.losses)
-   };
+   return saved;
   }
  }catch(e){}
  return {wins:0,draws:0,losses:0};
@@ -141,9 +279,7 @@ let score=loadScore();
 function saveScore(){
  try{
   localStorage.setItem(STORAGE_KEY,JSON.stringify(score));
- }catch(e){
-  console.warn("Не удалось сохранить статистику",e);
- }
+ }catch(e){}
 }
 
 const lines=[
@@ -159,15 +295,15 @@ function winner(b){
  return b.every(Boolean)?"draw":null;
 }
 
-function render(){
- boardEl.innerHTML="";
- board.forEach((v,i)=>{
+function renderAI(){
+ aiBoardEl.innerHTML="";
+ aiBoard.forEach((v,i)=>{
   const button=document.createElement("button");
   button.className="cell "+(v==="X"?"x":v==="O"?"o":"");
   button.textContent=v==="X"?"×":v==="O"?"○":"";
   button.disabled=!!v||!active||thinking;
-  button.addEventListener("click",()=>playerMove(i));
-  boardEl.appendChild(button);
+  button.onclick=()=>playerMove(i);
+  aiBoardEl.appendChild(button);
  });
 }
 
@@ -182,19 +318,19 @@ function finish(result){
  thinking=false;
 
  if(result==="X"){
-  statusEl.textContent="🏆 Ты победил!";
+  aiStatus.textContent="🏆 Ты победил!";
   score.wins++;
  }else if(result==="O"){
-  statusEl.textContent="🤖 Компьютер победил!";
+  aiStatus.textContent="🤖 Компьютер победил!";
   score.losses++;
  }else{
-  statusEl.textContent="🤝 Ничья!";
+  aiStatus.textContent="🤝 Ничья!";
   score.draws++;
  }
 
  saveScore();
  updateScore();
- render();
+ renderAI();
 }
 
 function available(b){
@@ -211,10 +347,10 @@ function winningMove(b,mark){
 }
 
 function playerMove(i){
- if(!active||thinking||board[i])return;
+ if(!active||thinking||aiBoard[i])return;
 
- board[i]="X";
- const result=winner(board);
+ aiBoard[i]="X";
+ const result=winner(aiBoard);
 
  if(result){
   finish(result);
@@ -222,8 +358,8 @@ function playerMove(i){
  }
 
  thinking=true;
- statusEl.textContent="🤖 Компьютер думает...";
- render();
+ aiStatus.textContent="🤖 Компьютер думает...";
+ renderAI();
 
  timer=setTimeout(computerMove,450);
 }
@@ -234,28 +370,28 @@ function computerMove(){
  let move=null;
 
  if(difficulty==="easy"){
-  const empty=available(board);
+  const empty=available(aiBoard);
   move=empty[Math.floor(Math.random()*empty.length)];
  }else{
-  move=winningMove(board,"O");
-  if(move===null)move=winningMove(board,"X");
+  move=winningMove(aiBoard,"O");
+  if(move===null)move=winningMove(aiBoard,"X");
 
-  if(move===null&&board[4]==="")move=4;
+  if(move===null&&aiBoard[4]==="")move=4;
 
   if(move===null){
-   const corners=[0,2,6,8].filter(i=>board[i]==="");
+   const corners=[0,2,6,8].filter(i=>aiBoard[i]==="");
    if(corners.length)move=corners[Math.floor(Math.random()*corners.length)];
   }
 
   if(move===null){
-   const empty=available(board);
+   const empty=available(aiBoard);
    move=empty[Math.floor(Math.random()*empty.length)];
   }
  }
 
- if(move!==null)board[move]="O";
+ if(move!==null)aiBoard[move]="O";
 
- const result=winner(board);
+ const result=winner(aiBoard);
  if(result){
   finish(result);
   return;
@@ -263,49 +399,303 @@ function computerMove(){
 
  thinking=false;
  active=true;
- statusEl.textContent="Твой ход — ❌";
- render();
+ aiStatus.textContent="Твой ход — ❌";
+ renderAI();
 }
 
 function newGame(){
  if(timer)clearTimeout(timer);
  timer=null;
 
- board=Array(9).fill("");
+ aiBoard=Array(9).fill("");
  active=true;
  thinking=false;
- statusEl.textContent="Твой ход — ❌";
- render();
+ aiStatus.textContent="Твой ход — ❌";
+ renderAI();
 }
 
-document.getElementById("restart").addEventListener("click",newGame);
+document.getElementById("restart").onclick=newGame;
 
-document.getElementById("easy").addEventListener("click",()=>{
+document.getElementById("easy").onclick=()=>{
  difficulty="easy";
  document.getElementById("easy").classList.add("active");
  document.getElementById("medium").classList.remove("active");
  newGame();
-});
+};
 
-document.getElementById("medium").addEventListener("click",()=>{
+document.getElementById("medium").onclick=()=>{
  difficulty="medium";
  document.getElementById("medium").classList.add("active");
  document.getElementById("easy").classList.remove("active");
  newGame();
-});
+};
 
-document.getElementById("resetScore").addEventListener("click",()=>{
+document.getElementById("resetScore").onclick=()=>{
  if(!confirm("Точно сбросить всю статистику?"))return;
-
  score={wins:0,draws:0,losses:0};
  saveScore();
  updateScore();
+};
+
+renderAI();
+updateScore();
+
+
+// =====================================
+// MULTIPLAYER
+// =====================================
+
+let friendSocket=null;
+let currentRoom="";
+let myMark="";
+let friendState=null;
+let connecting=false;
+
+const friendBoardEl=document.getElementById("friendBoard");
+const friendStatus=document.getElementById("friendStatus");
+
+function renderFriendBoard(){
+ friendBoardEl.innerHTML="";
+
+ const board=friendState?.board||Array(9).fill("");
+
+ board.forEach((v,i)=>{
+  const button=document.createElement("button");
+
+  button.className="cell "+(v==="X"?"x":v==="O"?"o":"");
+  button.textContent=v==="X"?"×":v==="O"?"○":"";
+
+  const canPlay=
+   friendState?.status==="playing" &&
+   friendState?.turn===myMark &&
+   !v &&
+   friendSocket?.readyState===WebSocket.OPEN;
+
+  button.disabled=!canPlay;
+
+  button.onclick=()=>sendMove(i);
+
+  friendBoardEl.appendChild(button);
+ });
+}
+
+function updateFriendState(data){
+ friendState=data;
+
+ const players=data.players||[];
+
+ const x=players.find(p=>p.mark==="X");
+ const o=players.find(p=>p.mark==="O");
+
+ document.getElementById("playerX").textContent=
+  x?x.name+(x.connected?" 🟢":" ⚪"):"Ожидание...";
+
+ document.getElementById("playerO").textContent=
+  o?o.name+(o.connected?" 🟢":" ⚪"):"Ожидание...";
+
+ if(data.status==="waiting"){
+  friendStatus.textContent="⏳ Ожидаем второго игрока...";
+ }else if(data.status==="finished"){
+  if(data.winner==="draw"){
+   friendStatus.textContent="🤝 Ничья!";
+  }else if(data.winner===myMark){
+   friendStatus.textContent="🏆 Ты победил!";
+  }else{
+   friendStatus.textContent="😔 Ты проиграл!";
+  }
+ }else if(data.turn===myMark){
+  friendStatus.textContent="🔥 Твой ход — "+myMark;
+ }else{
+  friendStatus.textContent="⏳ Ход соперника";
+ }
+
+ renderFriendBoard();
+}
+
+async function createRoom(){
+ if(connecting)return;
+
+ if(!getInitData()){
+  showError("Открой FAMES GAMES через Telegram, чтобы играть с другом.");
+  return;
+ }
+
+ connecting=true;
+
+ const button=document.getElementById("createRoom");
+ button.disabled=true;
+ button.textContent="Создаём комнату...";
+
+ try{
+  const response=await fetch(API+"/api/rooms",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({initData:getInitData()})
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error||"Не удалось создать комнату");
+  }
+
+  currentRoom=data.code;
+  myMark="X";
+
+  openRoomScreen();
+  connectRoom();
+
+ }catch(error){
+  showError(error.message||"Ошибка подключения к серверу");
+ }finally{
+  connecting=false;
+  button.disabled=false;
+  button.textContent="➕ Создать комнату";
+ }
+}
+
+function openRoomScreen(){
+ document.getElementById("roomMenu").classList.add("hidden");
+ document.getElementById("gameRoom").classList.remove("hidden");
+ document.getElementById("roomCode").textContent=currentRoom;
+ friendStatus.textContent="Подключаемся...";
+}
+
+function connectRoom(){
+ if(!getInitData()){
+  showError("Не удалось получить авторизацию Telegram");
+  return;
+ }
+
+ const url=API.replace(/^http/,"ws")+
+  "/ws/"+encodeURIComponent(currentRoom)+
+  "?initData="+encodeURIComponent(getInitData());
+
+ friendSocket=new WebSocket(url);
+
+ friendSocket.onopen=()=>{
+  friendStatus.textContent="Соединение установлено";
+ };
+
+ friendSocket.onmessage=(event)=>{
+  try{
+   const data=JSON.parse(event.data);
+
+   if(data.type==="state"){
+    const me=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+
+    const player=(data.players||[]).find(p=>
+     p.name&&(
+      (myMark==="X"&&data.players[0]?.mark==="X")||
+      (myMark==="O"&&data.players.some(x=>x.mark==="O"))
+     )
+    );
+
+    if(data.players.some(p=>p.mark===myMark)){
+     updateFriendState(data);
+    }
+   }
+
+   if(data.type==="error"){
+    friendStatus.textContent="⚠️ "+data.message;
+   }
+
+  }catch(e){
+   console.error("Game message error",e);
+  }
+ };
+
+ friendSocket.onerror=()=>{
+  friendStatus.textContent="⚠️ Ошибка соединения";
+ };
+
+ friendSocket.onclose=()=>{
+  if(currentRoom){
+   friendStatus.textContent="Соединение закрыто. Попробуй подключиться снова.";
+  }
+ };
+}
+
+function joinRoom(){
+ if(connecting)return;
+
+ if(!getInitData()){
+  showError("Открой игру через Telegram.");
+  return;
+ }
+
+ const code=document.getElementById("roomInput").value.trim().toUpperCase();
+
+ if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){
+  showError("Введи правильный код комнаты из 6 символов.");
+  return;
+ }
+
+ if(friendSocket){
+  friendSocket.close();
+  friendSocket=null;
+ }
+
+ currentRoom=code;
+ myMark="O";
+
+ openRoomScreen();
+ connectRoom();
+}
+
+function sendMove(index){
+ if(!friendSocket||friendSocket.readyState!==WebSocket.OPEN)return;
+
+ if(!friendState||friendState.status!=="playing")return;
+ if(friendState.turn!==myMark)return;
+ if(friendState.board[index])return;
+
+ friendSocket.send(JSON.stringify({
+  type:"move",
+  index:index
+ }));
+}
+
+function closeFriendRoom(){
+ if(friendSocket){
+  friendSocket.onclose=null;
+  friendSocket.close();
+  friendSocket=null;
+ }
+
+ currentRoom="";
+ myMark="";
+ friendState=null;
+
+ document.getElementById("gameRoom").classList.add("hidden");
+ document.getElementById("roomMenu").classList.remove("hidden");
+
+ friendBoardEl.innerHTML="";
+}
+
+document.getElementById("createRoom").onclick=createRoom;
+document.getElementById("joinRoom").onclick=joinRoom;
+
+document.getElementById("leaveRoom").onclick=()=>{
+ closeFriendRoom();
+};
+
+document.getElementById("copyCode").onclick=async()=>{
+ if(!currentRoom)return;
+
+ try{
+  await navigator.clipboard.writeText(currentRoom);
+  alert("Код комнаты скопирован: "+currentRoom);
+ }catch(e){
+  showError("Не удалось скопировать код. Запиши его: "+currentRoom);
+ }
+};
+
+document.getElementById("roomInput").addEventListener("input",function(){
+ this.value=this.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,"");
 });
 
-render();
-updateScore();
 </script>
-
 </body>
 </html>
 
