@@ -1,0 +1,821 @@
+
+
+    <!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100d1c">
+<title>FAMES GAMES — Дурак</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+:root{
+ --bg:#100d1c;
+ --panel:#1b1630;
+ --panel2:#241d3d;
+ --line:#393052;
+ --text:#f7f3ff;
+ --muted:#aaa1c2;
+ --accent:#a78bfa;
+ --green:#57d6a0;
+ --red:#ff7185;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ background:radial-gradient(circle at 50% -10%,#30204e 0,#100d1c 48%);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ padding:calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+}
+button,input{font:inherit}
+.wrap{max-width:760px;margin:0 auto}
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:18px;
+}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:17px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-size:27px;margin:12px 0 6px}
+.sub{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 20px}
+.panel{
+ background:rgba(27,22,48,.94);
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:17px;
+ margin:12px 0;
+ box-shadow:0 12px 30px #0002;
+}
+.section-title{font-size:15px;font-weight:800;margin:0 0 12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{
+ background:var(--panel2);
+ border:1px solid var(--line);
+ border-radius:14px;
+ padding:14px 10px;
+ color:var(--text);
+ text-align:left;
+ cursor:pointer;
+}
+.mode.active{
+ border-color:var(--accent);
+ box-shadow:0 0 0 1px var(--accent) inset;
+ background:#30254b;
+}
+.mode strong{display:block;font-size:15px;margin-bottom:5px}
+.mode span{font-size:12px;color:var(--muted);line-height:1.35}
+.btn{
+ border:0;
+ border-radius:13px;
+ padding:14px 16px;
+ font-weight:800;
+ cursor:pointer;
+ color:#171126;
+ background:var(--accent);
+ width:100%;
+ margin-top:10px;
+}
+.btn.secondary{
+ background:#33294e;
+ color:var(--text);
+ border:1px solid var(--line);
+}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.joinrow{display:flex;gap:8px}
+input{
+ min-width:0;
+ flex:1;
+ background:#100d1c;
+ border:1px solid var(--line);
+ border-radius:12px;
+ padding:13px;
+ color:var(--text);
+ text-transform:uppercase;
+ outline:none;
+}
+.status{color:var(--muted);font-size:13px;line-height:1.45;min-height:20px;margin-top:12px}
+.hidden{display:none!important}
+.roomline{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.code{font-size:23px;font-weight:900;letter-spacing:4px;color:#d9ccff}
+.smallbtn{
+ border:1px solid var(--line);
+ background:#33294e;
+ color:var(--text);
+ border-radius:10px;
+ padding:9px 12px;
+ font-weight:700;
+}
+.playerbar{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ color:var(--muted);
+ font-size:13px;
+ margin:10px 0;
+}
+.table-area{
+ background:linear-gradient(145deg,#176347,#104b3b);
+ border:5px solid #6d4a36;
+ border-radius:20px;
+ min-height:190px;
+ padding:14px 10px;
+ margin:12px 0;
+ box-shadow:inset 0 0 30px #001c12;
+}
+.table-top{display:flex;justify-content:space-between;color:#e3fff1;font-size:12px;margin-bottom:10px}
+.pairs{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:12px;
+ min-height:105px;
+ align-items:center;
+}
+.pair{position:relative;width:57px;height:82px}
+.card{
+ width:55px;
+ height:80px;
+ border-radius:9px;
+ background:#fff;
+ color:#16131d;
+ border:2px solid #e8e4ed;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ padding:5px;
+ font-weight:900;
+ box-shadow:0 3px 8px #0004;
+ user-select:none;
+}
+.card.red{color:#d62945}
+.card .rank{font-size:15px;line-height:1}
+.card .suit{font-size:22px;align-self:center;line-height:1}
+.card.backcard{
+ background:repeating-linear-gradient(45deg,#44316b,#44316b 5px,#7254a8 5px,#7254a8 10px);
+ border:2px solid #eee;
+ color:transparent;
+}
+.pair .defense{
+ position:absolute;
+ left:17px;
+ top:20px;
+ transform:rotate(8deg);
+}
+.hand{
+ display:flex;
+ gap:7px;
+ overflow-x:auto;
+ padding:8px 2px 13px;
+ min-height:104px;
+}
+.hand .card{
+ flex:0 0 55px;
+ cursor:pointer;
+ transition:transform .12s,border-color .12s;
+}
+.hand .card.selected{
+ transform:translateY(-9px);
+ border:3px solid #a78bfa;
+ box-shadow:0 0 0 2px #a78bfa55;
+}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.actions .btn{margin:0;padding:12px 8px;font-size:13px}
+.info{font-size:13px;color:#d5cdec;line-height:1.5;min-height:20px}
+.result{font-size:19px;font-weight:900;text-align:center;padding:18px 4px}
+@media(max-width:390px){
+ .panel{padding:14px}
+ .card{width:49px;height:72px}
+ .hand .card{flex-basis:49px}
+ .pair{width:52px;height:76px}
+ .pairs{gap:8px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+ <div class="brand">FAMES GAMES</div>
+ <a class="back" href="home.html">← На главную</a>
+</header>
+
+<h1>🃏 Дурак</h1>
+<p class="sub">
+ Сразись с другим игроком онлайн.
+ Создай комнату или подключись по коду.
+</p>
+
+<section id="lobby">
+
+ <div class="panel">
+  <p class="section-title">Выбери режим</p>
+
+  <div class="modes">
+   <button class="mode active" data-mode="throw-in">
+    <strong>Подкидной</strong>
+    <span>Можно подкидывать карты того же достоинства.</span>
+   </button>
+
+   <button class="mode" data-mode="transfer">
+    <strong>Переводной</strong>
+    <span>Можно перевести атаку картой того же достоинства.</span>
+   </button>
+  </div>
+
+  <button class="btn" id="createBtn">Создать комнату</button>
+ </div>
+
+ <div class="panel">
+  <p class="section-title">Войти в комнату</p>
+
+  <div class="joinrow">
+   <input id="roomInput" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off">
+   <button class="smallbtn" id="joinBtn">Войти</button>
+  </div>
+
+  <div class="status" id="lobbyStatus">
+   Открой игру внутри Telegram, чтобы начать онлайн-матч.
+  </div>
+ </div>
+
+</section>
+
+<section id="game" class="hidden">
+
+ <div class="panel">
+  <div class="roomline">
+   <div>
+    <div class="section-title">Комната</div>
+    <div class="code" id="roomCode">------</div>
+   </div>
+   <button class="smallbtn" id="copyBtn">Копировать</button>
+  </div>
+
+  <div class="playerbar">
+   <span id="opponentName">Ожидание соперника…</span>
+   <span id="connection">Подключение…</span>
+  </div>
+
+  <div class="info" id="gameMessage">
+   Ожидаем второго игрока.
+  </div>
+ </div>
+
+ <div class="panel">
+
+  <div class="table-area">
+   <div class="table-top">
+    <span id="deckInfo">Колода: —</span>
+    <span id="trumpInfo">Козырь: —</span>
+   </div>
+
+   <div class="pairs" id="tablePairs"></div>
+  </div>
+
+  <div class="playerbar">
+   <span id="turnInfo">Ожидание начала игры</span>
+   <span id="opponentCards">У соперника: —</span>
+  </div>
+
+  <p class="section-title">
+   Твои карты <span id="handCount"></span>
+  </p>
+
+  <div class="hand" id="hand"></div>
+
+  <div class="actions">
+   <button class="btn" id="mainAction" disabled>Подкинуть</button>
+   <button class="btn secondary" id="takeBtn" disabled>Взять</button>
+   <button class="btn secondary" id="transferBtn" disabled>Перевести</button>
+   <button class="btn secondary" id="passBtn" disabled>Пас</button>
+  </div>
+
+  <div class="status" id="actionStatus">
+   Выбери карту, чтобы выполнить ход.
+  </div>
+
+  <div id="result" class="result hidden"></div>
+
+  <button class="btn secondary" id="leaveBtn">Выйти в меню</button>
+
+ </div>
+</section>
+</div>
+
+<script>
+(() => {
+
+ const API = "https://secret-santa-bot-p3gv.onrender.com";
+
+ const tg = window.Telegram?.WebApp;
+
+ if (tg) {
+  tg.ready();
+  tg.expand();
+ }
+
+ const $ = id => document.getElementById(id);
+
+ let mode = "throw-in";
+ let socket = null;
+ let roomCode = "";
+ let state = null;
+ let selectedCard = null;
+ let selectedTarget = 0;
+ let myMark = null;
+
+ document.querySelectorAll(".mode").forEach(button => {
+  button.addEventListener("click", () => {
+   document.querySelectorAll(".mode").forEach(b => b.classList.remove("active"));
+   button.classList.add("active");
+   mode = button.dataset.mode;
+  });
+ });
+
+ function setLobbyStatus(text) {
+  $("lobbyStatus").textContent = text;
+ }
+
+ function setActionStatus(text) {
+  $("actionStatus").textContent = text;
+ }
+
+ function authData() {
+  return tg?.initData || "";
+ }
+
+ function showGame(code) {
+  $("lobby").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  roomCode = code;
+  $("roomCode").textContent = code;
+ }
+
+ function showLobby() {
+  if (socket) {
+   socket.onclose = null;
+   socket.close();
+   socket = null;
+  }
+
+  $("game").classList.add("hidden");
+  $("lobby").classList.remove("hidden");
+
+  state = null;
+  selectedCard = null;
+  roomCode = "";
+  myMark = null;
+ }
+
+ async function createRoom() {
+
+  if (!authData()) {
+   setLobbyStatus("Открой FAMES GAMES через Telegram-бота, чтобы создать комнату.");
+   return;
+  }
+
+  $("createBtn").disabled = true;
+  setLobbyStatus("Создаём комнату…");
+
+  try {
+
+   const response = await fetch(API + "/api/durak/rooms", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+     initData: authData(),
+     mode: mode
+    })
+   });
+
+   const data = await response.json();
+
+   if (!response.ok || !data.ok) {
+    throw new Error(data.error || "Не удалось создать комнату");
+   }
+
+   connect(data.code);
+
+  } catch (error) {
+   setLobbyStatus("Ошибка: " + error.message);
+  } finally {
+   $("createBtn").disabled = false;
+  }
+ }
+
+ function joinRoom() {
+
+  const code = $("roomInput").value.trim().toUpperCase();
+
+  if (!code) {
+   setLobbyStatus("Введи код комнаты.");
+   return;
+  }
+
+  if (!authData()) {
+   setLobbyStatus("Открой FAMES GAMES через Telegram-бота, чтобы войти.");
+   return;
+  }
+
+  connect(code);
+ }
+
+ function connect(code) {
+
+  if (socket) {
+   socket.close();
+   socket = null;
+  }
+
+  showGame(code);
+
+  $("connection").textContent = "Подключение…";
+  $("gameMessage").textContent = "Подключаемся к комнате…";
+
+  const url =
+   API.replace(/^https:/, "wss:") +
+   "/ws/durak/" +
+   encodeURIComponent(code) +
+   "?initData=" +
+   encodeURIComponent(authData());
+
+  try {
+   socket = new WebSocket(url);
+  } catch (error) {
+   $("gameMessage").textContent = "Не удалось открыть соединение.";
+   return;
+  }
+
+  socket.onopen = () => {
+   $("connection").textContent = "В сети";
+  };
+
+  socket.onmessage = event => {
+
+   let data;
+
+   try {
+    data = JSON.parse(event.data);
+   } catch (error) {
+    return;
+   }
+
+   if (data.type === "error") {
+    setActionStatus(data.message || "Ошибка сервера");
+    return;
+   }
+
+   if (data.type === "state" || data.state) {
+    render(data.state || data);
+    return;
+   }
+
+   if (data.type === "room" || data.room) {
+    render(data.state || data.room);
+    return;
+   }
+
+   if (data.message) {
+    setActionStatus(data.message);
+   }
+  };
+
+  socket.onerror = () => {
+   $("connection").textContent = "Ошибка связи";
+  };
+
+  socket.onclose = event => {
+   $("connection").textContent = "Отключено";
+
+   if (!state || state.status !== "finished") {
+    $("gameMessage").textContent =
+     event.reason ||
+     "Соединение закрыто. Вернись в меню и попробуй снова.";
+   }
+  };
+ }
+
+ function send(action, card = null, target = null) {
+
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+   setActionStatus("Нет соединения с сервером.");
+   return;
+  }
+
+  const payload = {
+   type: "action",
+   action: action
+  };
+
+  if (card) payload.card = card;
+  if (target !== null) payload.target = target;
+
+  socket.send(JSON.stringify(payload));
+
+  selectedCard = null;
+  renderHand();
+ }
+
+ function suitSymbol(code) {
+  return ({
+   S: "♠",
+   H: "♥",
+   D: "♦",
+   C: "♣"
+  })[code.slice(-1)] || "";
+ }
+
+ function cardLabel(code) {
+
+  const rank = code.slice(0, -1);
+
+  const names = {
+   "11": "В",
+   "12": "Д",
+   "13": "К",
+   "14": "Т"
+  };
+
+  return (names[rank] || rank) + suitSymbol(code);
+ }
+
+ function isRed(code) {
+  return ["H", "D"].includes(code.slice(-1));
+ }
+
+ function makeCard(code, extra = "") {
+
+  const el = document.createElement("div");
+
+  el.className =
+   "card" +
+   (isRed(code) ? " red" : "") +
+   extra;
+
+  const rank = document.createElement("span");
+  rank.className = "rank";
+  rank.textContent = cardLabel(code).replace(/[♠♥♦♣]/g, "");
+
+  const suit = document.createElement("span");
+  suit.className = "suit";
+  suit.textContent = suitSymbol(code);
+
+  el.append(rank, suit);
+
+  return el;
+ }
+
+ function renderHand() {
+
+  const hand = $("hand");
+  hand.innerHTML = "";
+
+  const cards = state?.hand || [];
+
+  cards.forEach(code => {
+
+   const el = makeCard(
+    code,
+    selectedCard === code ? " selected" : ""
+   );
+
+   el.addEventListener("click", () => {
+
+    selectedCard = selectedCard === code ? null : code;
+
+    renderHand();
+    updateButtons();
+
+   });
+
+   hand.appendChild(el);
+  });
+
+  $("handCount").textContent = "(" + cards.length + ")";
+ }
+
+ function renderTable() {
+
+  const root = $("tablePairs");
+  root.innerHTML = "";
+
+  const pairs = state?.table || [];
+
+  pairs.forEach((pair, index) => {
+
+   const wrap = document.createElement("div");
+   wrap.className = "pair";
+
+   const attack = makeCard(pair.attack);
+
+   attack.title = "Выбрать карту атаки";
+
+   attack.addEventListener("click", () => {
+
+    selectedTarget = index;
+
+    document.querySelectorAll(".pair .card").forEach(card => {
+     card.style.outline = "";
+    });
+
+    attack.style.outline = "3px solid #a78bfa";
+
+    updateButtons();
+   });
+
+   wrap.appendChild(attack);
+
+   if (pair.defense) {
+    const defense = makeCard(pair.defense, " defense");
+    wrap.appendChild(defense);
+   }
+
+   root.appendChild(wrap);
+  });
+
+  if (!pairs.length) {
+
+   const empty = document.createElement("div");
+
+   empty.style.color = "#d6f5e5";
+   empty.style.fontSize = "13px";
+   empty.textContent = "Карты на столе появятся здесь";
+
+   root.appendChild(empty);
+  }
+ }
+
+ function render(data) {
+
+  state = data;
+  myMark = data.you || myMark;
+
+  $("opponentName").textContent =
+   (data.players && data.players.length > 1)
+    ? (
+       data.players.find(p => p.mark !== myMark)?.name ||
+       "Соперник"
+      )
+    : "Ожидание соперника…";
+
+  if (data.status === "waiting" || !data.hand) {
+
+   $("gameMessage").textContent =
+    "Комната создана. Отправь код другу и дождись его подключения.";
+
+   $("turnInfo").textContent =
+    "Игра начнётся после подключения соперника";
+
+   $("hand").innerHTML = "";
+   $("tablePairs").innerHTML = "";
+
+   updateButtons();
+
+   return;
+  }
+
+  $("gameMessage").textContent = data.message || "Игра идёт.";
+
+  $("deckInfo").textContent =
+   "Колода: " + (data.deck_count ?? "—");
+
+  $("trumpInfo").textContent =
+   "Козырь: " +
+   (data.trump_card ? cardLabel(data.trump_card) : data.trump || "—");
+
+  $("opponentCards").textContent =
+   "У соперника: " + (data.opponent_card_count ?? "—");
+
+  $("turnInfo").textContent =
+   data.attacker === myMark
+    ? "Ты атакующий"
+    : data.defender === myMark
+      ? "Ты защищаешься"
+      : "Ход соперника";
+
+  renderTable();
+  renderHand();
+
+  if (data.status === "finished") {
+
+   $("result").classList.remove("hidden");
+
+   $("result").textContent =
+    data.winner === myMark
+     ? "Ты победил!"
+     : data.loser === myMark
+       ? "Ты проиграл."
+       : "Игра окончена";
+
+  } else {
+
+   $("result").classList.add("hidden");
+  }
+
+  updateButtons();
+ }
+
+ function updateButtons() {
+
+  const active =
+   !!state &&
+   state.status === "playing" &&
+   socket?.readyState === WebSocket.OPEN;
+
+  const attacker = active && state.attacker === myMark;
+  const defender = active && state.defender === myMark;
+
+  const phase = state?.phase;
+
+  $("mainAction").textContent =
+   attacker ? "Подкинуть" : "Сыграть карту";
+
+  $("mainAction").disabled =
+   !(attacker && selectedCard) ||
+   (phase !== "attack" && phase !== "taken");
+
+  $("takeBtn").disabled =
+   !(defender && phase === "attack" && !state.taken);
+
+  $("transferBtn").disabled =
+   !(
+    defender &&
+    phase === "attack" &&
+    !state.taken &&
+    state.mode === "transfer" &&
+    selectedCard
+   );
+
+  $("passBtn").disabled =
+   !(
+    attacker &&
+    phase === "attack" &&
+    (state.table || []).length > 0
+   );
+ }
+
+ $("mainAction").addEventListener("click", () => {
+
+  if (!selectedCard) return;
+
+  if (state?.attacker === myMark) {
+   send("attack", selectedCard);
+  } else if (state?.defender === myMark) {
+   send("defend", selectedCard, selectedTarget);
+  }
+
+ });
+
+ $("takeBtn").addEventListener("click", () => {
+  send("take");
+ });
+
+ $("transferBtn").addEventListener("click", () => {
+  if (selectedCard) {
+   send("transfer", selectedCard);
+  }
+ });
+
+ $("passBtn").addEventListener("click", () => {
+  send("pass");
+ });
+
+ $("createBtn").addEventListener("click", createRoom);
+ $("joinBtn").addEventListener("click", joinRoom);
+
+ $("roomInput").addEventListener("input", event => {
+  event.target.value = event.target.value
+   .toUpperCase()
+   .replace(/[^A-Z0-9]/g, "");
+ });
+
+ $("copyBtn").addEventListener("click", async () => {
+
+  try {
+
+   await navigator.clipboard.writeText(roomCode);
+
+   $("copyBtn").textContent = "Скопировано";
+
+   setTimeout(() => {
+    $("copyBtn").textContent = "Копировать";
+   }, 1500);
+
+  } catch (error) {
+
+   setActionStatus("Код комнаты: " + roomCode);
+
+  }
+ });
+
+ $("leaveBtn").addEventListener("click", showLobby);
+
+})();
+</script>
+</body>
+</html>
