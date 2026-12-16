@@ -11,65 +11,248 @@
 
 <style>
 *{box-sizing:border-box}
-html{min-height:100%;background:#100d1c}
+:root{
+    --bg:#100d1c;
+    --panel:#1b1728;
+    --panel2:#211a32;
+    --border:#352b49;
+    --purple:#a78bfa;
+    --muted:#a69bb8;
+}
+html{min-height:100%;background:var(--bg)}
 body{
     margin:0;
-    padding:20px 16px calc(40px + env(safe-area-inset-bottom));
-    background:#100d1c;
+    padding:14px 16px calc(35px + env(safe-area-inset-bottom));
+    background:
+        radial-gradient(ellipse at 50% -10%,#302044 0%,transparent 55%),
+        var(--bg);
     color:white;
     font-family:Arial,sans-serif;
     min-height:100vh;
 }
-.container{max-width:520px;margin:auto}
-header{text-align:center;padding:25px 0 30px}
-.logo{font-size:36px;font-weight:900;letter-spacing:1px}
-.logo span{color:#a78bfa}
-.subtitle{color:#958ba8;font-size:11px;letter-spacing:4px;margin-top:9px}
-.welcome{
-    background:linear-gradient(135deg,#302047,#191426);
-    border:1px solid #55406f;
-    border-radius:20px;
-    padding:24px;
-    margin-bottom:25px
+.container{max-width:540px;margin:auto}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 2px 25px;
 }
-.welcome h1{font-size:24px;margin:0 0 10px}
-.welcome p{color:#c1b6d0;line-height:1.5;font-size:14px;margin:0}
-.section-title{font-size:19px;margin:28px 0 14px}
-.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.logo{
+    font-size:25px;
+    font-weight:900;
+    letter-spacing:1px;
+}
+.logo span{color:var(--purple)}
+.header-label{
+    color:#8f83a4;
+    font-size:9px;
+    letter-spacing:2px;
+    font-weight:bold;
+}
+
+/* HERO */
+.hero{
+    position:relative;
+    overflow:hidden;
+    padding:25px 22px;
+    border:1px solid #55406f;
+    border-radius:23px;
+    background:linear-gradient(135deg,#38244f,#21182f 70%);
+    box-shadow:0 12px 35px #00000030;
+}
+.hero:after{
+    content:"🎮";
+    position:absolute;
+    right:15px;
+    bottom:5px;
+    font-size:90px;
+    opacity:.10;
+    transform:rotate(-15deg);
+}
+.hero-label{
+    color:#c8b3ed;
+    font-size:10px;
+    letter-spacing:2px;
+    font-weight:bold;
+    margin-bottom:13px;
+}
+.hero h1{
+    font-size:26px;
+    line-height:1.15;
+    margin:0 0 11px;
+    max-width:300px;
+}
+.hero p{
+    color:#c6bbd4;
+    font-size:13px;
+    line-height:1.5;
+    margin:0;
+    max-width:310px;
+}
+.hero-bottom{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    margin-top:19px;
+    color:#d7c6f5;
+    font-size:11px;
+    font-weight:bold;
+}
+.online-dot{
+    width:7px;
+    height:7px;
+    background:#67e8a5;
+    border-radius:50%;
+    box-shadow:0 0 10px #67e8a5;
+}
+
+/* SECTION */
+.section-heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin:29px 2px 14px;
+}
+.section-heading h2{
+    font-size:18px;
+    margin:0;
+}
+.section-note{
+    color:#887d99;
+    font-size:10px;
+}
+
+/* GAMES */
+.games{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+}
 .game{
-    display:block;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-height:165px;
+    padding:17px 15px 14px;
     text-decoration:none;
     color:white;
-    background:#1d1929;
-    border:1px solid #393047;
-    border-radius:17px;
-    padding:18px 14px;
-    min-height:150px;
-    transition:.2s
+    background:linear-gradient(145deg,#241e33,#191524);
+    border:1px solid var(--border);
+    border-radius:19px;
+    overflow:hidden;
+    transition:transform .18s,border-color .18s;
+    -webkit-tap-highlight-color:transparent;
 }
-.game:active{transform:scale(.97)}
-.game .emoji{font-size:34px;margin-bottom:13px}
-.game h3{font-size:15px;margin:0 0 7px}
-.game p{font-size:12px;color:#a99fb9;margin:0;line-height:1.4}
-.tag{
+.game:active{
+    transform:scale(.97);
+    border-color:#8060b3;
+}
+.game-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:48px;
+    height:48px;
+    background:#38294e;
+    border:1px solid #4d3969;
+    border-radius:15px;
+    font-size:27px;
+    margin-bottom:14px;
+}
+.game h3{
+    font-size:14px;
+    margin:0 0 7px;
+}
+.game p{
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.4;
+    margin:0;
+    flex:1;
+}
+.game-action{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top:15px;
+    color:#c8afff;
+    font-size:11px;
+    font-weight:bold;
+}
+.arrow{font-size:17px}
+.game.soon{
+    opacity:.72;
+    background:linear-gradient(145deg,#211c2b,#17131f);
+}
+.game.soon .game-icon{
+    background:#30283b;
+    border-color:#44394f;
+}
+.soon-label{
     display:inline-block;
-    margin-top:12px;
-    padding:5px 9px;
+    color:#c2b1d9;
+    background:#342940;
     border-radius:20px;
-    background:#382b50;
-    color:#cbb6fa;
-    font-size:10px
+    padding:5px 9px;
+    font-size:9px;
+    font-weight:bold;
 }
-.feature{
-    background:#1d1929;
-    border:1px solid #393047;
+
+/* PLATFORM */
+.platform-card{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    padding:17px;
+    margin-top:11px;
+    background:linear-gradient(120deg,#211a30,#1a1625);
+    border:1px solid var(--border);
     border-radius:17px;
-    padding:19px;
-    margin-top:12px
 }
-.feature h3{margin:0 0 7px;font-size:16px}
-.feature p{margin:0;color:#a99fb9;font-size:13px;line-height:1.5}
-footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
+.platform-icon{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    width:45px;
+    height:45px;
+    border-radius:14px;
+    background:#38294e;
+    font-size:23px;
+}
+.platform-info{flex:1}
+.platform-info h3{
+    margin:0 0 5px;
+    font-size:14px;
+}
+.platform-info p{
+    margin:0;
+    color:var(--muted);
+    font-size:11px;
+    line-height:1.4;
+}
+.platform-status{
+    color:#bda4e8;
+    background:#352744;
+    border-radius:20px;
+    padding:6px 9px;
+    font-size:9px;
+    white-space:nowrap;
+}
+
+/* FOOTER */
+footer{
+    text-align:center;
+    color:#756b83;
+    font-size:10px;
+    margin-top:32px;
+    letter-spacing:.5px;
+}
+@media(min-width:420px){
+    .game{min-height:175px;padding:19px}
+}
 </style>
 </head>
 
@@ -77,62 +260,93 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 <main class="container">
 
 <header>
-<div class="logo">FAMES <span>GAMES</span></div>
-<div class="subtitle">PLAY • COMPETE • WIN</div>
+    <div class="logo">FAMES <span>GAMES</span></div>
+    <div class="header-label">PLAY • COMPETE • WIN</div>
 </header>
 
-<section class="welcome">
-<h1>Добро пожаловать! 🎮</h1>
-<p>Играй в любимые игры, соревнуйся с друзьями и становись лучшим игроком FAMES GAMES.</p>
+<section class="hero">
+    <div class="hero-label">ТВОЯ ИГРОВАЯ ПЛАТФОРМА</div>
+    <h1 id="welcomeTitle">Добро пожаловать! 🎮</h1>
+    <p>Играй, соревнуйся с друзьями и докажи, кто здесь лучший.</p>
+    <div class="hero-bottom">
+        <span class="online-dot"></span>
+        FAMES GAMES уже ждёт тебя
+    </div>
 </section>
 
-<h2 class="section-title">🎯 Наши игры</h2>
-
-<div class="games">
-
-<a class="game" href="index.html">
-<div class="emoji">❌</div>
-<h3>Крестики-нолики</h3>
-<p>Сразись с компьютером</p>
-<span class="tag">Играть</span>
-</a>
-
-<a class="game" href="checkers.html">
-<div class="emoji">♟️</div>
-<h3>Шашки</h3>
-<p>Классическая настольная игра</p>
-<span class="tag">Играть</span>
-</a>
-
-<a class="game" href="battleship.html">
-<div class="emoji">🚢</div>
-<h3>Морской бой</h3>
-<p>Сразись с компьютером или другом</p>
-<span class="tag">Играть</span>
-</a>
-
-<div class="game" style="opacity:.65">
-<div class="emoji">🃏</div>
-<h3>Карточные игры</h3>
-<p>Сыграй в любимые карточные игры</p>
-<span class="tag">Скоро</span>
+<div class="section-heading">
+    <h2>🎯 Наши игры</h2>
+    <span class="section-note">ВЫБИРАЙ И ИГРАЙ</span>
 </div>
 
+<section class="games">
+
+    <a class="game" href="index.html">
+        <div class="game-icon">❌</div>
+        <h3>Крестики-нолики</h3>
+        <p>Проверь свою тактику против компьютера.</p>
+        <div class="game-action">
+            Играть <span class="arrow">›</span>
+        </div>
+    </a>
+
+    <a class="game" href="checkers.html">
+        <div class="game-icon">♟️</div>
+        <h3>Шашки</h3>
+        <p>Классическая игра. Сразись с соперником.</p>
+        <div class="game-action">
+            Играть <span class="arrow">›</span>
+        </div>
+    </a>
+
+    <a class="game" href="battleship.html">
+        <div class="game-icon">🚢</div>
+        <h3>Морской бой</h3>
+        <p>Найди корабли противника и победи.</p>
+        <div class="game-action">
+            Играть <span class="arrow">›</span>
+        </div>
+    </a>
+
+    <div class="game soon">
+        <div class="game-icon">🃏</div>
+        <h3>Дурак</h3>
+        <p>Подкидной и переводной режимы. Скоро на платформе.</p>
+        <div class="game-action">
+            <span class="soon-label">СКОРО</span>
+        </div>
+    </div>
+
+</section>
+
+<div class="section-heading">
+    <h2>🏆 Платформа</h2>
 </div>
 
-<h2 class="section-title">🏆 Возможности платформы</h2>
-
-<div class="feature">
-<h3>🏆 Турниры</h3>
-<p>Соревнования между игроками, турнирные сетки и таблицы результатов. Скоро.</p>
+<div class="platform-card">
+    <div class="platform-icon">🏆</div>
+    <div class="platform-info">
+        <h3>Общий рейтинг</h3>
+        <p>Единая таблица лидеров по всем играм FAMES GAMES.</p>
+    </div>
+    <span class="platform-status">СКОРО</span>
 </div>
 
-<div class="feature">
-<h3>👤 Профиль игрока</h3>
-<p>Личная статистика, победы, достижения и рейтинг. Скоро.</p>
+<div class="platform-card">
+    <div class="platform-icon">👤</div>
+    <div class="platform-info">
+        <h3>Профиль игрока</h3>
+        <p>Твои победы, поражения, статистика и достижения.</p>
+    </div>
+    <span class="platform-status">СКОРО</span>
 </div>
 
-<footer>FAMES GAMES © 2026</footer>
+<footer>
+    FAMES GAMES © 2026
+    <br><br>
+    PLAY • COMPETE • WIN
+</footer>
+
 </main>
 
 <script>
@@ -149,7 +363,16 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:35px}
 
     tg.setHeaderColor("#100d1c");
     tg.setBackgroundColor("#100d1c");
-    tg.BackButton.hide();
+
+    if(tg.BackButton){
+        tg.BackButton.hide();
+    }
+
+    const user = tg.initDataUnsafe?.user;
+    if(user?.first_name){
+        document.getElementById("welcomeTitle").textContent =
+            "Привет, " + user.first_name + "! 🎮";
+    }
 })();
 </script>
 
