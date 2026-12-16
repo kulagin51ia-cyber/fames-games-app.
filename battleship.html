@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -8,44 +9,106 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#100d1c">
 <title>FAMES GAMES — Морской бой</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#100d1c;color:white;font-family:Arial,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:17px}
+body{
+ margin:0;background:#100d1c;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ display:flex;align-items:center;gap:12px;
+ padding:17px;
+}
 h1{font-size:21px;margin:0}
-main{max-width:760px;margin:auto;padding:8px 13px 35px}
-.panel{background:#1b162b;border:1px solid #34294d;border-radius:17px;padding:15px;margin-bottom:13px}
+main{
+ max-width:760px;margin:auto;
+ padding:8px 13px 35px;
+}
+.panel{
+ background:#1b162b;border:1px solid #34294d;
+ border-radius:17px;padding:15px;margin-bottom:13px;
+}
 h2{font-size:18px;margin:0 0 12px}
 p{color:#b9b1ca;line-height:1.45}
 button,input{font:inherit}
-button{border:0;border-radius:11px;padding:12px 14px;background:#7653d6;color:white;font-weight:bold;cursor:pointer}
+button{
+ border:0;border-radius:11px;padding:12px 14px;
+ background:#7653d6;color:white;font-weight:bold;
+ cursor:pointer;
+}
 button:disabled{opacity:.45}
 .secondary{background:#302644}
 .green{background:#287b62}
-.back{color:#c8b8ff;text-decoration:none;background:#211a35;padding:10px 13px;border-radius:11px}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.back{
+ color:#c8b8ff;text-decoration:none;
+ background:#211a35;padding:10px 13px;border-radius:11px;
+}
+.actions{
+ display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;
+}
+.actions button{flex:1}
 .hidden{display:none!important}
-.status{background:#29203d;padding:12px;border-radius:11px;margin:10px 0;color:#e5dcff;line-height:1.4}
-input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-radius:11px;padding:13px;margin:8px 0}
+.status{
+ background:#29203d;padding:12px;border-radius:11px;
+ margin:10px 0;color:#e5dcff;line-height:1.4;
+}
+input{
+ width:100%;background:#100d1c;
+ border:1px solid #493b64;color:white;
+ border-radius:11px;padding:13px;margin:8px 0;
+}
 .boards{display:grid;grid-template-columns:1fr;gap:18px}
 .board-title{text-align:center;font-weight:bold;margin:8px 0}
-.board{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#302744;padding:4px;border-radius:9px;max-width:420px;margin:auto}
-.cell{aspect-ratio:1;min-width:0;border:0;border-radius:3px;padding:0;background:#426b91;position:relative}
+.board{
+ display:grid;grid-template-columns:repeat(10,1fr);
+ gap:2px;background:#302744;padding:4px;
+ border-radius:9px;max-width:420px;margin:auto;
+ width:100%;
+}
+.cell{
+ aspect-ratio:1;min-width:0;border:0;
+ border-radius:3px;padding:0;
+ background:#426b91;position:relative;
+}
 .cell.ship{background:#8c829d}
 .cell.hit{background:#d64d58}
 .cell.miss{background:#d5dce7}
 .cell.sunk{background:#8e2635}
 .cell:disabled{opacity:1}
-.cell.miss:after{content:"";width:22%;height:22%;background:#546174;border-radius:50%;position:absolute;inset:39%}
-.cell.hit:after,.cell.sunk:after{content:"×";font-size:clamp(12px,4vw,23px);font-weight:bold;color:white;position:absolute;inset:0;display:grid;place-items:center}
+.cell.miss:after{
+ content:"";width:22%;height:22%;
+ background:#546174;border-radius:50%;
+ position:absolute;inset:39%;
+}
+.cell.hit:after,.cell.sunk:after{
+ content:"×";font-size:clamp(12px,4vw,23px);
+ font-weight:bold;color:white;
+ position:absolute;inset:0;display:grid;place-items:center;
+}
 .ship-list{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.ship-chip{background:#302644;padding:9px 11px;border-radius:9px;font-size:13px}
+.ship-chip{
+ background:#302644;padding:9px 11px;
+ border-radius:9px;font-size:13px;
+}
 .ship-chip.active{background:#7653d6}
 .small{font-size:13px;color:#a99fbd}
 .footer{text-align:center;color:#817891;font-size:12px;padding:15px}
-@media(min-width:650px){.boards{grid-template-columns:1fr 1fr}}
+
+#modeMenu{text-align:center}
+#modeMenu .actions{flex-direction:column}
+#modeMenu button{width:100%;padding:15px}
+
+#ownPanel{margin-top:13px}
+#ownPanel .board{max-width:360px}
+
+@media(min-width:650px){
+ .boards{grid-template-columns:1fr 1fr}
+ #ownPanel .board{max-width:420px}
+}
 </style>
 </head>
+
 <body>
 <header>
 <a class="back" href="home.html">← Назад</a>
@@ -53,7 +116,9 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 </header>
 
 <main>
-<section id="menu" class="panel">
+
+<!-- ВЫБОР РЕЖИМА -->
+<section id="modeMenu" class="panel">
 <h2>Выбери режим</h2>
 <p>Сразись с компьютером или сыграй с другом.</p>
 <div class="actions">
@@ -62,6 +127,7 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 </div>
 </section>
 
+<!-- ОНЛАЙН -->
 <section id="onlineMenu" class="panel hidden">
 <h2>Онлайн-игра</h2>
 <p>Создай комнату или введи код комнаты друга.</p>
@@ -74,14 +140,25 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 <div id="onlineMessage" class="status hidden"></div>
 </section>
 
+<!-- ТВОЁ ПОЛЕ ВСЕГДА НА ЭКРАНЕ -->
+<section id="ownPanel" class="panel">
+<div class="board-title">Твоё поле</div>
+<div id="ownBoard" class="board"></div>
+<div class="small" style="text-align:center;margin-top:10px">
+Твоё игровое поле 10 × 10
+</div>
+</section>
+
+<!-- ИГРА -->
 <section id="game" class="hidden">
+
 <div class="panel">
 <h2 id="gameTitle">Морской бой</h2>
 <div id="status" class="status">Расставь корабли.</div>
 <div id="roomInfo" class="small hidden"></div>
 </div>
 
-<section id="placement" class="panel">
+<section id="placement" class="panel hidden">
 <h2>Расстановка кораблей</h2>
 <p>Выбирай корабль, поворачивай его и нажимай на нужную клетку своего поля. Корабли не должны соприкасаться даже углами.</p>
 <div id="shipList" class="ship-list"></div>
@@ -92,18 +169,12 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 </div>
 </section>
 
-<section class="panel">
-<div class="boards">
-<div>
-<div class="board-title">Твоё поле</div>
-<div id="ownBoard" class="board"></div>
-</div>
-<div>
+<section id="enemyPanel" class="panel hidden">
 <div class="board-title" id="enemyTitle">Поле противника</div>
 <div id="enemyBoard" class="board"></div>
+<div class="small" style="text-align:center;margin-top:10px">
+🔴 Попадание · ⚪ Промах · ✖ Потопленный корабль
 </div>
-</div>
-<div class="small" style="text-align:center;margin-top:10px">🔴 Попадание · ⚪ Промах · ✖ Потопленный корабль</div>
 </section>
 
 <section id="finishPanel" class="panel hidden">
@@ -117,12 +188,14 @@ input{width:100%;background:#100d1c;border:1px solid #493b64;color:white;border-
 <div class="panel">
 <button class="secondary" onclick="backMenu()">В меню</button>
 </div>
+
 </section>
 
 <div class="footer">FAMES GAMES</div>
 </main>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <script>
 const API="https://secret-santa-bot-p3gv.onrender.com";
 const FLEET=[4,3,3,2,2,2,1,1,1,1];
@@ -314,7 +387,7 @@ function renderBoard(id,ships,shots,clickable,showShips,clickHandler){
 
 function renderBoards(){
  if(mode==="local"){
-  renderBoard("ownBoard",playerShips,enemyShots,!placed, true,placeManual);
+  renderBoard("ownBoard",playerShips,enemyShots,!placed,true,placeManual);
   renderBoard("enemyBoard",[],playerShots,placed&&localTurn&&!computerBusy&&!finished,false,shootLocal);
  }else{
   const own=onlineState?.your_ships||playerShips;
@@ -328,7 +401,12 @@ function renderBoards(){
 }
 
 function showGame(){
- hide("menu");hide("onlineMenu");show("game");hide("finishPanel");
+ hide("modeMenu");
+ hide("onlineMenu");
+ show("game");
+ show("ownPanel");
+ hide("enemyPanel");
+ hide("finishPanel");
 }
 
 function startLocal(){
@@ -336,7 +414,6 @@ function startLocal(){
  mode="local";
  showGame();
  hide("roomInfo");
- $("gameTitle").textContent="Морской бой — против компьютера";
  resetPlacement();
  enemyShips=randomFleet();
  playerShots=[];
@@ -350,7 +427,10 @@ function startLocal(){
 }
 
 function showOnline(){
- hide("menu");show("onlineMenu");
+ hide("modeMenu");
+ show("onlineMenu");
+ show("ownPanel");
+ hide("game");
  $("onlineMessage").classList.add("hidden");
 }
 
@@ -358,7 +438,22 @@ function backMenu(){
  if(ws){ws.close();ws=null}
  finished=true;
  computerBusy=false;
- hide("game");hide("onlineMenu");show("menu");
+ hide("game");
+ hide("onlineMenu");
+ hide("enemyPanel");
+ hide("finishPanel");
+ hide("placement");
+ show("modeMenu");
+ show("ownPanel");
+ mode="local";
+ playerShips=[];
+ enemyShips=[];
+ playerShots=[];
+ enemyShots=[];
+ placed=false;
+ onlinePlaced=false;
+ onlineState=null;
+ renderBoards();
 }
 
 function allSunk(ships,shots){
@@ -452,6 +547,7 @@ function confirmPlacement(){
  }
  placed=true;
  hide("placement");
+ show("enemyPanel");
 
  if(mode==="local"){
   localTurn=true;
@@ -553,6 +649,7 @@ function connectOnline(code,mark){
     playerShips=data.your_ships;
     onlinePlaced=true;
     hide("placement");
+    show("enemyPanel");
     status("Ждём, пока второй игрок расставит корабли.");
    }else if(!onlinePlaced){
     show("placement");
@@ -563,6 +660,7 @@ function connectOnline(code,mark){
   if(data.status==="playing"){
    onlinePlaced=true;
    hide("placement");
+   show("enemyPanel");
    status(data.current_turn===myMark?
     "Твой ход! Выбирай клетку противника.":
     "Ход противника.");
@@ -589,6 +687,9 @@ function onlineClick(cell){
  if(shots.some(s=>s.cell===cell))return;
  sendOnline({type:"shot",cell});
 }
+
+// Начальный экран: пустое поле для предварительного просмотра.
+renderBoards();
 </script>
 </body>
 </html>
