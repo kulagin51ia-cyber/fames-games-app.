@@ -1,6 +1,7 @@
 
 
-   <!DOCTYPE html>
+  
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -607,7 +608,6 @@ input{
   state.taken = false;
   state.phase = "attack";
 
-  // После взятия атакующий сохраняет право атаки.
   drawCards();
   setRoundLimit();
   checkWinner();
@@ -809,10 +809,8 @@ input{
 
   if (!state || state.status !== "playing") return false;
 
-  // Бот атакует.
   if (state.attacker === "B") {
 
-   // Если человек ещё не ответил на атаку, бот ждёт.
    if (
     state.phase === "attack" &&
     !state.taken &&
@@ -836,10 +834,8 @@ input{
    return false;
   }
 
-  // Бот защищается.
   if (state.defender === "B" && state.phase === "attack" && !state.taken) {
 
-   // Сначала пробуем перевести атаку.
    if (
     state.mode === "transfer" &&
     state.table.length > 0 &&
@@ -950,12 +946,16 @@ input{
   return el;
  }
 
+ // ИСПРАВЛЕНО: в локальной игре карты берутся из state.hands.A.
+ // В онлайн-игре карты по-прежнему берутся из state.hand.
  function renderHand() {
 
   const root = $("hand");
   root.innerHTML = "";
 
-  const cards = state?.hand || [];
+  const cards = localGame
+   ? (state?.hands?.A || [])
+   : (state?.hand || []);
 
   cards.forEach(code => {
 
@@ -1048,17 +1048,19 @@ input{
 
   if (data.status === "waiting" || !data.hand) {
 
-   $("gameMessage").textContent =
-    "Комната создана. Отправь код другу и дождись его подключения.";
+   if (!localGame) {
+    $("gameMessage").textContent =
+     "Комната создана. Отправь код другу и дождись его подключения.";
 
-   $("turnInfo").textContent =
-    "Игра начнётся после подключения соперника";
+    $("turnInfo").textContent =
+     "Игра начнётся после подключения соперника";
 
-   $("hand").innerHTML = "";
-   $("tablePairs").innerHTML = "";
+    $("hand").innerHTML = "";
+    $("tablePairs").innerHTML = "";
 
-   updateButtons();
-   return;
+    updateButtons();
+    return;
+   }
   }
 
   $("gameMessage").textContent = data.message || "Игра идёт.";
