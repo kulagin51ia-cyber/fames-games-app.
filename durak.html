@@ -1,6 +1,6 @@
 
 
-    <!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -32,12 +32,7 @@ body{
 }
 button,input{font:inherit}
 .wrap{max-width:760px;margin:0 auto}
-header{
- display:flex;
- align-items:center;
- justify-content:space-between;
- margin-bottom:18px;
-}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 .brand{font-weight:900;letter-spacing:1.5px;font-size:17px}
 .back{color:var(--muted);text-decoration:none;font-size:14px}
 h1{font-size:27px;margin:12px 0 6px}
@@ -51,8 +46,8 @@ h1{font-size:27px;margin:12px 0 6px}
  box-shadow:0 12px 30px #0002;
 }
 .section-title{font-size:15px;font-weight:800;margin:0 0 12px}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode{
+.modes,.opponents{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode,.opponent{
  background:var(--panel2);
  border:1px solid var(--line);
  border-radius:14px;
@@ -61,13 +56,13 @@ h1{font-size:27px;margin:12px 0 6px}
  text-align:left;
  cursor:pointer;
 }
-.mode.active{
+.mode.active,.opponent.active{
  border-color:var(--accent);
  box-shadow:0 0 0 1px var(--accent) inset;
  background:#30254b;
 }
-.mode strong{display:block;font-size:15px;margin-bottom:5px}
-.mode span{font-size:12px;color:var(--muted);line-height:1.35}
+.mode strong,.opponent strong{display:block;font-size:15px;margin-bottom:5px}
+.mode span,.opponent span{font-size:12px;color:var(--muted);line-height:1.35}
 .btn{
  border:0;
  border-radius:13px;
@@ -79,11 +74,7 @@ h1{font-size:27px;margin:12px 0 6px}
  width:100%;
  margin-top:10px;
 }
-.btn.secondary{
- background:#33294e;
- color:var(--text);
- border:1px solid var(--line);
-}
+.btn.secondary{background:#33294e;color:var(--text);border:1px solid var(--line)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .joinrow{display:flex;gap:8px}
 input{
@@ -154,17 +145,7 @@ input{
 .card.red{color:#d62945}
 .card .rank{font-size:15px;line-height:1}
 .card .suit{font-size:22px;align-self:center;line-height:1}
-.card.backcard{
- background:repeating-linear-gradient(45deg,#44316b,#44316b 5px,#7254a8 5px,#7254a8 10px);
- border:2px solid #eee;
- color:transparent;
-}
-.pair .defense{
- position:absolute;
- left:17px;
- top:20px;
- transform:rotate(8deg);
-}
+.pair .defense{position:absolute;left:17px;top:20px;transform:rotate(8deg)}
 .hand{
  display:flex;
  gap:7px;
@@ -205,15 +186,26 @@ input{
 </header>
 
 <h1>🃏 Дурак</h1>
-<p class="sub">
- Сразись с другим игроком онлайн.
- Создай комнату или подключись по коду.
-</p>
+<p class="sub">Играй против компьютера или с другом онлайн.</p>
 
 <section id="lobby">
 
  <div class="panel">
-  <p class="section-title">Выбери режим</p>
+  <p class="section-title">С кем играем?</p>
+
+  <div class="opponents">
+   <button class="opponent active" data-opponent="bot">
+    <strong>🤖 Против бота</strong>
+    <span>Одиночная игра против компьютера.</span>
+   </button>
+
+   <button class="opponent" data-opponent="online">
+    <strong>👥 С другом онлайн</strong>
+    <span>Создай комнату или подключись по коду.</span>
+   </button>
+  </div>
+
+  <p class="section-title" style="margin-top:17px">Выбери режим</p>
 
   <div class="modes">
    <button class="mode active" data-mode="throw-in">
@@ -227,10 +219,11 @@ input{
    </button>
   </div>
 
-  <button class="btn" id="createBtn">Создать комнату</button>
+  <button class="btn" id="startBotBtn">Начать игру с ботом</button>
+  <button class="btn hidden" id="createBtn">Создать комнату</button>
  </div>
 
- <div class="panel">
+ <div class="panel hidden" id="onlinePanel">
   <p class="section-title">Войти в комнату</p>
 
   <div class="joinrow">
@@ -250,7 +243,7 @@ input{
  <div class="panel">
   <div class="roomline">
    <div>
-    <div class="section-title">Комната</div>
+    <div class="section-title" id="roomTitle">Комната</div>
     <div class="code" id="roomCode">------</div>
    </div>
    <button class="smallbtn" id="copyBtn">Копировать</button>
@@ -261,9 +254,7 @@ input{
    <span id="connection">Подключение…</span>
   </div>
 
-  <div class="info" id="gameMessage">
-   Ожидаем второго игрока.
-  </div>
+  <div class="info" id="gameMessage">Ожидаем второго игрока.</div>
  </div>
 
  <div class="panel">
@@ -289,7 +280,7 @@ input{
   <div class="hand" id="hand"></div>
 
   <div class="actions">
-   <button class="btn" id="mainAction" disabled>Подкинуть</button>
+   <button class="btn" id="mainAction" disabled>Сыграть карту</button>
    <button class="btn secondary" id="takeBtn" disabled>Взять</button>
    <button class="btn secondary" id="transferBtn" disabled>Перевести</button>
    <button class="btn secondary" id="passBtn" disabled>Пас</button>
@@ -313,7 +304,6 @@ input{
  const API = "https://secret-santa-bot-p3gv.onrender.com";
 
  const tg = window.Telegram?.WebApp;
-
  if (tg) {
   tg.ready();
   tg.expand();
@@ -321,13 +311,44 @@ input{
 
  const $ = id => document.getElementById(id);
 
+ const SUITS = ["S","H","D","C"];
+ const RANKS = [6,7,8,9,10,11,12,13,14];
+
  let mode = "throw-in";
+ let opponent = "bot";
  let socket = null;
  let roomCode = "";
  let state = null;
  let selectedCard = null;
  let selectedTarget = 0;
  let myMark = null;
+ let localGame = false;
+ let botBusy = false;
+ let botTimer = null;
+
+ const rank = card => parseInt(card.slice(0,-1),10);
+ const suit = card => card.slice(-1);
+
+ const suitSymbol = code => ({
+  S:"♠", H:"♥", D:"♦", C:"♣"
+ })[code] || "";
+
+ const rankName = value => ({
+  11:"В", 12:"Д", 13:"К", 14:"Т"
+ })[value] || String(value);
+
+ const cardLabel = code =>
+  rankName(rank(code)) + suitSymbol(suit(code));
+
+ const isRed = code => ["H","D"].includes(suit(code));
+
+ function beats(defense, attack, trump) {
+  if (suit(defense) === suit(attack)) {
+   return rank(defense) > rank(attack);
+  }
+
+  return suit(defense) === trump && suit(attack) !== trump;
+ }
 
  document.querySelectorAll(".mode").forEach(button => {
   button.addEventListener("click", () => {
@@ -337,6 +358,23 @@ input{
   });
  });
 
+ document.querySelectorAll(".opponent").forEach(button => {
+  button.addEventListener("click", () => {
+   document.querySelectorAll(".opponent").forEach(b => b.classList.remove("active"));
+   button.classList.add("active");
+
+   opponent = button.dataset.opponent;
+
+   $("startBotBtn").classList.toggle("hidden",opponent !== "bot");
+   $("createBtn").classList.toggle("hidden",opponent !== "online");
+   $("onlinePanel").classList.toggle("hidden",opponent !== "online");
+  });
+ });
+
+ function authData() {
+  return tg?.initData || "";
+ }
+
  function setLobbyStatus(text) {
   $("lobbyStatus").textContent = text;
  }
@@ -345,32 +383,850 @@ input{
   $("actionStatus").textContent = text;
  }
 
- function authData() {
-  return tg?.initData || "";
- }
-
  function showGame(code) {
   $("lobby").classList.add("hidden");
   $("game").classList.remove("hidden");
-  roomCode = code;
-  $("roomCode").textContent = code;
+
+  roomCode = code || "";
+
+  $("roomCode").textContent = code || "ПРОТИВ БОТА";
+  $("roomTitle").textContent = localGame ? "Одиночная игра" : "Комната";
+  $("copyBtn").classList.toggle("hidden",localGame);
  }
 
  function showLobby() {
+  if (botTimer) {
+   clearTimeout(botTimer);
+   botTimer = null;
+  }
+
   if (socket) {
    socket.onclose = null;
    socket.close();
    socket = null;
   }
 
-  $("game").classList.add("hidden");
-  $("lobby").classList.remove("hidden");
-
+  localGame = false;
+  botBusy = false;
   state = null;
   selectedCard = null;
   roomCode = "";
   myMark = null;
+
+  $("game").classList.add("hidden");
+  $("lobby").classList.remove("hidden");
  }
+
+ // ==========================================
+ // ЛОКАЛЬНАЯ ИГРА ПРОТИВ БОТА
+ // ==========================================
+
+ function createLocalGame() {
+
+  if (socket) {
+   socket.close();
+   socket = null;
+  }
+
+  if (botTimer) {
+   clearTimeout(botTimer);
+   botTimer = null;
+  }
+
+  localGame = true;
+  botBusy = false;
+  myMark = "A";
+  selectedCard = null;
+  selectedTarget = 0;
+
+  const deck = [];
+
+  for (const s of SUITS) {
+   for (const r of RANKS) {
+    deck.push(String(r) + s);
+   }
+  }
+
+  for (let i = deck.length - 1; i > 0; i--) {
+   const j = Math.floor(Math.random() * (i + 1));
+   [deck[i],deck[j]] = [deck[j],deck[i]];
+  }
+
+  const hands = {A:[],B:[]};
+
+  for (let i = 0; i < 6; i++) {
+   hands.A.push(deck.pop());
+   hands.B.push(deck.pop());
+  }
+
+  const trumpCard = deck[0];
+  const trump = suit(trumpCard);
+
+  const lowTrumps = [];
+
+  for (const player of ["A","B"]) {
+   for (const card of hands[player]) {
+    if (suit(card) === trump) {
+     lowTrumps.push({
+      player,
+      value:rank(card)
+     });
+    }
+   }
+  }
+
+  lowTrumps.sort((a,b) => a.value - b.value);
+
+  let attacker = lowTrumps.length
+   ? lowTrumps[0].player
+   : (Math.random() < 0.5 ? "A" : "B");
+
+  state = {
+   mode,
+   deck,
+   hands,
+   trump,
+   trumpCard,
+   attacker,
+   defender:attacker === "A" ? "B" : "A",
+   table:[],
+   phase:"attack",
+   taken:false,
+   status:"playing",
+   winner:null,
+   loser:null,
+   roundLimit:6,
+   message:"Игра началась."
+  };
+
+  sortHands();
+  setRoundLimit();
+
+  showGame("");
+
+  $("opponentName").textContent = "🤖 Компьютер";
+  $("connection").textContent = "Игра против бота";
+
+  renderLocal();
+
+  if (state.attacker === "B") {
+   runBot();
+  }
+ }
+
+ function sortHands() {
+  for (const player of ["A","B"]) {
+   state.hands[player].sort((a,b) => {
+    const trumpA = suit(a) === state.trump ? 1 : 0;
+    const trumpB = suit(b) === state.trump ? 1 : 0;
+
+    if (trumpA !== trumpB) return trumpA - trumpB;
+    if (suit(a) !== suit(b)) {
+     return SUITS.indexOf(suit(a)) - SUITS.indexOf(suit(b));
+    }
+    return rank(a) - rank(b);
+   });
+  }
+ }
+
+ function setRoundLimit() {
+  state.roundLimit = Math.min(6,state.hands[state.defender].length);
+ }
+
+ function tableRanks() {
+  const values = new Set();
+
+  for (const pair of state.table) {
+   values.add(rank(pair.attack));
+   if (pair.defense) values.add(rank(pair.defense));
+  }
+
+  return values;
+ }
+
+ function drawCards() {
+  for (const player of [state.attacker,state.defender]) {
+   while (state.hands[player].length < 6 && state.deck.length > 0) {
+    state.hands[player].push(state.deck.pop());
+   }
+  }
+
+  sortHands();
+ }
+
+ function checkWinner() {
+  if (state.deck.length > 0) return;
+
+  const aEmpty = state.hands.A.length === 0;
+  const bEmpty = state.hands.B.length === 0;
+
+  if (aEmpty && bEmpty) {
+   state.status = "draw";
+   state.winner = null;
+   state.loser = null;
+  } else if (aEmpty) {
+   state.status = "finished";
+   state.winner = "A";
+   state.loser = "B";
+  } else if (bEmpty) {
+   state.status = "finished";
+   state.winner = "B";
+   state.loser = "A";
+  }
+ }
+
+ function finishDefense() {
+  const oldAttacker = state.attacker;
+
+  state.table = [];
+  state.taken = false;
+  state.phase = "attack";
+
+  state.attacker = state.defender;
+  state.defender = oldAttacker;
+
+  drawCards();
+  setRoundLimit();
+  checkWinner();
+
+  state.message = "Все карты отбиты. Начинается новый раунд.";
+ }
+
+ function finishTake() {
+  const defender = state.defender;
+
+  for (const pair of state.table) {
+   state.hands[defender].push(pair.attack);
+
+   if (pair.defense) {
+    state.hands[defender].push(pair.defense);
+   }
+  }
+
+  state.table = [];
+  state.taken = false;
+  state.phase = "attack";
+
+  // После взятия атакующий сохраняет право атаки.
+  drawCards();
+  setRoundLimit();
+  checkWinner();
+
+  state.message = "Защитник взял карты.";
+ }
+
+ function localAct(player,action,card = null,target = null) {
+
+  if (!state || state.status !== "playing") {
+   throw new Error("Игра уже завершена.");
+  }
+
+  if (action === "attack") {
+
+   if (player !== state.attacker) {
+    throw new Error("Сейчас не твоя атака.");
+   }
+
+   if (state.phase !== "attack" && state.phase !== "taken") {
+    throw new Error("Сейчас нельзя атаковать.");
+   }
+
+   if (!state.hands[player].includes(card)) {
+    throw new Error("Такой карты нет в руке.");
+   }
+
+   if (state.table.length >= state.roundLimit) {
+    throw new Error("Больше нельзя подкидывать.");
+   }
+
+   if (state.table.length && !tableRanks().has(rank(card))) {
+    throw new Error("Подкидывать можно только карты подходящего достоинства.");
+   }
+
+   state.hands[player] = state.hands[player].filter(c => c !== card);
+   state.table.push({attack:card,defense:null});
+   state.message = player === "A" ? "Ты атаковал." : "Бот подкинул карту.";
+
+  } else if (action === "defend") {
+
+   if (player !== state.defender || state.phase !== "attack" || state.taken) {
+    throw new Error("Сейчас нельзя отбиваться.");
+   }
+
+   if (!state.hands[player].includes(card)) {
+    throw new Error("Такой карты нет в руке.");
+   }
+
+   if (!Number.isInteger(target) || target < 0 || target >= state.table.length) {
+    throw new Error("Выбери карту атаки.");
+   }
+
+   const pair = state.table[target];
+
+   if (pair.defense) {
+    throw new Error("Эта карта уже побита.");
+   }
+
+   if (!beats(card,pair.attack,state.trump)) {
+    throw new Error("Этой картой нельзя отбиться.");
+   }
+
+   state.hands[player] = state.hands[player].filter(c => c !== card);
+   pair.defense = card;
+
+   state.message = player === "A" ? "Ты отбился." : "Бот отбился.";
+
+  } else if (action === "transfer") {
+
+   if (
+    state.mode !== "transfer" ||
+    player !== state.defender ||
+    state.phase !== "attack" ||
+    state.taken ||
+    !state.table.length ||
+    state.table.some(p => p.defense) ||
+    !state.hands[player].includes(card) ||
+    rank(card) !== rank(state.table[0].attack) ||
+    state.table.length + 1 > state.roundLimit
+   ) {
+    throw new Error("Сейчас нельзя перевести атаку.");
+   }
+
+   state.hands[player] = state.hands[player].filter(c => c !== card);
+   state.table.push({attack:card,defense:null});
+
+   const oldAttacker = state.attacker;
+   state.attacker = state.defender;
+   state.defender = oldAttacker;
+
+   setRoundLimit();
+
+   state.message = player === "A"
+    ? "Ты перевёл атаку!"
+    : "Бот перевёл атаку!";
+
+  } else if (action === "take") {
+
+   if (
+    player !== state.defender ||
+    state.phase !== "attack" ||
+    state.taken ||
+    !state.table.some(p => !p.defense)
+   ) {
+    throw new Error("Сейчас нельзя взять карты.");
+   }
+
+   state.taken = true;
+   state.phase = "taken";
+   state.message = player === "A" ? "Ты берёшь карты." : "Бот берёт карты.";
+
+  } else if (action === "pass") {
+
+   if (player !== state.attacker || !state.table.length) {
+    throw new Error("Сейчас нельзя завершить ход.");
+   }
+
+   if (state.taken) {
+    finishTake();
+   } else if (state.table.every(p => p.defense)) {
+    finishDefense();
+   } else {
+    throw new Error("Защитник ещё должен отбиться или взять карты.");
+   }
+  }
+
+  sortHands();
+ }
+
+ function renderLocal() {
+  if (!state) return;
+
+  const data = {
+   status:state.status,
+   hand:state.hands.A,
+   table:state.table,
+   attacker:state.attacker,
+   defender:state.defender,
+   phase:state.phase,
+   taken:state.taken,
+   mode:state.mode,
+   trump:state.trump,
+   trump_card:state.trumpCard,
+   deck_count:state.deck.length,
+   opponent_card_count:state.hands.B.length,
+   message:state.message,
+   winner:state.winner,
+   loser:state.loser,
+   you:"A"
+  };
+
+  render(data);
+ }
+
+ function botChooseAttack() {
+  const possible = state.hands.B.filter(card => {
+   return state.table.length === 0 || tableRanks().has(rank(card));
+  });
+
+  if (!possible.length || state.table.length >= state.roundLimit) {
+   return null;
+  }
+
+  possible.sort((a,b) => {
+   const score = card =>
+    (suit(card) === state.trump ? 100 : 0) + rank(card);
+
+   return score(a) - score(b);
+  });
+
+  return possible[0];
+ }
+
+ function botChooseDefense() {
+  const index = state.table.findIndex(pair => !pair.defense);
+
+  if (index < 0) return null;
+
+  const attack = state.table[index].attack;
+
+  const possible = state.hands.B.filter(card =>
+   beats(card,attack,state.trump)
+  );
+
+  possible.sort((a,b) => {
+   const score = card =>
+    (suit(card) === state.trump ? 100 : 0) + rank(card);
+
+   return score(a) - score(b);
+  });
+
+  if (!possible.length) return null;
+
+  return {card:possible[0],target:index};
+ }
+
+ function botStep() {
+
+  if (!state || state.status !== "playing") return false;
+
+  // Бот атакует.
+  if (state.attacker === "B") {
+
+   // Если человек ещё не ответил на атаку, бот ждёт.
+   if (
+    state.phase === "attack" &&
+    !state.taken &&
+    state.table.some(pair => !pair.defense)
+   ) {
+    return false;
+   }
+
+   const card = botChooseAttack();
+
+   if (card) {
+    localAct("B","attack",card);
+    return true;
+   }
+
+   if (state.table.length) {
+    localAct("B","pass");
+    return true;
+   }
+
+   return false;
+  }
+
+  // Бот защищается.
+  if (state.defender === "B" && state.phase === "attack" && !state.taken) {
+
+   // Сначала пробуем перевести атаку.
+   if (
+    state.mode === "transfer" &&
+    state.table.length > 0 &&
+    state.table.every(pair => !pair.defense) &&
+    state.table.length + 1 <= state.roundLimit
+   ) {
+    const transferCard = state.hands.B.find(card =>
+     rank(card) === rank(state.table[0].attack)
+    );
+
+    if (transferCard) {
+     localAct("B","transfer",transferCard);
+     return true;
+    }
+   }
+
+   const defense = botChooseDefense();
+
+   if (defense) {
+    localAct("B","defend",defense.card,defense.target);
+    return true;
+   }
+
+   localAct("B","take");
+   return true;
+  }
+
+  return false;
+ }
+
+ function runBot() {
+
+  if (
+   !localGame ||
+   botBusy ||
+   !state ||
+   state.status !== "playing"
+  ) {
+   return;
+  }
+
+  botBusy = true;
+  $("connection").textContent = "🤖 Думает…";
+  updateButtons();
+
+  function tick() {
+
+   if (!localGame || !state || state.status !== "playing") {
+    botBusy = false;
+    renderLocal();
+    return;
+   }
+
+   let moved = false;
+
+   try {
+    moved = botStep();
+   } catch (error) {
+    state.message = "Ошибка бота: " + error.message;
+    botBusy = false;
+    renderLocal();
+    return;
+   }
+
+   if (moved) {
+    renderLocal();
+
+    if (state.status === "playing") {
+     botTimer = setTimeout(tick,650);
+    } else {
+     botBusy = false;
+     renderLocal();
+    }
+
+   } else {
+    botBusy = false;
+    $("connection").textContent = "Игра против бота";
+    renderLocal();
+   }
+  }
+
+  botTimer = setTimeout(tick,650);
+ }
+
+ // ==========================================
+ // ОБЩИЙ ИНТЕРФЕЙС И ОТОБРАЖЕНИЕ
+ // ==========================================
+
+ function makeCard(code,extra = "") {
+
+  const el = document.createElement("div");
+
+  el.className =
+   "card" +
+   (isRed(code) ? " red" : "") +
+   extra;
+
+  const r = document.createElement("span");
+  r.className = "rank";
+  r.textContent = rankName(rank(code));
+
+  const s = document.createElement("span");
+  s.className = "suit";
+  s.textContent = suitSymbol(suit(code));
+
+  el.append(r,s);
+
+  return el;
+ }
+
+ function renderHand() {
+
+  const root = $("hand");
+  root.innerHTML = "";
+
+  const cards = state?.hand || [];
+
+  cards.forEach(code => {
+
+   const el = makeCard(
+    code,
+    selectedCard === code ? " selected" : ""
+   );
+
+   el.addEventListener("click",() => {
+
+    if (localGame && botBusy) return;
+
+    selectedCard = selectedCard === code ? null : code;
+
+    renderHand();
+    updateButtons();
+   });
+
+   root.appendChild(el);
+  });
+
+  $("handCount").textContent = "(" + cards.length + ")";
+ }
+
+ function renderTable() {
+
+  const root = $("tablePairs");
+  root.innerHTML = "";
+
+  const pairs = state?.table || [];
+
+  pairs.forEach((pair,index) => {
+
+   const wrap = document.createElement("div");
+   wrap.className = "pair";
+
+   const attack = makeCard(pair.attack);
+
+   attack.title = "Выбрать карту атаки";
+
+   attack.addEventListener("click",() => {
+
+    selectedTarget = index;
+
+    document.querySelectorAll(".pair .card").forEach(card => {
+     card.style.outline = "";
+    });
+
+    attack.style.outline = "3px solid #a78bfa";
+
+    updateButtons();
+   });
+
+   wrap.appendChild(attack);
+
+   if (pair.defense) {
+    wrap.appendChild(makeCard(pair.defense," defense"));
+   }
+
+   root.appendChild(wrap);
+  });
+
+  if (!pairs.length) {
+
+   const empty = document.createElement("div");
+
+   empty.style.color = "#d6f5e5";
+   empty.style.fontSize = "13px";
+   empty.textContent = "Карты на столе появятся здесь";
+
+   root.appendChild(empty);
+  }
+ }
+
+ function render(data) {
+
+  state = localGame ? state : data;
+  myMark = data.you || myMark;
+
+  $("opponentName").textContent = localGame
+   ? "🤖 Компьютер"
+   : (
+      data.players && data.players.length > 1
+       ? (
+          data.players.find(p => p.mark !== myMark)?.name ||
+          "Соперник"
+         )
+       : "Ожидание соперника…"
+     );
+
+  if (data.status === "waiting" || !data.hand) {
+
+   $("gameMessage").textContent =
+    "Комната создана. Отправь код другу и дождись его подключения.";
+
+   $("turnInfo").textContent =
+    "Игра начнётся после подключения соперника";
+
+   $("hand").innerHTML = "";
+   $("tablePairs").innerHTML = "";
+
+   updateButtons();
+   return;
+  }
+
+  $("gameMessage").textContent = data.message || "Игра идёт.";
+
+  $("deckInfo").textContent =
+   "Колода: " + (data.deck_count ?? "—");
+
+  $("trumpInfo").textContent =
+   "Козырь: " +
+   (data.trump_card ? cardLabel(data.trump_card) : data.trump || "—");
+
+  $("opponentCards").textContent =
+   (localGame ? "У бота: " : "У соперника: ") +
+   (data.opponent_card_count ?? "—");
+
+  $("turnInfo").textContent =
+   data.attacker === myMark
+    ? "Ты атакующий"
+    : data.defender === myMark
+      ? "Ты защищаешься"
+      : "Ход соперника";
+
+  renderTable();
+  renderHand();
+
+  if (data.status === "finished" || data.status === "draw") {
+
+   $("result").classList.remove("hidden");
+
+   $("result").textContent =
+    data.status === "draw"
+     ? "Ничья!"
+     : data.winner === myMark
+       ? "Ты победил!"
+       : "Ты проиграл.";
+
+  } else {
+   $("result").classList.add("hidden");
+  }
+
+  updateButtons();
+ }
+
+ function updateButtons() {
+
+  const active =
+   !!state &&
+   state.status === "playing" &&
+   (
+    localGame
+     ? !botBusy
+     : socket?.readyState === WebSocket.OPEN
+   );
+
+  const attacker = active && state.attacker === myMark;
+  const defender = active && state.defender === myMark;
+
+  const phase = state?.phase;
+
+  $("mainAction").textContent =
+   attacker ? "Подкинуть" : "Сыграть карту";
+
+  const canPlay =
+   (
+    attacker &&
+    (phase === "attack" || phase === "taken")
+   ) ||
+   (
+    defender &&
+    phase === "attack" &&
+    !state.taken
+   );
+
+  $("mainAction").disabled = !(canPlay && selectedCard);
+
+  $("takeBtn").disabled =
+   !(defender && phase === "attack" && !state.taken);
+
+  $("transferBtn").disabled =
+   !(
+    defender &&
+    phase === "attack" &&
+    !state.taken &&
+    state.mode === "transfer" &&
+    selectedCard
+   );
+
+  $("passBtn").disabled =
+   !(
+    attacker &&
+    (phase === "attack" || phase === "taken") &&
+    (state.table || []).length > 0
+   );
+ }
+
+ // ==========================================
+ // ДЕЙСТВИЯ ИГРОКА
+ // ==========================================
+
+ function send(action,card = null,target = null) {
+
+  if (localGame) {
+
+   try {
+    localAct("A",action,card,target);
+
+    selectedCard = null;
+    selectedTarget = 0;
+
+    renderLocal();
+
+    if (state.status === "playing") {
+     runBot();
+    }
+
+   } catch (error) {
+    setActionStatus(error.message);
+   }
+
+   return;
+  }
+
+  if (!socket || socket.readyState !== WebSocket.OPEN) {
+   setActionStatus("Нет соединения с сервером.");
+   return;
+  }
+
+  const payload = {
+   type:"action",
+   action
+  };
+
+  if (card) payload.card = card;
+  if (target !== null) payload.target = target;
+
+  socket.send(JSON.stringify(payload));
+
+  selectedCard = null;
+  renderHand();
+  updateButtons();
+ }
+
+ $("mainAction").addEventListener("click",() => {
+
+  if (!selectedCard) return;
+
+  if (state?.attacker === myMark) {
+   send("attack",selectedCard);
+  } else if (state?.defender === myMark) {
+   send("defend",selectedCard,selectedTarget);
+  }
+ });
+
+ $("takeBtn").addEventListener("click",() => {
+  send("take");
+ });
+
+ $("transferBtn").addEventListener("click",() => {
+  if (selectedCard) send("transfer",selectedCard);
+ });
+
+ $("passBtn").addEventListener("click",() => {
+  send("pass");
+ });
+
+ // ==========================================
+ // ОНЛАЙН-ИГРА
+ // ==========================================
 
  async function createRoom() {
 
@@ -384,12 +1240,12 @@ input{
 
   try {
 
-   const response = await fetch(API + "/api/durak/rooms", {
-    method: "POST",
-    headers: {"Content-Type": "application/json"},
-    body: JSON.stringify({
-     initData: authData(),
-     mode: mode
+   const response = await fetch(API + "/api/durak/rooms",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+     initData:authData(),
+     mode:mode
     })
    });
 
@@ -418,7 +1274,7 @@ input{
   }
 
   if (!authData()) {
-   setLobbyStatus("Открой FAMES GAMES через Telegram-бота, чтобы войти.");
+   setLobbyStatus("Открой игру через Telegram-бота, чтобы войти.");
    return;
   }
 
@@ -426,6 +1282,9 @@ input{
  }
 
  function connect(code) {
+
+  localGame = false;
+  botBusy = false;
 
   if (socket) {
    socket.close();
@@ -438,7 +1297,7 @@ input{
   $("gameMessage").textContent = "Подключаемся к комнате…";
 
   const url =
-   API.replace(/^https:/, "wss:") +
+   API.replace(/^https:/,"wss:") +
    "/ws/durak/" +
    encodeURIComponent(code) +
    "?initData=" +
@@ -490,6 +1349,7 @@ input{
   };
 
   socket.onclose = event => {
+
    $("connection").textContent = "Отключено";
 
    if (!state || state.status !== "finished") {
@@ -500,301 +1360,21 @@ input{
   };
  }
 
- function send(action, card = null, target = null) {
-
-  if (!socket || socket.readyState !== WebSocket.OPEN) {
-   setActionStatus("Нет соединения с сервером.");
-   return;
-  }
-
-  const payload = {
-   type: "action",
-   action: action
-  };
-
-  if (card) payload.card = card;
-  if (target !== null) payload.target = target;
-
-  socket.send(JSON.stringify(payload));
-
-  selectedCard = null;
-  renderHand();
- }
-
- function suitSymbol(code) {
-  return ({
-   S: "♠",
-   H: "♥",
-   D: "♦",
-   C: "♣"
-  })[code.slice(-1)] || "";
- }
-
- function cardLabel(code) {
-
-  const rank = code.slice(0, -1);
-
-  const names = {
-   "11": "В",
-   "12": "Д",
-   "13": "К",
-   "14": "Т"
-  };
-
-  return (names[rank] || rank) + suitSymbol(code);
- }
-
- function isRed(code) {
-  return ["H", "D"].includes(code.slice(-1));
- }
-
- function makeCard(code, extra = "") {
-
-  const el = document.createElement("div");
-
-  el.className =
-   "card" +
-   (isRed(code) ? " red" : "") +
-   extra;
-
-  const rank = document.createElement("span");
-  rank.className = "rank";
-  rank.textContent = cardLabel(code).replace(/[♠♥♦♣]/g, "");
-
-  const suit = document.createElement("span");
-  suit.className = "suit";
-  suit.textContent = suitSymbol(code);
-
-  el.append(rank, suit);
-
-  return el;
- }
-
- function renderHand() {
-
-  const hand = $("hand");
-  hand.innerHTML = "";
-
-  const cards = state?.hand || [];
-
-  cards.forEach(code => {
-
-   const el = makeCard(
-    code,
-    selectedCard === code ? " selected" : ""
-   );
-
-   el.addEventListener("click", () => {
-
-    selectedCard = selectedCard === code ? null : code;
-
-    renderHand();
-    updateButtons();
-
-   });
-
-   hand.appendChild(el);
-  });
-
-  $("handCount").textContent = "(" + cards.length + ")";
- }
-
- function renderTable() {
-
-  const root = $("tablePairs");
-  root.innerHTML = "";
-
-  const pairs = state?.table || [];
-
-  pairs.forEach((pair, index) => {
-
-   const wrap = document.createElement("div");
-   wrap.className = "pair";
-
-   const attack = makeCard(pair.attack);
-
-   attack.title = "Выбрать карту атаки";
-
-   attack.addEventListener("click", () => {
-
-    selectedTarget = index;
-
-    document.querySelectorAll(".pair .card").forEach(card => {
-     card.style.outline = "";
-    });
-
-    attack.style.outline = "3px solid #a78bfa";
-
-    updateButtons();
-   });
-
-   wrap.appendChild(attack);
-
-   if (pair.defense) {
-    const defense = makeCard(pair.defense, " defense");
-    wrap.appendChild(defense);
-   }
-
-   root.appendChild(wrap);
-  });
-
-  if (!pairs.length) {
-
-   const empty = document.createElement("div");
-
-   empty.style.color = "#d6f5e5";
-   empty.style.fontSize = "13px";
-   empty.textContent = "Карты на столе появятся здесь";
-
-   root.appendChild(empty);
-  }
- }
-
- function render(data) {
-
-  state = data;
-  myMark = data.you || myMark;
-
-  $("opponentName").textContent =
-   (data.players && data.players.length > 1)
-    ? (
-       data.players.find(p => p.mark !== myMark)?.name ||
-       "Соперник"
-      )
-    : "Ожидание соперника…";
-
-  if (data.status === "waiting" || !data.hand) {
-
-   $("gameMessage").textContent =
-    "Комната создана. Отправь код другу и дождись его подключения.";
-
-   $("turnInfo").textContent =
-    "Игра начнётся после подключения соперника";
-
-   $("hand").innerHTML = "";
-   $("tablePairs").innerHTML = "";
-
-   updateButtons();
-
-   return;
-  }
-
-  $("gameMessage").textContent = data.message || "Игра идёт.";
-
-  $("deckInfo").textContent =
-   "Колода: " + (data.deck_count ?? "—");
-
-  $("trumpInfo").textContent =
-   "Козырь: " +
-   (data.trump_card ? cardLabel(data.trump_card) : data.trump || "—");
-
-  $("opponentCards").textContent =
-   "У соперника: " + (data.opponent_card_count ?? "—");
-
-  $("turnInfo").textContent =
-   data.attacker === myMark
-    ? "Ты атакующий"
-    : data.defender === myMark
-      ? "Ты защищаешься"
-      : "Ход соперника";
-
-  renderTable();
-  renderHand();
-
-  if (data.status === "finished") {
-
-   $("result").classList.remove("hidden");
-
-   $("result").textContent =
-    data.winner === myMark
-     ? "Ты победил!"
-     : data.loser === myMark
-       ? "Ты проиграл."
-       : "Игра окончена";
-
-  } else {
-
-   $("result").classList.add("hidden");
-  }
-
-  updateButtons();
- }
-
- function updateButtons() {
-
-  const active =
-   !!state &&
-   state.status === "playing" &&
-   socket?.readyState === WebSocket.OPEN;
-
-  const attacker = active && state.attacker === myMark;
-  const defender = active && state.defender === myMark;
-
-  const phase = state?.phase;
-
-  $("mainAction").textContent =
-   attacker ? "Подкинуть" : "Сыграть карту";
-
-  $("mainAction").disabled =
-   !(attacker && selectedCard) ||
-   (phase !== "attack" && phase !== "taken");
-
-  $("takeBtn").disabled =
-   !(defender && phase === "attack" && !state.taken);
-
-  $("transferBtn").disabled =
-   !(
-    defender &&
-    phase === "attack" &&
-    !state.taken &&
-    state.mode === "transfer" &&
-    selectedCard
-   );
-
-  $("passBtn").disabled =
-   !(
-    attacker &&
-    phase === "attack" &&
-    (state.table || []).length > 0
-   );
- }
-
- $("mainAction").addEventListener("click", () => {
-
-  if (!selectedCard) return;
-
-  if (state?.attacker === myMark) {
-   send("attack", selectedCard);
-  } else if (state?.defender === myMark) {
-   send("defend", selectedCard, selectedTarget);
-  }
-
- });
-
- $("takeBtn").addEventListener("click", () => {
-  send("take");
- });
-
- $("transferBtn").addEventListener("click", () => {
-  if (selectedCard) {
-   send("transfer", selectedCard);
-  }
- });
-
- $("passBtn").addEventListener("click", () => {
-  send("pass");
- });
-
- $("createBtn").addEventListener("click", createRoom);
- $("joinBtn").addEventListener("click", joinRoom);
-
- $("roomInput").addEventListener("input", event => {
+ // ==========================================
+ // КНОПКИ МЕНЮ
+ // ==========================================
+
+ $("startBotBtn").addEventListener("click",createLocalGame);
+ $("createBtn").addEventListener("click",createRoom);
+ $("joinBtn").addEventListener("click",joinRoom);
+
+ $("roomInput").addEventListener("input",event => {
   event.target.value = event.target.value
    .toUpperCase()
-   .replace(/[^A-Z0-9]/g, "");
+   .replace(/[^A-Z0-9]/g,"");
  });
 
- $("copyBtn").addEventListener("click", async () => {
+ $("copyBtn").addEventListener("click",async() => {
 
   try {
 
@@ -804,16 +1384,14 @@ input{
 
    setTimeout(() => {
     $("copyBtn").textContent = "Копировать";
-   }, 1500);
+   },1500);
 
   } catch (error) {
-
    setActionStatus("Код комнаты: " + roomCode);
-
   }
  });
 
- $("leaveBtn").addEventListener("click", showLobby);
+ $("leaveBtn").addEventListener("click",showLobby);
 
 })();
 </script>
