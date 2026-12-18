@@ -1,5 +1,6 @@
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -21,244 +22,118 @@
 }
 html{min-height:100%;background:var(--bg)}
 body{
-    margin:0;
-    padding:14px 16px calc(35px + env(safe-area-inset-bottom));
-    background:
-        radial-gradient(ellipse at 50% -10%,#302044 0%,transparent 55%),
-        var(--bg);
-    color:white;
-    font-family:Arial,sans-serif;
-    min-height:100vh;
+    margin:0;padding:14px 16px calc(35px + env(safe-area-inset-bottom));
+    background:radial-gradient(ellipse at 50% -10%,#302044 0%,transparent 55%),var(--bg);
+    color:white;font-family:Arial,sans-serif;min-height:100vh;
 }
 .container{max-width:540px;margin:auto}
-
-/* HEADER */
-header{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:15px 2px 25px;
-}
-.logo{
-    font-size:25px;
-    font-weight:900;
-    letter-spacing:1px;
-}
+header{display:flex;justify-content:space-between;align-items:center;padding:15px 2px 25px}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
 .logo span{color:var(--purple)}
-.header-label{
-    color:#8f83a4;
-    font-size:9px;
-    letter-spacing:2px;
-    font-weight:bold;
-}
-
-/* HERO */
+.header-label{color:#8f83a4;font-size:9px;letter-spacing:2px;font-weight:bold}
 .hero{
-    position:relative;
-    overflow:hidden;
-    padding:25px 22px;
-    border:1px solid #55406f;
-    border-radius:23px;
+    position:relative;overflow:hidden;padding:25px 22px;
+    border:1px solid #55406f;border-radius:23px;
     background:linear-gradient(135deg,#38244f,#21182f 70%);
     box-shadow:0 12px 35px #00000030;
 }
 .hero:after{
-    content:"🎮";
-    position:absolute;
-    right:15px;
-    bottom:5px;
-    font-size:90px;
-    opacity:.10;
-    transform:rotate(-15deg);
+    content:"🎮";position:absolute;right:15px;bottom:5px;
+    font-size:90px;opacity:.10;transform:rotate(-15deg);
 }
-.hero-label{
-    color:#c8b3ed;
-    font-size:10px;
-    letter-spacing:2px;
-    font-weight:bold;
-    margin-bottom:13px;
-}
-.hero h1{
-    font-size:26px;
-    line-height:1.15;
-    margin:0 0 11px;
-    max-width:300px;
-}
-.hero p{
-    color:#c6bbd4;
-    font-size:13px;
-    line-height:1.5;
-    margin:0;
-    max-width:310px;
-}
-.hero-bottom{
-    display:flex;
-    align-items:center;
-    gap:7px;
-    margin-top:19px;
-    color:#d7c6f5;
-    font-size:11px;
-    font-weight:bold;
-}
-.online-dot{
-    width:7px;
-    height:7px;
-    background:#67e8a5;
-    border-radius:50%;
-    box-shadow:0 0 10px #67e8a5;
-}
-
-/* SECTION */
-.section-heading{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin:29px 2px 14px;
-}
-.section-heading h2{
-    font-size:18px;
-    margin:0;
-}
-.section-note{
-    color:#887d99;
-    font-size:10px;
-}
-
-/* GAMES */
-.games{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-}
+.hero-label{color:#c8b3ed;font-size:10px;letter-spacing:2px;font-weight:bold;margin-bottom:13px}
+.hero h1{font-size:26px;line-height:1.15;margin:0 0 11px;max-width:300px}
+.hero p{color:#c6bbd4;font-size:13px;line-height:1.5;margin:0;max-width:310px}
+.hero-bottom{display:flex;align-items:center;gap:7px;margin-top:19px;color:#d7c6f5;font-size:11px;font-weight:bold}
+.online-dot{width:7px;height:7px;background:#67e8a5;border-radius:50%;box-shadow:0 0 10px #67e8a5}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:29px 2px 14px}
+.section-heading h2{font-size:18px;margin:0}
+.section-note{color:#887d99;font-size:10px}
+.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .game{
-    position:relative;
-    display:flex;
-    flex-direction:column;
-    min-height:165px;
-    padding:17px 15px 14px;
-    text-decoration:none;
-    color:white;
+    position:relative;display:flex;flex-direction:column;min-height:165px;
+    padding:17px 15px 14px;text-decoration:none;color:white;
     background:linear-gradient(145deg,#241e33,#191524);
-    border:1px solid var(--border);
-    border-radius:19px;
-    overflow:hidden;
-    transition:transform .18s,border-color .18s;
-    -webkit-tap-highlight-color:transparent;
+    border:1px solid var(--border);border-radius:19px;overflow:hidden;
+    transition:transform .18s,border-color .18s;-webkit-tap-highlight-color:transparent;
 }
-.game:active{
-    transform:scale(.97);
-    border-color:#8060b3;
-}
+.game:active,.platform-card:active,.profile-button:active{transform:scale(.97);border-color:#8060b3}
 .game-icon{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    width:48px;
-    height:48px;
-    background:#38294e;
-    border:1px solid #4d3969;
-    border-radius:15px;
-    font-size:27px;
-    margin-bottom:14px;
+    display:flex;align-items:center;justify-content:center;width:48px;height:48px;
+    background:#38294e;border:1px solid #4d3969;border-radius:15px;
+    font-size:27px;margin-bottom:14px;
 }
-.game h3{
-    font-size:14px;
-    margin:0 0 7px;
-}
-.game p{
-    color:var(--muted);
-    font-size:11px;
-    line-height:1.4;
-    margin:0;
-    flex:1;
-}
-.game-action{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    margin-top:15px;
-    color:#c8afff;
-    font-size:11px;
-    font-weight:bold;
-}
+.game h3{font-size:14px;margin:0 0 7px}
+.game p{color:var(--muted);font-size:11px;line-height:1.4;margin:0;flex:1}
+.game-action{display:flex;align-items:center;justify-content:space-between;margin-top:15px;color:#c8afff;font-size:11px;font-weight:bold}
 .arrow{font-size:17px}
-.game.soon{
-    opacity:.72;
-    background:linear-gradient(145deg,#211c2b,#17131f);
-}
-.game.soon .game-icon{
-    background:#30283b;
-    border-color:#44394f;
-}
-.soon-label{
-    display:inline-block;
-    color:#c2b1d9;
-    background:#342940;
-    border-radius:20px;
-    padding:5px 9px;
-    font-size:9px;
-    font-weight:bold;
-}
-
-/* PLATFORM */
 .platform-card{
-    display:flex;
-    align-items:center;
-    gap:15px;
-    padding:17px;
-    margin-top:11px;
+    display:flex;align-items:center;gap:15px;padding:17px;margin-top:11px;
     background:linear-gradient(120deg,#211a30,#1a1625);
-    border:1px solid var(--border);
-    border-radius:17px;
+    border:1px solid var(--border);border-radius:17px;
+    transition:transform .18s,border-color .18s;
 }
 .platform-icon{
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
-    width:45px;
-    height:45px;
-    border-radius:14px;
-    background:#38294e;
-    font-size:23px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    width:45px;height:45px;border-radius:14px;background:#38294e;font-size:23px;
 }
 .platform-info{flex:1}
-.platform-info h3{
-    margin:0 0 5px;
-    font-size:14px;
+.platform-info h3{margin:0 0 5px;font-size:14px}
+.platform-info p{margin:0;color:var(--muted);font-size:11px;line-height:1.4}
+.platform-status{color:#bda4e8;background:#352744;border-radius:20px;padding:6px 9px;font-size:9px;white-space:nowrap}
+.profile-button{
+    width:100%;cursor:pointer;color:white;text-align:left;font-family:Arial,sans-serif;
+    transition:transform .18s,border-color .18s;
 }
-.platform-info p{
-    margin:0;
-    color:var(--muted);
-    font-size:11px;
-    line-height:1.4;
-}
-.platform-status{
-    color:#bda4e8;
-    background:#352744;
-    border-radius:20px;
-    padding:6px 9px;
-    font-size:9px;
-    white-space:nowrap;
-}
+footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spacing:.5px}
+@media(min-width:420px){.game{min-height:175px;padding:19px}}
 
-/* FOOTER */
-footer{
-    text-align:center;
-    color:#756b83;
-    font-size:10px;
-    margin-top:32px;
-    letter-spacing:.5px;
+/* PROFILE SCREEN */
+#profileScreen{display:none}
+.profile-top{display:flex;align-items:center;gap:14px;margin:8px 0 22px}
+.avatar{
+    width:68px;height:68px;border-radius:50%;background:#38294e;
+    border:2px solid #8060b3;display:flex;align-items:center;
+    justify-content:center;font-size:28px;overflow:hidden;flex-shrink:0;
 }
-@media(min-width:420px){
-    .game{min-height:175px;padding:19px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:20px;font-weight:bold;margin-bottom:5px;word-break:break-word}
+.profile-username{font-size:12px;color:var(--muted)}
+.back-button{
+    border:1px solid var(--border);background:#211a30;color:#d7c6f5;
+    padding:11px 15px;border-radius:12px;font-size:12px;font-weight:bold;
+    cursor:pointer;margin-bottom:20px;
 }
+.profile-banner{
+    padding:21px;border-radius:20px;border:1px solid #55406f;
+    background:linear-gradient(135deg,#38244f,#21182f);
+    margin-bottom:15px;
+}
+.profile-banner small{color:#c8b3ed;font-size:10px;letter-spacing:2px;font-weight:bold}
+.rating-number{font-size:38px;font-weight:900;margin-top:9px}
+.rating-caption{font-size:11px;color:#c6bbd4;margin-top:3px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat-card{
+    padding:17px;border-radius:16px;background:linear-gradient(145deg,#241e33,#191524);
+    border:1px solid var(--border);
+}
+.stat-icon{font-size:20px;margin-bottom:11px}
+.stat-number{font-size:25px;font-weight:bold;margin-bottom:5px}
+.stat-label{font-size:11px;color:var(--muted)}
+.profile-section-title{font-size:17px;font-weight:bold;margin:25px 2px 12px}
+.progress-card{
+    padding:17px;background:#211a30;border:1px solid var(--border);border-radius:16px;
+}
+.progress-line{height:8px;background:#3a3049;border-radius:10px;overflow:hidden;margin-top:12px}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#c4a7ff);border-radius:10px}
+.profile-hint{font-size:11px;color:#8f83a4;line-height:1.5;margin-top:17px}
 </style>
 </head>
 
 <body>
 <main class="container">
 
+<div id="homeScreen">
 <header>
     <div class="logo">FAMES <span>GAMES</span></div>
     <div class="header-label">PLAY • COMPETE • WIN</div>
@@ -280,48 +155,36 @@ footer{
 </div>
 
 <section class="games">
-
     <a class="game" href="index.html">
         <div class="game-icon">❌</div>
         <h3>Крестики-нолики</h3>
         <p>Проверь свою тактику против компьютера.</p>
-        <div class="game-action">
-            Играть <span class="arrow">›</span>
-        </div>
+        <div class="game-action">Играть <span class="arrow">›</span></div>
     </a>
 
     <a class="game" href="checkers.html">
         <div class="game-icon">♟️</div>
         <h3>Шашки</h3>
         <p>Классическая игра. Сразись с соперником.</p>
-        <div class="game-action">
-            Играть <span class="arrow">›</span>
-        </div>
+        <div class="game-action">Играть <span class="arrow">›</span></div>
     </a>
 
     <a class="game" href="battleship.html">
         <div class="game-icon">🚢</div>
         <h3>Морской бой</h3>
         <p>Найди корабли противника и победи.</p>
-        <div class="game-action">
-            Играть <span class="arrow">›</span>
-        </div>
+        <div class="game-action">Играть <span class="arrow">›</span></div>
     </a>
 
     <a class="game" href="durak.html">
         <div class="game-icon">🃏</div>
         <h3>Дурак</h3>
         <p>Подкидной и переводной режимы. Играй с друзьями.</p>
-        <div class="game-action">
-            Играть <span class="arrow">›</span>
-        </div>
+        <div class="game-action">Играть <span class="arrow">›</span></div>
     </a>
-
 </section>
 
-<div class="section-heading">
-    <h2>🏆 Платформа</h2>
-</div>
+<div class="section-heading"><h2>🏆 Платформа</h2></div>
 
 <div class="platform-card">
     <div class="platform-icon">🏆</div>
@@ -332,50 +195,133 @@ footer{
     <span class="platform-status">СКОРО</span>
 </div>
 
-<div class="platform-card">
+<button class="platform-card profile-button" onclick="openProfile()">
     <div class="platform-icon">👤</div>
     <div class="platform-info">
-        <h3>Профиль игрока</h3>
-        <p>Твои победы, поражения, статистика и достижения.</p>
+        <h3>Мой профиль</h3>
+        <p>Победы, поражения, общий рейтинг и достижения.</p>
     </div>
-    <span class="platform-status">СКОРО</span>
+    <span class="platform-status">ОТКРЫТЬ ›</span>
+</button>
+
+<footer>FAMES GAMES © 2026<br><br>PLAY • COMPETE • WIN</footer>
 </div>
 
-<footer>
-    FAMES GAMES © 2026
-    <br><br>
-    PLAY • COMPETE • WIN
-</footer>
+<!-- PROFILE -->
+<section id="profileScreen">
+    <button class="back-button" onclick="closeProfile()">‹ Назад на главную</button>
+
+    <div class="section-heading" style="margin-top:5px">
+        <h2>👤 Профиль игрока</h2>
+    </div>
+
+    <div class="profile-top">
+        <div class="avatar" id="profileAvatar">👤</div>
+        <div>
+            <div class="profile-name" id="profileName">Игрок FAMES</div>
+            <div class="profile-username" id="profileUsername">@username</div>
+        </div>
+    </div>
+
+    <div class="profile-banner">
+        <small>⭐ ОБЩИЙ РЕЙТИНГ</small>
+        <div class="rating-number" id="rating">—</div>
+        <div class="rating-caption">Очки рейтинга во всех играх</div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">🏆</div>
+            <div class="stat-number" id="wins">—</div>
+            <div class="stat-label">Победы</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💔</div>
+            <div class="stat-number" id="losses">—</div>
+            <div class="stat-label">Поражения</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🎮</div>
+            <div class="stat-number" id="gamesPlayed">—</div>
+            <div class="stat-label">Всего матчей</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-number" id="winRate">—</div>
+            <div class="stat-label">Процент побед</div>
+        </div>
+    </div>
+
+    <div class="profile-section-title">🥇 Место в рейтинге</div>
+    <div class="progress-card">
+        <div style="font-size:13px;font-weight:bold" id="rank">Пока не определено</div>
+        <div class="profile-hint">Место будет рассчитываться по общему рейтингу среди всех игроков FAMES GAMES.</div>
+    </div>
+
+    <div class="profile-hint">
+        Статистика будет общей для всех игр платформы. Сейчас отображается интерфейс профиля; подключение реальных данных сделаем через сервер и базу данных.
+    </div>
+</section>
 
 </main>
 
 <script>
 (function(){
     const tg = window.Telegram?.WebApp;
-    if(!tg) return;
 
-    tg.ready();
-    tg.expand();
+    if(tg){
+        tg.ready();
+        tg.expand();
 
-    if(typeof tg.requestFullscreen === "function"){
-        tg.requestFullscreen();
+        if(typeof tg.requestFullscreen === "function"){
+            tg.requestFullscreen();
+        }
+
+        tg.setHeaderColor("#100d1c");
+        tg.setBackgroundColor("#100d1c");
+
+        if(tg.BackButton){
+            tg.BackButton.hide();
+            tg.BackButton.onClick(closeProfile);
+        }
     }
 
-    tg.setHeaderColor("#100d1c");
-    tg.setBackgroundColor("#100d1c");
+    const user = tg?.initDataUnsafe?.user;
 
-    if(tg.BackButton){
-        tg.BackButton.hide();
+    if(user){
+        if(user.first_name){
+            document.getElementById("welcomeTitle").textContent =
+                "Привет, " + user.first_name + "! 🎮";
+            document.getElementById("profileName").textContent =
+                user.first_name + (user.last_name ? " " + user.last_name : "");
+        }
+
+        document.getElementById("profileUsername").textContent =
+            user.username ? "@" + user.username : "Telegram-пользователь";
+
+        if(user.photo_url){
+            document.getElementById("profileAvatar").innerHTML =
+                '<img src="' + user.photo_url + '" alt="Аватар">';
+        }
     }
 
-    const user = tg.initDataUnsafe?.user;
-    if(user?.first_name){
-        document.getElementById("welcomeTitle").textContent =
-            "Привет, " + user.first_name + "! 🎮";
-    }
+    window.openProfile = function(){
+        document.getElementById("homeScreen").style.display = "none";
+        document.getElementById("profileScreen").style.display = "block";
+        window.scrollTo(0,0);
+
+        if(tg?.BackButton) tg.BackButton.show();
+    };
+
+    window.closeProfile = function(){
+        document.getElementById("profileScreen").style.display = "none";
+        document.getElementById("homeScreen").style.display = "block";
+        window.scrollTo(0,0);
+
+        if(tg?.BackButton) tg.BackButton.hide();
+    };
 })();
 </script>
 
 </body>
 </html>
-
