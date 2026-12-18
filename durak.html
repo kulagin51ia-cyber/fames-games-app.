@@ -1,6 +1,7 @@
 
 
   
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -23,31 +24,48 @@
  --red:#ff7185;
 }
 *{box-sizing:border-box}
+
 body{
  margin:0;
  min-height:100vh;
  background:radial-gradient(circle at 50% -10%,#30204e 0,#100d1c 48%);
  color:var(--text);
  font-family:Arial,sans-serif;
- padding:calc(16px + env(safe-area-inset-top)) 14px calc(22px + env(safe-area-inset-bottom));
+ padding:calc(10px + env(safe-area-inset-top)) 10px calc(16px + env(safe-area-inset-bottom));
 }
+
 button,input{font:inherit}
-.wrap{max-width:760px;margin:0 auto}
-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.wrap{max-width:1000px;margin:0 auto}
+
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin-bottom:12px;
+}
 .brand{font-weight:900;letter-spacing:1.5px;font-size:17px}
 .back{color:var(--muted);text-decoration:none;font-size:14px}
-h1{font-size:27px;margin:12px 0 6px}
-.sub{color:var(--muted);font-size:14px;line-height:1.45;margin:0 0 20px}
+
+h1{font-size:25px;margin:10px 0 5px}
+.sub{color:var(--muted);font-size:13px;line-height:1.4;margin:0 0 14px}
+
 .panel{
  background:rgba(27,22,48,.94);
  border:1px solid var(--line);
- border-radius:20px;
- padding:17px;
- margin:12px 0;
+ border-radius:18px;
+ padding:15px;
+ margin:10px 0;
  box-shadow:0 12px 30px #0002;
 }
+
 .section-title{font-size:15px;font-weight:800;margin:0 0 12px}
-.modes,.opponents{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.modes,.opponents{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
 .mode,.opponent{
  background:var(--panel2);
  border:1px solid var(--line);
@@ -57,13 +75,16 @@ h1{font-size:27px;margin:12px 0 6px}
  text-align:left;
  cursor:pointer;
 }
+
 .mode.active,.opponent.active{
  border-color:var(--accent);
  box-shadow:0 0 0 1px var(--accent) inset;
  background:#30254b;
 }
+
 .mode strong,.opponent strong{display:block;font-size:15px;margin-bottom:5px}
 .mode span,.opponent span{font-size:12px;color:var(--muted);line-height:1.35}
+
 .btn{
  border:0;
  border-radius:13px;
@@ -77,7 +98,9 @@ h1{font-size:27px;margin:12px 0 6px}
 }
 .btn.secondary{background:#33294e;color:var(--text);border:1px solid var(--line)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
+
 .joinrow{display:flex;gap:8px}
+
 input{
  min-width:0;
  flex:1;
@@ -89,10 +112,13 @@ input{
  text-transform:uppercase;
  outline:none;
 }
+
 .status{color:var(--muted);font-size:13px;line-height:1.45;min-height:20px;margin-top:12px}
 .hidden{display:none!important}
+
 .roomline{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .code{font-size:23px;font-weight:900;letter-spacing:4px;color:#d9ccff}
+
 .smallbtn{
  border:1px solid var(--line);
  background:#33294e;
@@ -101,33 +127,136 @@ input{
  padding:9px 12px;
  font-weight:700;
 }
+
 .playerbar{
  display:flex;
  justify-content:space-between;
  gap:10px;
  color:var(--muted);
  font-size:13px;
- margin:10px 0;
+ margin:9px 0;
 }
+
+/* =====================================
+   НОВЫЙ БОЛЬШОЙ ИГРОВОЙ СТОЛ
+===================================== */
+
+.game-panel{
+ padding:10px;
+}
+
 .table-area{
- background:linear-gradient(145deg,#176347,#104b3b);
- border:5px solid #6d4a36;
+ position:relative;
+ width:100%;
+ min-height:440px;
+ background:
+  radial-gradient(ellipse at center,#247956 0%,#176347 55%,#104b3b 100%);
+ border:5px solid #79513a;
  border-radius:20px;
- min-height:190px;
- padding:14px 10px;
- margin:12px 0;
- box-shadow:inset 0 0 30px #001c12;
+ padding:12px;
+ box-shadow:
+  inset 0 0 45px #001c12,
+  0 5px 15px #0004;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
 }
-.table-top{display:flex;justify-content:space-between;color:#e3fff1;font-size:12px;margin-bottom:10px}
+
+.table-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ color:#e3fff1;
+ font-size:12px;
+ font-weight:700;
+ margin-bottom:12px;
+}
+
+/* Карты противника */
+
+.opponent-zone{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:7px;
+ min-height:92px;
+}
+
+.opponent-label{
+ font-size:11px;
+ color:#d5f3e3;
+ font-weight:700;
+ letter-spacing:1px;
+ text-transform:uppercase;
+}
+
+.opponent-hand{
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:nowrap;
+ gap:5px;
+ min-height:66px;
+ max-width:100%;
+}
+
+.card-back{
+ width:42px;
+ height:61px;
+ flex:0 0 42px;
+ border-radius:7px;
+ border:2px solid #e6d9c0;
+ background:
+  repeating-linear-gradient(
+   45deg,
+   #263c77,
+   #263c77 4px,
+   #344e91 4px,
+   #344e91 8px
+  );
+ box-shadow:0 3px 7px #0005;
+ position:relative;
+}
+
+.card-back:after{
+ content:"";
+ position:absolute;
+ inset:4px;
+ border:1px solid #b7c8e9;
+ border-radius:4px;
+}
+
+/* Центральная часть стола */
+
+.board-middle{
+ flex:1;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ min-height:220px;
+ padding:10px 0;
+}
+
 .pairs{
+ flex:1;
  display:flex;
  flex-wrap:wrap;
  justify-content:center;
- gap:12px;
- min-height:105px;
+ align-content:center;
  align-items:center;
+ gap:15px;
+ min-width:0;
+ min-height:180px;
 }
-.pair{position:relative;width:57px;height:82px}
+
+.pair{
+ position:relative;
+ width:57px;
+ height:82px;
+ flex:0 0 57px;
+}
+
 .card{
  width:55px;
  height:80px;
@@ -140,41 +269,244 @@ input{
  justify-content:space-between;
  padding:5px;
  font-weight:900;
- box-shadow:0 3px 8px #0004;
+ box-shadow:0 3px 8px #0005;
  user-select:none;
 }
+
 .card.red{color:#d62945}
+
 .card .rank{font-size:15px;line-height:1}
 .card .suit{font-size:22px;align-self:center;line-height:1}
-.pair .defense{position:absolute;left:17px;top:20px;transform:rotate(8deg)}
+
+.pair .defense{
+ position:absolute;
+ left:17px;
+ top:20px;
+ transform:rotate(8deg);
+}
+
+/* Колода и козырь */
+
+.deck-zone{
+ flex:0 0 83px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ min-height:180px;
+ position:relative;
+}
+
+.deck-label{
+ font-size:11px;
+ color:#e3fff1;
+ font-weight:700;
+ margin-bottom:9px;
+}
+
+.deck-stack{
+ position:relative;
+ width:65px;
+ height:155px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+}
+
+.deck-card{
+ position:absolute;
+ top:0;
+ left:5px;
+ z-index:3;
+ width:55px;
+ height:80px;
+}
+
+.deck-card .deck-back{
+ width:55px;
+ height:80px;
+ border-radius:9px;
+ border:2px solid #eee0c8;
+ background:
+  repeating-linear-gradient(
+   45deg,
+   #263c77,
+   #263c77 5px,
+   #405b9b 5px,
+   #405b9b 10px
+  );
+ box-shadow:0 4px 8px #0005;
+ position:relative;
+}
+
+.deck-back:after{
+ content:"";
+ position:absolute;
+ inset:5px;
+ border:1px solid #d6e0f5;
+ border-radius:5px;
+}
+
+.trump-card{
+ position:absolute;
+ top:62px;
+ left:5px;
+ z-index:2;
+ transform:rotate(90deg);
+ transform-origin:center;
+ width:55px;
+ height:80px;
+}
+
+.trump-caption{
+ position:absolute;
+ top:143px;
+ left:0;
+ width:65px;
+ text-align:center;
+ color:#fff1b9;
+ font-size:10px;
+ font-weight:800;
+}
+
+/* Рука игрока */
+
+.my-zone{
+ margin-top:10px;
+}
+
+.my-label{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ color:#e3fff1;
+ font-size:12px;
+ font-weight:800;
+ margin:0 2px 6px;
+}
+
 .hand{
  display:flex;
  gap:7px;
  overflow-x:auto;
- padding:8px 2px 13px;
- min-height:104px;
+ overflow-y:visible;
+ padding:12px 3px 14px;
+ min-height:108px;
+ justify-content:center;
+ scrollbar-width:thin;
+ scrollbar-color:#a78bfa transparent;
 }
+
 .hand .card{
  flex:0 0 55px;
  cursor:pointer;
  transition:transform .12s,border-color .12s;
 }
+
 .hand .card.selected{
  transform:translateY(-9px);
  border:3px solid #a78bfa;
  box-shadow:0 0 0 2px #a78bfa55;
 }
-.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.actions .btn{margin:0;padding:12px 8px;font-size:13px}
+
+.actions{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;
+ margin-top:8px;
+}
+
+.actions .btn{
+ margin:0;
+ padding:12px 8px;
+ font-size:13px;
+}
+
 .info{font-size:13px;color:#d5cdec;line-height:1.5;min-height:20px}
 .result{font-size:19px;font-weight:900;text-align:center;padding:18px 4px}
-@media(max-width:390px){
- .panel{padding:14px}
- .card{width:49px;height:72px}
- .hand .card{flex-basis:49px}
- .pair{width:52px;height:76px}
- .pairs{gap:8px}
+
+/* Адаптация телефонов */
+
+@media(max-width:600px){
+
+ body{
+  padding-left:6px;
+  padding-right:6px;
+ }
+
+ h1{font-size:23px}
+
+ .panel{padding:11px}
+ .game-panel{padding:7px}
+
+ .table-area{
+  min-height:410px;
+  padding:9px 6px;
+  border-width:4px;
+ }
+
+ .opponent-hand{gap:3px}
+
+ .card-back{
+  width:34px;
+  height:50px;
+  flex-basis:34px;
+ }
+
+ .board-middle{
+  min-height:200px;
+  gap:3px;
+ }
+
+ .deck-zone{
+  flex-basis:69px;
+  transform:scale(.88);
+  transform-origin:center;
+ }
+
+ .pairs{gap:9px}
+
+ .pair{
+  width:51px;
+  height:75px;
+  flex-basis:51px;
+ }
+
+ .pair .card{
+  width:49px;
+  height:72px;
+ }
+
+ .pair .defense{
+  left:13px;
+  top:17px;
+ }
+
+ .hand{
+  justify-content:flex-start;
+  min-height:101px;
+ }
+
+ .hand .card{
+  width:49px;
+  height:72px;
+  flex-basis:49px;
+ }
+
+ .card .rank{font-size:14px}
+ .card .suit{font-size:20px}
 }
+
+@media(max-width:360px){
+ .card-back{
+  width:29px;
+  height:44px;
+  flex-basis:29px;
+ }
+ .pairs{gap:6px}
+ .deck-zone{flex-basis:62px}
+}
+
 </style>
 </head>
 
@@ -258,27 +590,58 @@ input{
   <div class="info" id="gameMessage">Ожидаем второго игрока.</div>
  </div>
 
- <div class="panel">
+ <div class="panel game-panel">
 
   <div class="table-area">
+
    <div class="table-top">
     <span id="deckInfo">Колода: —</span>
     <span id="trumpInfo">Козырь: —</span>
    </div>
 
-   <div class="pairs" id="tablePairs"></div>
+   <!-- Карты противника -->
+   <div class="opponent-zone">
+    <div class="opponent-label">Соперник</div>
+    <div class="opponent-hand" id="opponentHand"></div>
+   </div>
+
+   <!-- Игровое поле и колода -->
+   <div class="board-middle">
+
+    <div class="pairs" id="tablePairs"></div>
+
+    <div class="deck-zone">
+     <div class="deck-label">КОЛОДА</div>
+
+     <div class="deck-stack">
+      <div class="deck-card" id="deckVisual">
+       <div class="deck-back"></div>
+      </div>
+
+      <div class="trump-card" id="trumpVisual"></div>
+
+      <div class="trump-caption">КОЗЫРЬ</div>
+     </div>
+    </div>
+
+   </div>
+
+   <!-- Карты игрока -->
+   <div class="my-zone">
+    <div class="my-label">
+     <span>ТВОИ КАРТЫ</span>
+     <span id="handCount">(0)</span>
+    </div>
+
+    <div class="hand" id="hand"></div>
+   </div>
+
   </div>
 
   <div class="playerbar">
    <span id="turnInfo">Ожидание начала игры</span>
    <span id="opponentCards">У соперника: —</span>
   </div>
-
-  <p class="section-title">
-   Твои карты <span id="handCount"></span>
-  </p>
-
-  <div class="hand" id="hand"></div>
 
   <div class="actions">
    <button class="btn" id="mainAction" disabled>Сыграть карту</button>
@@ -921,7 +1284,7 @@ input{
  }
 
  // ==========================================
- // ОБЩИЙ ИНТЕРФЕЙС И ОТОБРАЖЕНИЕ
+ // СОЗДАНИЕ КАРТ
  // ==========================================
 
  function makeCard(code,extra = "") {
@@ -946,8 +1309,56 @@ input{
   return el;
  }
 
- // ИСПРАВЛЕНО: в локальной игре карты берутся из state.hands.A.
- // В онлайн-игре карты по-прежнему берутся из state.hand.
+ // ==========================================
+ // КАРТЫ ПРОТИВНИКА
+ // ==========================================
+
+ function renderOpponentHand(count) {
+
+  const root = $("opponentHand");
+  root.innerHTML = "";
+
+  const amount = Math.max(0,Math.min(36,Number(count) || 0));
+
+  for (let i = 0; i < amount; i++) {
+   const card = document.createElement("div");
+   card.className = "card-back";
+   root.appendChild(card);
+  }
+ }
+
+ // ==========================================
+ // КОЛОДА И КОЗЫРЬ
+ // ==========================================
+
+ function renderDeck(data) {
+
+  const count = Number(data.deck_count) || 0;
+
+  $("deckVisual").style.display = count > 0 ? "block" : "none";
+
+  const trumpRoot = $("trumpVisual");
+  trumpRoot.innerHTML = "";
+
+  if (data.trump_card) {
+   const trump = makeCard(data.trump_card);
+   trumpRoot.appendChild(trump);
+   trumpRoot.style.display = "block";
+  } else {
+   trumpRoot.style.display = "none";
+  }
+
+  $("deckInfo").textContent = "Колода: " + count;
+
+  $("trumpInfo").textContent =
+   "Козырь: " +
+   (data.trump_card ? cardLabel(data.trump_card) : data.trump || "—");
+ }
+
+ // ==========================================
+ // РУКА ИГРОКА
+ // ==========================================
+
  function renderHand() {
 
   const root = $("hand");
@@ -979,6 +1390,10 @@ input{
 
   $("handCount").textContent = "(" + cards.length + ")";
  }
+
+ // ==========================================
+ // КАРТЫ НА ИГРОВОМ ПОЛЕ
+ // ==========================================
 
  function renderTable() {
 
@@ -1024,11 +1439,16 @@ input{
 
    empty.style.color = "#d6f5e5";
    empty.style.fontSize = "13px";
-   empty.textContent = "Карты на столе появятся здесь";
+   empty.style.textAlign = "center";
+   empty.textContent = "Игровое поле свободно";
 
    root.appendChild(empty);
   }
  }
+
+ // ==========================================
+ // ОБНОВЛЕНИЕ ИГРОВОГО СОСТОЯНИЯ
+ // ==========================================
 
  function render(data) {
 
@@ -1056,7 +1476,10 @@ input{
      "Игра начнётся после подключения соперника";
 
     $("hand").innerHTML = "";
+    $("opponentHand").innerHTML = "";
     $("tablePairs").innerHTML = "";
+    $("deckVisual").style.display = "none";
+    $("trumpVisual").style.display = "none";
 
     updateButtons();
     return;
@@ -1065,16 +1488,13 @@ input{
 
   $("gameMessage").textContent = data.message || "Игра идёт.";
 
-  $("deckInfo").textContent =
-   "Колода: " + (data.deck_count ?? "—");
-
-  $("trumpInfo").textContent =
-   "Козырь: " +
-   (data.trump_card ? cardLabel(data.trump_card) : data.trump || "—");
+  renderDeck(data);
 
   $("opponentCards").textContent =
    (localGame ? "У бота: " : "У соперника: ") +
    (data.opponent_card_count ?? "—");
+
+  renderOpponentHand(data.opponent_card_count);
 
   $("turnInfo").textContent =
    data.attacker === myMark
@@ -1103,6 +1523,10 @@ input{
 
   updateButtons();
  }
+
+ // ==========================================
+ // КНОПКИ ИГРЫ
+ // ==========================================
 
  function updateButtons() {
 
