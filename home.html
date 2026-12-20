@@ -591,6 +591,9 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
     let upgradeBusy = false;
     let upgradeMode = "fast";
 
+    // Значения множителей и шансов должны соответствовать bot.py.
+    // Для API используются ключи с префиксом x: x1.2, x1.3, x2 и т.д.
+
     const MULTIPLIERS = [
         1.2, 1.3, 1.5, 2, 3,
         4, 5, 8, 10, 12,
@@ -910,6 +913,11 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         return MULTIPLIERS[Number($("riskRange").value)] || 2;
     }
 
+    // Формат ключа для backend: x1.2, x1.3, x2, x3 и т.д.
+    function getMultiplierKey(){
+        return "x" + String(getMultiplier());
+    }
+
     function getChance(){
         return CHANCES[Number($("riskRange").value)] || 50;
     }
@@ -1186,8 +1194,11 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
                 const details = document.createElement("small");
 
+                // Backend уже возвращает множитель с префиксом x.
+                // Не добавляем второй x, чтобы не получить xx2.
+
                 details.textContent =
-                    "Множитель x" +
+                    "Множитель " +
                     (item.multiplier ?? "—");
 
                 left.appendChild(title);
@@ -1437,6 +1448,9 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
         const multiplier = getMultiplier();
 
+        // Ключ множителя должен совпадать с ключом в bot.py.
+        const multiplierKey = getMultiplierKey();
+
         if(bet < 1 || bet > upgradeBalance){
 
             setUpgradeMessage(
@@ -1485,7 +1499,8 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
                         bet: bet,
 
-                        multiplier: String(multiplier),
+                        // ВАЖНО: bot.py ожидает строку вида "x2", а не "2".
+                        multiplier: multiplierKey,
 
                         mode: upgradeMode
                     })
