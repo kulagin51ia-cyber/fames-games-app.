@@ -2,196 +2,867 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100d1c">
+<meta name="theme-color" content="#080A09">
 <title>FAMES GAMES — Морской бой</title>
 
 <style>
+:root{
+ --bg:#080A09;
+ --panel:#111714;
+ --panel2:#19221C;
+ --green:#00C878;
+ --green2:#087A4B;
+ --silver:#D8E0DC;
+ --muted:#87968C;
+ --line:rgba(190,215,203,.14);
+ --gold:#D6B77A;
+ --water:#153D36;
+ --water2:#1B5147;
+}
+
 *{box-sizing:border-box}
+html{min-height:100%}
+
 body{
- margin:0;background:#100d1c;color:white;
- font-family:Arial,sans-serif;
+ margin:0;
+ min-height:100vh;
+ padding:
+ calc(env(safe-area-inset-top) + 15px)
+ 12px
+ calc(env(safe-area-inset-bottom) + 28px);
+ color:#F1F5F2;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 50% -15%,#173326 0%,transparent 48%),
+ radial-gradient(ellipse at 100% 55%,#102219 0%,transparent 38%),
+ var(--bg);
 }
-header{
- display:flex;align-items:center;gap:12px;
- padding:17px;
-}
-h1{font-size:21px;margin:0}
-main{
- max-width:760px;margin:auto;
- padding:8px 13px 35px;
-}
-.panel{
- background:#1b162b;border:1px solid #34294d;
- border-radius:17px;padding:15px;margin-bottom:13px;
-}
-h2{font-size:18px;margin:0 0 12px}
-p{color:#b9b1ca;line-height:1.45}
+
 button,input{font:inherit}
-button{
- border:0;border-radius:11px;padding:12px 14px;
- background:#7653d6;color:white;font-weight:bold;
+button{-webkit-tap-highlight-color:transparent}
+
+.container{
+ max-width:760px;
+ margin:0 auto;
+}
+
+/* HEADER */
+
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin:4px 2px 25px;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+.logo-mark{
+ width:42px;
+ height:42px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:13px;
+ background:linear-gradient(145deg,#26362E,#080C0A 65%);
+ border:1px solid #6A8275;
+ box-shadow:inset 0 1px 2px #FFFFFF30,0 5px 16px #0009;
+ color:#E3ECE6;
+ font-size:17px;
+ font-weight:950;
+ letter-spacing:-2px;
+}
+
+.logo-text{
+ font-size:19px;
+ font-weight:950;
+ letter-spacing:1.3px;
+}
+
+.logo-text span{color:var(--green)}
+
+.subtitle{
+ color:#82958A;
+ font-size:8px;
+ letter-spacing:2.7px;
+ margin-top:4px;
+}
+
+.header-label{
+ color:#A9B8AF;
+ font-size:9px;
+ letter-spacing:1.7px;
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:8px 10px;
+ background:#FFFFFF05;
+}
+
+/* BACK */
+
+.back{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ color:#B5C5BB;
+ text-decoration:none;
+ font-size:12px;
+ font-weight:700;
+ margin:0 0 19px 2px;
+}
+
+.back span{
+ color:var(--green);
+ font-size:17px;
+}
+
+/* TITLE */
+
+.page-heading{
+ margin:0 2px 19px;
+}
+
+.eyebrow{
+ color:var(--green);
+ font-size:9px;
+ letter-spacing:3px;
+ font-weight:900;
+ margin-bottom:8px;
+}
+
+h1{
+ margin:0;
+ font-size:29px;
+ line-height:1.1;
+ font-weight:950;
+ letter-spacing:-.7px;
+}
+
+.description{
+ color:#91A097;
+ font-size:12px;
+ margin-top:8px;
+ line-height:1.5;
+}
+
+/* HERO */
+
+.hero{
+ position:relative;
+ overflow:hidden;
+ min-height:135px;
+ padding:17px;
+ margin-bottom:14px;
+ border-radius:19px;
+ border:1px solid #64766B66;
+ background:
+ radial-gradient(ellipse at 80% 45%,#1B6244 0%,transparent 38%),
+ linear-gradient(115deg,#1B2921,#101713 55%,#0B100D);
+ box-shadow:inset 0 1px 0 #FFFFFF18,0 10px 28px #0006;
+}
+
+.hero:before{
+ content:"";
+ position:absolute;
+ width:170px;
+ height:170px;
+ right:-28px;
+ top:-35px;
+ border-radius:50%;
+ border:1px solid #AFC6B31C;
+ box-shadow:0 0 0 13px #AFC6B308,0 0 0 27px #AFC6B306;
+}
+
+.hero:after{
+ content:"⚓";
+ position:absolute;
+ right:20px;
+ top:15px;
+ font-size:88px;
+ line-height:1;
+ color:#B5C8BA;
+ opacity:.13;
+ transform:rotate(-13deg);
+ text-shadow:0 5px 20px #000;
+}
+
+.hero-content{
+ position:relative;
+ z-index:1;
+ max-width:75%;
+}
+
+.hero-tag{
+ color:#8FE3B4;
+ font-size:9px;
+ letter-spacing:2.5px;
+ font-weight:900;
+}
+
+.hero-title{
+ font-size:21px;
+ line-height:1.15;
+ font-weight:950;
+ margin-top:9px;
+}
+
+.hero-description{
+ color:#A7B7AC;
+ font-size:10px;
+ line-height:1.5;
+ margin-top:8px;
+}
+
+/* PANELS */
+
+.panel{
+ position:relative;
+ overflow:hidden;
+ background:linear-gradient(145deg,#1B2520 0%,#111714 48%,#0D120F 100%);
+ border:1px solid #52645A55;
+ border-radius:18px;
+ padding:15px;
+ margin-bottom:13px;
+ box-shadow:inset 0 1px 0 #FFFFFF0D,0 10px 28px #0006;
+}
+
+.panel:before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:12%;
+ right:12%;
+ height:1px;
+ background:linear-gradient(90deg,transparent,#DCE9DF55,transparent);
+ pointer-events:none;
+}
+
+.section-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:13px;
+}
+
+.section-title{
+ font-size:13px;
+ font-weight:900;
+ letter-spacing:.4px;
+}
+
+.section-tag{
+ font-size:8px;
+ letter-spacing:1.7px;
+ color:#8B9B91;
+}
+
+/* MODE */
+
+.mode-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+
+.mode-button{
+ min-height:95px;
+ border-radius:14px;
+ border:1px solid #52645A66;
+ background:linear-gradient(145deg,#202A24,#111713);
+ color:#C2CEC6;
+ padding:13px 8px;
+ font-size:11px;
+ font-weight:850;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.mode-icon{
+ display:block;
+ font-size:25px;
+ margin-bottom:9px;
+}
+
+.mode-button:active{transform:scale(.98)}
+
+.mode-button.active{
+ color:#E9FFF4;
+ border-color:#00C87899;
+ background:linear-gradient(145deg,#174A33,#10251A);
+ box-shadow:inset 0 1px 0 #FFFFFF20,0 0 18px #00C87815;
+}
+
+/* BUTTONS */
+
+button.control{
+ position:relative;
+ overflow:hidden;
+ width:100%;
+ border:1px solid #45D99B77;
+ border-radius:12px;
+ padding:13px 12px;
+ color:#F1FFF7;
+ font-size:11px;
+ font-weight:950;
+ letter-spacing:.5px;
+ cursor:pointer;
+ background:linear-gradient(145deg,#15965F,#087A4B 55%,#075B39);
+ box-shadow:inset 0 1px 0 #FFFFFF38,0 5px 14px #0005;
+ transition:transform .15s,filter .15s;
+}
+
+button.control:active{
+ transform:scale(.98);
+ filter:brightness(1.15);
+}
+
+button.secondary{
+ color:#C6D3CA;
+ border-color:#67776D66;
+ background:linear-gradient(145deg,#303B34,#1B241F);
+ box-shadow:inset 0 1px 0 #FFFFFF16,0 5px 12px #0004;
+}
+
+button:disabled{
+ opacity:.42;
+ cursor:not-allowed;
+}
+
+/* ONLINE */
+
+.online-actions{
+ display:grid;
+ gap:9px;
+}
+
+.small{
+ color:#91A097;
+ font-size:10px;
+ line-height:1.6;
+}
+
+input{
+ width:100%;
+ background:#090E0B;
+ color:#EAF3EC;
+ border:1px solid #52645A88;
+ border-radius:12px;
+ padding:14px;
+ font-size:17px;
+ text-align:center;
+ letter-spacing:4px;
+ margin:5px 0;
+ outline:none;
+}
+
+input:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #00C87816;
+}
+
+input::placeholder{
+ color:#617168;
+ letter-spacing:2px;
+}
+
+.status{
+ background:linear-gradient(145deg,#17251C,#101713);
+ border:1px solid #52645A55;
+ border-radius:12px;
+ padding:12px;
+ margin:10px 0;
+ color:#D8E8DD;
+ font-size:12px;
+ line-height:1.5;
+ text-align:center;
+}
+
+.status:before{
+ content:"";
+ display:inline-block;
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:var(--green);
+ margin:0 8px 1px 0;
+ box-shadow:0 0 10px #00C87899;
+}
+
+.room-info{
+ padding:12px;
+ border:1px solid #00C87844;
+ border-radius:12px;
+ background:linear-gradient(145deg,#10271B,#0C1510);
+}
+
+/* SHIP PLACEMENT */
+
+.ship-list{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:8px;
+ margin:12px 0;
+}
+
+.ship-chip{
+ background:linear-gradient(145deg,#303B34,#1B241F);
+ border:1px solid #62726866;
+ color:#D6E2D9;
+ border-radius:10px;
+ padding:10px 7px;
+ font-size:10px;
+ font-weight:800;
  cursor:pointer;
 }
-button:disabled{opacity:.45}
-.secondary{background:#302644}
-.green{background:#287b62}
-.back{
- color:#c8b8ff;text-decoration:none;
- background:#211a35;padding:10px 13px;border-radius:11px;
+
+.ship-chip.active{
+ background:linear-gradient(145deg,#17623F,#103322);
+ border-color:#00C87899;
+ color:#E8FFF1;
+ box-shadow:0 0 12px #00C87818;
 }
-.actions{
- display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;
+
+.ship-chip:disabled{
+ opacity:.4;
 }
-.actions button{flex:1}
-.hidden{display:none!important}
-.status{
- background:#29203d;padding:12px;border-radius:11px;
- margin:10px 0;color:#e5dcff;line-height:1.4;
+
+/* BOARD SECTION */
+
+.board-title{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ text-align:center;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:.8px;
+ margin:2px 0 12px;
 }
-input{
- width:100%;background:#100d1c;
- border:1px solid #493b64;color:white;
- border-radius:11px;padding:13px;margin:8px 0;
+
+.board-title:before,
+.board-title:after{
+ content:"";
+ width:25px;
+ height:1px;
+ background:linear-gradient(90deg,transparent,#6C8877);
 }
-.boards{display:grid;grid-template-columns:1fr;gap:18px}
-.board-title{text-align:center;font-weight:bold;margin:8px 0}
+
+.board-title:after{
+ transform:rotate(180deg);
+}
+
+.board-shell{
+ max-width:420px;
+ margin:auto;
+ padding:7px;
+ border-radius:14px;
+ background:linear-gradient(145deg,#B5C2B8,#45564B 25%,#18231C 55%,#84968A);
+ box-shadow:0 10px 24px #0009,inset 0 1px 2px #FFFFFF66,inset 0 -2px 3px #0009;
+}
+
+.board-inner{
+ padding:3px;
+ border-radius:8px;
+ background:#080C09;
+ box-shadow:inset 0 0 0 1px #FFFFFF20;
+}
+
 .board{
- display:grid;grid-template-columns:repeat(10,1fr);
- gap:2px;background:#302744;padding:4px;
- border-radius:9px;max-width:420px;margin:auto;
+ display:grid;
+ grid-template-columns:repeat(10,1fr);
+ gap:2px;
  width:100%;
+ aspect-ratio:1;
+ overflow:hidden;
+ border-radius:5px;
+ background:#080E0C;
 }
+
 .cell{
- aspect-ratio:1;min-width:0;border:0;
- border-radius:3px;padding:0;
- background:#426b91;position:relative;
+ aspect-ratio:1;
+ min-width:0;
+ border:0;
+ border-radius:2px;
+ padding:0;
+ position:relative;
+ background:linear-gradient(145deg,#24594C,#153D36 65%,#102C27);
+ box-shadow:inset 0 1px 1px #FFFFFF13,inset 0 -1px 2px #0005;
+ cursor:pointer;
+ transition:filter .12s,background .12s;
 }
-.cell.ship{background:#8c829d}
-.cell.hit{background:#d64d58}
-.cell.miss{background:#d5dce7}
-.cell.sunk{background:#8e2635}
-.cell:disabled{opacity:1}
+
+.cell:nth-child(odd){
+ background:linear-gradient(145deg,#286052,#19483E 65%,#13372F);
+}
+
+.cell:active:not(:disabled){
+ filter:brightness(1.4);
+}
+
+.cell:disabled{
+ opacity:1;
+ cursor:default;
+}
+
+/* SHIPS */
+
+.cell.ship{
+ background:linear-gradient(145deg,#A9B8AC,#64776A 55%,#394B3E);
+ box-shadow:inset 0 1px 2px #FFFFFF88,inset 0 -2px 3px #26362B;
+}
+
+.cell.ship:before{
+ content:"";
+ position:absolute;
+ inset:13%;
+ border:1px solid #E8F0E955;
+ border-radius:3px;
+}
+
+/* SHOT STATES */
+
+.cell.miss{
+ background:linear-gradient(145deg,#394C50,#1E3031);
+}
+
 .cell.miss:after{
- content:"";width:22%;height:22%;
- background:#546174;border-radius:50%;
- position:absolute;inset:39%;
+ content:"";
+ position:absolute;
+ width:24%;
+ height:24%;
+ background:#B6C5C6;
+ border-radius:50%;
+ box-shadow:0 0 5px #D9E7E7;
+ inset:38%;
 }
-.cell.hit:after,.cell.sunk:after{
- content:"×";font-size:clamp(12px,4vw,23px);
- font-weight:bold;color:white;
- position:absolute;inset:0;display:grid;place-items:center;
-}
-.ship-list{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.ship-chip{
- background:#302644;padding:9px 11px;
- border-radius:9px;font-size:13px;
-}
-.ship-chip.active{background:#7653d6}
-.small{font-size:13px;color:#a99fbd}
-.footer{text-align:center;color:#817891;font-size:12px;padding:15px}
 
-#modeMenu{text-align:center}
-#modeMenu .actions{flex-direction:column}
-#modeMenu button{width:100%;padding:15px}
+.cell.hit{
+ background:linear-gradient(145deg,#A55A35,#61321F);
+ box-shadow:inset 0 0 9px #FF9B4A55;
+}
 
-#ownPanel{margin-top:13px}
-#ownPanel .board{max-width:360px}
+.cell.hit:after{
+ content:"×";
+ font-size:clamp(12px,4vw,23px);
+ font-weight:950;
+ color:#FFE2B5;
+ text-shadow:0 1px 5px #000;
+ position:absolute;
+ inset:0;
+ display:grid;
+ place-items:center;
+}
+
+.cell.sunk{
+ background:linear-gradient(145deg,#8C342C,#421A1A);
+ box-shadow:inset 0 0 10px #FF4C3B55;
+}
+
+.cell.sunk:after{
+ content:"✕";
+ font-size:clamp(11px,3.8vw,21px);
+ font-weight:950;
+ color:#FFD0C7;
+ text-shadow:0 1px 5px #000;
+ position:absolute;
+ inset:0;
+ display:grid;
+ place-items:center;
+}
+
+/* BOARD LABELS */
+
+.board-caption{
+ text-align:center;
+ color:#8D9D92;
+ font-size:9px;
+ letter-spacing:1px;
+ margin-top:10px;
+}
+
+/* LEGEND */
+
+.legend{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:12px;
+ margin-top:13px;
+}
+
+.legend-item{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ color:#AAB8AE;
+ font-size:9px;
+}
+
+.legend-dot{
+ width:9px;
+ height:9px;
+ border-radius:3px;
+}
+
+.legend-dot.hit{background:#B66A3D}
+.legend-dot.miss{background:#AEBFC0}
+.legend-dot.sunk{background:#8C342C}
+
+/* ACTIONS */
+
+.actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:8px;
+ margin-top:12px;
+}
+
+.actions button{
+ min-width:0;
+}
+
+/* FINISH */
+
+.finish-panel{
+ text-align:center;
+ padding:20px 15px;
+}
+
+.finish-icon{
+ font-size:36px;
+ margin-bottom:10px;
+}
+
+.finish-title{
+ font-size:21px;
+ font-weight:950;
+ margin-bottom:8px;
+}
+
+.finish-description{
+ color:#9BAAA0;
+ font-size:11px;
+ margin-bottom:15px;
+}
+
+/* FOOTER */
+
+.footer{
+ text-align:center;
+ color:#56645B;
+ font-size:9px;
+ letter-spacing:2px;
+ padding:15px 0;
+}
+
+.hidden{display:none!important}
 
 @media(min-width:650px){
- .boards{grid-template-columns:1fr 1fr}
- #ownPanel .board{max-width:420px}
+ .boards{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+ }
+ #ownPanel .board-shell{max-width:420px}
+}
+
+@media(max-width:380px){
+ h1{font-size:26px}
+ .panel{padding:12px}
+ .hero{min-height:125px}
+ .hero-title{font-size:19px}
+ .ship-chip{font-size:9px}
 }
 </style>
 </head>
 
 <body>
+<main class="container">
+
 <header>
-<a class="back" href="home.html">← Назад</a>
-<h1>🚢 Морской бой</h1>
+ <div class="brand">
+  <div class="logo-mark">FG</div>
+  <div>
+   <div class="logo-text">FAMES <span>GAMES</span></div>
+   <div class="subtitle">PLAY · COMPETE · WIN</div>
+  </div>
+ </div>
+ <div class="header-label">GAME 03</div>
 </header>
 
-<main>
+<a class="back" href="home.html"><span>←</span> На главную</a>
+
+<div class="page-heading">
+ <div class="eyebrow">NAVAL BATTLE · STRATEGY</div>
+ <h1>Морской бой</h1>
+ <div class="description">Продумай стратегию. Найди флот противника. Победи.</div>
+</div>
+
+<div class="hero">
+ <div class="hero-content">
+  <div class="hero-tag">FAMES GAMES · FLEET COMMAND</div>
+  <div class="hero-title">ТВОЙ ФЛОТ.<br>ТВОИ ПРАВИЛА.</div>
+  <div class="hero-description">Расставь корабли и отправляйся в морское сражение.</div>
+ </div>
+</div>
 
 <!-- ВЫБОР РЕЖИМА -->
+
 <section id="modeMenu" class="panel">
-<h2>Выбери режим</h2>
-<p>Сразись с компьютером или сыграй с другом.</p>
-<div class="actions">
-<button onclick="startLocal()">🤖 Против компьютера</button>
-<button class="secondary" onclick="showOnline()">🌐 Онлайн с другом</button>
-</div>
+ <div class="section-heading">
+  <div class="section-title">Выбери режим</div>
+  <div class="section-tag">GAME MODE</div>
+ </div>
+
+ <div class="mode-grid">
+  <button class="mode-button" onclick="startLocal()">
+   <span class="mode-icon">🤖</span>
+   Против компьютера
+  </button>
+  <button class="mode-button" onclick="showOnline()">
+   <span class="mode-icon">🌐</span>
+   Онлайн с другом
+  </button>
+ </div>
 </section>
 
 <!-- ОНЛАЙН -->
+
 <section id="onlineMenu" class="panel hidden">
-<h2>Онлайн-игра</h2>
-<p>Создай комнату или введи код комнаты друга.</p>
-<button onclick="createRoom()">Создать комнату</button>
-<input id="roomInput" maxlength="12" placeholder="Код комнаты">
-<div class="actions">
-<button class="green" onclick="joinRoom()">Войти в комнату</button>
-<button class="secondary" onclick="backMenu()">Назад</button>
-</div>
-<div id="onlineMessage" class="status hidden"></div>
+ <div class="section-heading">
+  <div class="section-title">Онлайн-комната</div>
+  <div class="section-tag">MULTIPLAYER</div>
+ </div>
+
+ <p class="small">Создай комнату или введи код комнаты друга.</p>
+
+ <div class="online-actions">
+  <button class="control" onclick="createRoom()">＋ СОЗДАТЬ КОМНАТУ</button>
+  <div class="small" style="text-align:center">ИЛИ ВВЕДИ КОД ДРУГА</div>
+  <input id="roomInput" maxlength="12" placeholder="КОД КОМНАТЫ" autocomplete="off">
+  <button class="control" onclick="joinRoom()">ПОДКЛЮЧИТЬСЯ</button>
+  <button class="control secondary" onclick="backMenu()">← НАЗАД</button>
+ </div>
+
+ <div id="onlineMessage" class="status hidden"></div>
 </section>
 
-<!-- ТВОЁ ПОЛЕ ВСЕГДА НА ЭКРАНЕ -->
+<!-- СОБСТВЕННОЕ ПОЛЕ -->
+
 <section id="ownPanel" class="panel">
-<div class="board-title">Твоё поле</div>
-<div id="ownBoard" class="board"></div>
-<div class="small" style="text-align:center;margin-top:10px">
-Твоё игровое поле 10 × 10
-</div>
+ <div class="section-heading">
+  <div class="section-title">Твой флот</div>
+  <div class="section-tag">YOUR FLEET</div>
+ </div>
+
+ <div class="board-title">МОЁ ПОЛЕ</div>
+
+ <div class="board-shell">
+  <div class="board-inner">
+   <div id="ownBoard" class="board"></div>
+  </div>
+ </div>
+
+ <div class="board-caption">ИГРОВОЕ ПОЛЕ · 10 × 10</div>
 </section>
 
 <!-- ИГРА -->
+
 <section id="game" class="hidden">
 
-<div class="panel">
-<h2 id="gameTitle">Морской бой</h2>
-<div id="status" class="status">Расставь корабли.</div>
-<div id="roomInfo" class="small hidden"></div>
-</div>
+ <div class="panel">
+  <div class="section-heading">
+   <div class="section-title" id="gameTitle">Морской бой</div>
+   <div class="section-tag">BATTLE STATUS</div>
+  </div>
 
-<section id="placement" class="panel hidden">
-<h2>Расстановка кораблей</h2>
-<p>Выбирай корабль, поворачивай его и нажимай на нужную клетку своего поля. Корабли не должны соприкасаться даже углами.</p>
-<div id="shipList" class="ship-list"></div>
-<div class="actions">
-<button class="secondary" onclick="rotateShip()">↻ Повернуть</button>
-<button class="green" onclick="autoPlace()">Авторасстановка</button>
-<button onclick="confirmPlacement()">Готово</button>
-</div>
+  <div id="status" class="status">Расставь корабли.</div>
+  <div id="roomInfo" class="small hidden"></div>
+ </div>
+
+ <!-- РАССТАНОВКА -->
+
+ <section id="placement" class="panel hidden">
+  <div class="section-heading">
+   <div class="section-title">Расстановка кораблей</div>
+   <div class="section-tag">FLEET SETUP</div>
+  </div>
+
+  <p class="small">
+   Выбирай корабль, поворачивай его и нажимай на нужную клетку своего поля.
+   Корабли не должны соприкасаться даже углами.
+  </p>
+
+  <div id="shipList" class="ship-list"></div>
+
+  <div class="actions">
+   <button class="control secondary" onclick="rotateShip()">↻ ПОВЕРНУТЬ</button>
+   <button class="control secondary" onclick="autoPlace()">АВТОРАССТАНОВКА</button>
+  </div>
+
+  <div style="margin-top:9px">
+   <button class="control" onclick="confirmPlacement()">ГОТОВО · В БОЙ</button>
+  </div>
+ </section>
+
+ <!-- ПОЛЕ ПРОТИВНИКА -->
+
+ <section id="enemyPanel" class="panel hidden">
+  <div class="section-heading">
+   <div class="section-title">Противник</div>
+   <div class="section-tag">ENEMY FLEET</div>
+  </div>
+
+  <div class="board-title" id="enemyTitle">ПОЛЕ ПРОТИВНИКА</div>
+
+  <div class="board-shell">
+   <div class="board-inner">
+    <div id="enemyBoard" class="board"></div>
+   </div>
+  </div>
+
+  <div class="board-caption">ВЫБИРАЙ КЛЕТКУ ДЛЯ ВЫСТРЕЛА</div>
+
+  <div class="legend">
+   <div class="legend-item"><span class="legend-dot hit"></span>Попадание</div>
+   <div class="legend-item"><span class="legend-dot miss"></span>Промах</div>
+   <div class="legend-item"><span class="legend-dot sunk"></span>Потоплен</div>
+  </div>
+ </section>
+
+ <!-- ЗАВЕРШЕНИЕ -->
+
+ <section id="finishPanel" class="panel finish-panel hidden">
+  <div class="finish-icon">⚓</div>
+  <div class="finish-title" id="finishTitle">Игра окончена</div>
+  <div class="finish-description">Морское сражение завершено.</div>
+  <div class="actions">
+   <button class="control" onclick="rematch()">↻ НОВАЯ ИГРА</button>
+   <button class="control secondary" onclick="backMenu()">В МЕНЮ</button>
+  </div>
+ </section>
+
+ <div class="panel">
+  <button class="control secondary" onclick="backMenu()">← В МЕНЮ</button>
+ </div>
+
 </section>
 
-<section id="enemyPanel" class="panel hidden">
-<div class="board-title" id="enemyTitle">Поле противника</div>
-<div id="enemyBoard" class="board"></div>
-<div class="small" style="text-align:center;margin-top:10px">
-🔴 Попадание · ⚪ Промах · ✖ Потопленный корабль
-</div>
-</section>
+<div class="footer">FAMES GAMES © 2026 · PLAY WITH STYLE</div>
 
-<section id="finishPanel" class="panel hidden">
-<h2 id="finishTitle">Игра окончена</h2>
-<div class="actions">
-<button onclick="rematch()">🔄 Новая игра</button>
-<button class="secondary" onclick="backMenu()">В меню</button>
-</div>
-</section>
-
-<div class="panel">
-<button class="secondary" onclick="backMenu()">В меню</button>
-</div>
-
-</section>
-
-<div class="footer">FAMES GAMES</div>
 </main>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -199,8 +870,22 @@ input{
 <script>
 const API="https://secret-santa-bot-p3gv.onrender.com";
 const FLEET=[4,3,3,2,2,2,1,1,1,1];
+
 const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand()}
+if(tg){
+ tg.ready();
+ tg.expand();
+
+ try{
+  tg.setHeaderColor("#080A09");
+  tg.setBackgroundColor("#080A09");
+ }catch(e){}
+
+ if(tg.BackButton){
+  tg.BackButton.show();
+  tg.BackButton.onClick(()=>window.location.href="home.html");
+ }
+}
 
 const $=id=>document.getElementById(id);
 
@@ -269,11 +954,14 @@ function randomFleet(existing=[]){
   let success=true;
   const counts={4:1,3:2,2:3,1:4};
   for(const s of existing)counts[s.length]--;
+
   for(const len of FLEET){
    if(counts[len]<=0)continue;
    let found=false;
+
    for(let tries=0;tries<1500;tries++){
     const ship=makeShip(rand(100),len,Math.random()<0.5);
+
     if(validShip(ship,result)){
      result.push(ship);
      counts[len]--;
@@ -281,10 +969,13 @@ function randomFleet(existing=[]){
      break;
     }
    }
+
    if(!found){success=false;break}
   }
+
   if(success&&result.length===10)return result;
  }
+
  return null;
 }
 
@@ -301,63 +992,85 @@ function resetPlacement(){
 function renderShipList(){
  const box=$("shipList");
  box.innerHTML="";
+
  [4,3,2,1].forEach(len=>{
   const b=document.createElement("button");
   b.className="ship-chip"+(selectedLength===len?" active":"");
-  b.textContent=len+" палуб · осталось "+remaining[len];
+  b.textContent=len+" ПАЛУБ · ОСТАЛОСЬ "+remaining[len];
   b.disabled=remaining[len]===0||placed;
+
   b.onclick=()=>{
    selectedLength=len;
    renderShipList();
   };
+
   box.appendChild(b);
  });
 }
 
 function rotateShip(){
  vertical=!vertical;
- status(vertical?"Выбрано вертикальное положение.":"Выбрано горизонтальное положение.");
+ status(vertical?
+  "Выбрано вертикальное положение.":
+  "Выбрано горизонтальное положение.");
 }
 
 function placeManual(cell){
  if(placed)return;
+
  if(remaining[selectedLength]<=0){
   status("Корабли такой длины уже расставлены.");
   return;
  }
+
  const ship=makeShip(cell,selectedLength,vertical);
+
  if(!validShip(ship,playerShips)){
   status("Сюда нельзя поставить корабль. Выбери другое место.");
   return;
  }
+
  playerShips.push(ship);
  remaining[selectedLength]--;
+
  const next=[4,3,2,1].find(n=>remaining[n]>0);
  if(next!==undefined)selectedLength=next;
+
  renderShipList();
  renderBoards();
+
  const left=Object.values(remaining).reduce((a,b)=>a+b,0);
- status(left===0?"Все корабли расставлены! Нажми «Готово».":"Корабль установлен. Осталось кораблей: "+left);
+
+ status(left===0?
+  "Все корабли расставлены! Нажми «Готово».":
+  "Корабль установлен. Осталось кораблей: "+left);
 }
 
 function autoPlace(){
  if(placed)return;
+
  const result=randomFleet(playerShips);
+
  if(!result){
   status("Не получилось дополнить расстановку. Попробуй ещё раз.");
   return;
  }
+
  playerShips=result;
  remaining={4:0,3:0,2:0,1:0};
+
  renderShipList();
  renderBoards();
+
  status("Все корабли расставлены автоматически. Нажми «Готово».");
 }
 
 function normalizeShots(arr){
  if(!Array.isArray(arr))return [];
+
  return arr.map(s=>{
   if(typeof s==="number")return {cell:s,result:"miss"};
+
   return {
    cell:Number(s.cell??s.index??s.position),
    result:s.result||(s.hit?"hit":"miss")
@@ -368,19 +1081,27 @@ function normalizeShots(arr){
 function renderBoard(id,ships,shots,clickable,showShips,clickHandler){
  const box=$(id);
  box.innerHTML="";
+
  for(let i=0;i<100;i++){
   const b=document.createElement("button");
+  b.type="button";
   b.className="cell";
+
   const ship=hasCell(ships,i);
   const shot=shots.find(s=>s.cell===i);
+
   if(showShips&&ship)b.classList.add("ship");
+
   if(shot){
    if(shot.result==="miss")b.classList.add("miss");
    else if(shot.result==="sunk")b.classList.add("sunk");
    else b.classList.add("hit");
   }
+
   b.disabled=!clickable;
+
   if(clickable)b.onclick=()=>clickHandler(i);
+
   box.appendChild(b);
  }
 }
@@ -393,8 +1114,11 @@ function renderBoards(){
   const own=onlineState?.your_ships||playerShips;
   const incoming=normalizeShots(onlineState?.incoming_shots);
   const outgoing=normalizeShots(onlineState?.your_shots);
+
   const canPlace=!onlinePlaced;
-  const canShoot=onlineState?.status==="playing"&&onlineState?.current_turn===myMark&&!finished;
+  const canShoot=onlineState?.status==="playing"&&
+   onlineState?.current_turn===myMark&&!finished;
+
   renderBoard("ownBoard",own,incoming,canPlace,true,placeManual);
   renderBoard("enemyBoard",[],outgoing,canShoot,false,onlineClick);
  }
@@ -411,16 +1135,22 @@ function showGame(){
 
 function startLocal(){
  if(ws){ws.close();ws=null}
+
  mode="local";
  showGame();
  hide("roomInfo");
+
+ $("gameTitle").textContent="Морской бой";
+
  resetPlacement();
+
  enemyShips=randomFleet();
  playerShots=[];
  enemyShots=[];
  localTurn=true;
  computerBusy=false;
  finished=false;
+
  show("placement");
  status("Расставь свои корабли.");
  renderBoards();
@@ -435,16 +1165,23 @@ function showOnline(){
 }
 
 function backMenu(){
- if(ws){ws.close();ws=null}
+ if(ws){
+  ws.close();
+  ws=null;
+ }
+
  finished=true;
  computerBusy=false;
+
  hide("game");
  hide("onlineMenu");
  hide("enemyPanel");
  hide("finishPanel");
  hide("placement");
+
  show("modeMenu");
  show("ownPanel");
+
  mode="local";
  playerShips=[];
  enemyShips=[];
@@ -453,6 +1190,7 @@ function backMenu(){
  placed=false;
  onlinePlaced=false;
  onlineState=null;
+
  renderBoards();
 }
 
@@ -462,16 +1200,22 @@ function allSunk(ships,shots){
 
 function recordShot(shots,ships,cell){
  const ship=ships.find(s=>s.includes(cell));
+
  shots.push({cell,result:"miss"});
+
  if(!ship)return false;
+
  const sunk=ship.every(c=>shots.some(s=>s.cell===c));
+
  shots[shots.length-1].result=sunk?"sunk":"hit";
+
  if(sunk){
   for(const c of ship){
    const old=shots.find(s=>s.cell===c);
    if(old)old.result="sunk";
   }
  }
+
  return true;
 }
 
@@ -480,8 +1224,11 @@ function shootLocal(cell){
  if(playerShots.some(s=>s.cell===cell))return;
 
  const hit=recordShot(playerShots,enemyShips,cell);
+
  if(allSunk(enemyShips,playerShots)){
-  renderBoards();endLocal(true);return;
+  renderBoards();
+  endLocal(true);
+  return;
  }
 
  if(hit){
@@ -491,6 +1238,7 @@ function shootLocal(cell){
   computerBusy=true;
   status("Мимо! Ход компьютера.");
  }
+
  renderBoards();
 
  if(!hit){
@@ -502,6 +1250,7 @@ function computerMove(){
  if(finished||!computerBusy||localTurn)return;
 
  const available=cells().filter(c=>!enemyShots.some(s=>s.cell===c));
+
  if(available.length===0){
   computerBusy=false;
   localTurn=true;
@@ -534,7 +1283,11 @@ function computerMove(){
 function endLocal(won){
  finished=true;
  computerBusy=false;
- $("finishTitle").textContent=won?"🏆 Ты победил!":"😔 Компьютер победил";
+
+ $("finishTitle").textContent=won?
+  "🏆 Ты победил!":
+  "😔 Компьютер победил";
+
  show("finishPanel");
  status("Игра окончена.");
  renderBoards();
@@ -545,6 +1298,7 @@ function confirmPlacement(){
   status("Расставь все 10 кораблей или нажми «Авторасстановка».");
   return;
  }
+
  placed=true;
  hide("placement");
  show("enemyPanel");
@@ -557,6 +1311,7 @@ function confirmPlacement(){
   sendOnline({type:"place",ships:playerShips});
   status("Корабли отправлены. Ждём второго игрока...");
  }
+
  renderBoards();
 }
 
@@ -565,7 +1320,9 @@ function rematch(){
   startLocal();
   return;
  }
+
  if(!ws||ws.readyState!==1)return;
+
  sendOnline({type:"rematch"});
  status("Запрос на реванш отправлен. Ждём согласия второго игрока.");
 }
@@ -573,28 +1330,50 @@ function rematch(){
 async function createRoom(){
  try{
   const initData=tg?.initData||"";
+
   if(!initData){
    showOnlineError("Открой игру через Telegram, чтобы играть онлайн.");
    return;
   }
+
   showOnlineError("Создаём комнату...");
+
   const res=await fetch(API+"/api/battleship/rooms",{
    method:"POST",
    headers:{"Content-Type":"application/json"},
    body:JSON.stringify({initData})
   });
+
   const data=await res.json();
-  if(!res.ok)throw new Error(data.detail||data.error||"Ошибка создания комнаты");
+
+  if(!res.ok){
+   throw new Error(data.detail||data.error||"Ошибка создания комнаты");
+  }
+
   const code=data.code||data.room_code;
+
   if(!code)throw new Error("Сервер не вернул код комнаты");
+
   connectOnline(code,data.mark||"A");
- }catch(e){showOnlineError(e.message)}
+
+ }catch(e){
+  showOnlineError(e.message);
+ }
 }
 
 function joinRoom(){
  const code=$("roomInput").value.trim().toUpperCase();
- if(!code){showOnlineError("Введи код комнаты.");return}
- if(!tg?.initData){showOnlineError("Открой игру через Telegram.");return}
+
+ if(!code){
+  showOnlineError("Введи код комнаты.");
+  return;
+ }
+
+ if(!tg?.initData){
+  showOnlineError("Открой игру через Telegram.");
+  return;
+ }
+
  connectOnline(code,"B");
 }
 
@@ -608,32 +1387,48 @@ function sendOnline(obj){
 }
 
 function connectOnline(code,mark){
- if(ws){ws.close();ws=null}
+ if(ws){
+  ws.close();
+  ws=null;
+ }
+
  mode="online";
  roomCode=code;
  myMark=mark;
  onlineState=null;
  onlinePlaced=false;
  finished=false;
+
  showGame();
  resetPlacement();
+
  $("gameTitle").textContent="Морской бой — онлайн";
  $("roomInfo").textContent="Код комнаты: "+code+" · Отправь его другу";
+
  show("roomInfo");
  show("placement");
 
  const initData=tg?.initData||"";
+
  const url="wss://secret-santa-bot-p3gv.onrender.com/ws/battleship/"+
   encodeURIComponent(code)+"?initData="+encodeURIComponent(initData);
 
  ws=new WebSocket(url);
+
  status("Подключаемся к комнате...");
 
- ws.onopen=()=>status("Подключено. Расставь свои корабли.");
+ ws.onopen=()=>{
+  status("Подключено. Расставь свои корабли.");
+ };
 
  ws.onmessage=e=>{
   let data;
-  try{data=JSON.parse(e.data)}catch{return}
+
+  try{
+   data=JSON.parse(e.data);
+  }catch{
+   return;
+  }
 
   if(data.type==="error"||data.error){
    status(data.message||data.error);
@@ -641,6 +1436,7 @@ function connectOnline(code,mark){
   }
 
   onlineState=data;
+
   if(data.mark)myMark=data.mark;
   if(data.your_mark)myMark=data.your_mark;
 
@@ -661,6 +1457,7 @@ function connectOnline(code,mark){
    onlinePlaced=true;
    hide("placement");
    show("enemyPanel");
+
    status(data.current_turn===myMark?
     "Твой ход! Выбирай клетку противника.":
     "Ход противника.");
@@ -669,26 +1466,40 @@ function connectOnline(code,mark){
   if(data.status==="finished"){
    finished=true;
    show("finishPanel");
+
    $("finishTitle").textContent=data.winner===myMark?
-    "🏆 Ты победил!":"Игра окончена";
+    "🏆 Ты победил!":
+    "Игра окончена";
+
    status("Партия завершена.");
   }
 
   renderBoards();
  };
 
- ws.onerror=()=>status("Ошибка соединения. Проверь подключение.");
- ws.onclose=()=>{if(!finished)status("Соединение закрыто.")};
+ ws.onerror=()=>{
+  status("Ошибка соединения. Проверь подключение.");
+ };
+
+ ws.onclose=()=>{
+  if(!finished)status("Соединение закрыто.");
+ };
 }
 
 function onlineClick(cell){
- if(!onlineState||onlineState.status!=="playing"||onlineState.current_turn!==myMark||finished)return;
+ if(!onlineState||
+   onlineState.status!=="playing"||
+   onlineState.current_turn!==myMark||
+   finished)return;
+
  const shots=normalizeShots(onlineState.your_shots);
+
  if(shots.some(s=>s.cell===cell))return;
+
  sendOnline({type:"shot",cell});
 }
 
-// Начальный экран: пустое поле для предварительного просмотра.
+// Начальный экран
 renderBoards();
 </script>
 </body>
