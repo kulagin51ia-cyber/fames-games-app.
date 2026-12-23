@@ -1,85 +1,564 @@
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100d1c">
+<meta name="theme-color" content="#080a09">
 <title>FAMES GAMES — Крестики-нолики</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
+:root{
+ --bg:#080a09;
+ --bg2:#0d110f;
+ --panel:#111714;
+ --panel2:#171f1b;
+ --panel3:#202923;
+ --green:#00c878;
+ --green2:#087a4b;
+ --green-dark:#06452f;
+ --silver:#dce5df;
+ --muted:#87948c;
+ --line:rgba(190,215,200,.13);
+ --gold:#c7a66a;
+ --shadow:0 18px 40px rgba(0,0,0,.42);
+}
+
 *{box-sizing:border-box}
-html{background:#100d1c;min-height:100%}
+html{
+ min-height:100%;
+ background:var(--bg);
+}
 body{
- margin:0;padding:20px 16px calc(40px + env(safe-area-inset-bottom));
- background:#100d1c;color:white;font-family:Arial,sans-serif;min-height:100vh
+ margin:0;
+ min-height:100vh;
+ padding:
+ calc(24px + env(safe-area-inset-top))
+ 16px
+ calc(38px + env(safe-area-inset-bottom));
+ background:
+ radial-gradient(ellipse at 50% -10%,rgba(0,200,120,.12),transparent 42%),
+ radial-gradient(ellipse at 100% 50%,rgba(0,90,55,.07),transparent 38%),
+ linear-gradient(160deg,#0b100d 0%,#080a09 55%,#050706 100%);
+ color:#f1f5f2;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+ overflow-x:hidden;
 }
-.container{max-width:460px;margin:auto}
-header{margin:12px 0 25px}
-.logo{font-size:29px;font-weight:900}
-.logo span{color:#a78bfa}
-.subtitle{color:#958ba8;font-size:11px;letter-spacing:3px;margin-top:7px}
-.back{display:inline-block;color:#bba5e9;text-decoration:none;margin-bottom:22px;font-size:14px}
-h2{font-size:23px;margin:0 0 8px}
-.description{color:#a99fb9;font-size:14px;margin-bottom:22px}
-.panel{background:#1d1929;border:1px solid #393047;border-radius:18px;padding:17px;margin-bottom:15px}
-.label{font-size:12px;color:#a99fb9;margin-bottom:10px}
-button,input{font-family:Arial,sans-serif}
-button{cursor:pointer}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ opacity:.13;
+ background-image:
+ radial-gradient(rgba(255,255,255,.15) .55px,transparent .55px);
+ background-size:5px 5px;
+ z-index:0;
+}
+
+button,input{font:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+.container{
+ position:relative;
+ z-index:1;
+ width:100%;
+ max-width:460px;
+ margin:0 auto;
+}
+
+/* HEADER */
+
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin:0 0 25px;
+}
+
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{
+ width:43px;height:43px;
+ border-radius:13px;
+ display:grid;place-items:center;
+ background:
+ linear-gradient(145deg,#29352e,#0b100d 55%,#17271e);
+ border:1px solid rgba(0,200,120,.45);
+ box-shadow:
+ inset 0 1px 1px rgba(255,255,255,.17),
+ inset 0 -7px 12px rgba(0,0,0,.5),
+ 0 5px 18px rgba(0,200,120,.10);
+ color:var(--green);
+ font-size:17px;
+ font-weight:1000;
+ letter-spacing:-2px;
+ text-shadow:0 0 13px rgba(0,200,120,.35);
+}
+.logo{
+ font-size:20px;
+ font-weight:950;
+ letter-spacing:1.2px;
+}
+.logo span{
+ color:var(--green);
+ text-shadow:0 0 16px rgba(0,200,120,.22);
+}
+.subtitle{
+ margin-top:4px;
+ color:#75847a;
+ font-size:9px;
+ letter-spacing:2.5px;
+ font-weight:700;
+}
+.header-tag{
+ border:1px solid var(--line);
+ background:linear-gradient(145deg,#19221c,#0d120f);
+ color:#9eaaa2;
+ padding:8px 11px;
+ border-radius:30px;
+ font-size:9px;
+ letter-spacing:1.5px;
+ box-shadow:inset 0 1px rgba(255,255,255,.05);
+}
+
+/* NAVIGATION */
+
+.back{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ color:#aab8ae;
+ text-decoration:none;
+ font-size:13px;
+ margin:0 0 23px;
+ transition:.2s;
+}
+.back:active{color:var(--green)}
+
+.eyebrow{
+ color:var(--green);
+ font-size:10px;
+ letter-spacing:3px;
+ font-weight:900;
+ margin-bottom:9px;
+}
+h1{
+ margin:0;
+ font-size:29px;
+ line-height:1.12;
+ letter-spacing:-.8px;
+ font-weight:950;
+}
+h1 span{color:var(--green)}
+.description{
+ color:#87948c;
+ font-size:13px;
+ line-height:1.55;
+ margin:9px 0 20px;
+}
+
+/* PANELS */
+
+.panel{
+ position:relative;
+ overflow:hidden;
+ background:
+ linear-gradient(145deg,rgba(31,43,35,.96),rgba(14,20,16,.98) 60%,#0d120f);
+ border:1px solid rgba(190,215,200,.13);
+ border-radius:19px;
+ padding:17px;
+ margin-bottom:14px;
+ box-shadow:
+ inset 0 1px 0 rgba(255,255,255,.065),
+ inset 0 -1px 0 rgba(0,0,0,.5),
+ 0 12px 30px rgba(0,0,0,.23);
+}
+
+.panel:before{
+ content:"";
+ position:absolute;
+ top:0;left:15%;
+ width:70%;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);
+ pointer-events:none;
+}
+
+.label{
+ color:#87958c;
+ font-size:10px;
+ font-weight:850;
+ letter-spacing:2px;
+ margin-bottom:12px;
+}
+
+.hidden{display:none!important}
+
+/* MODE SELECTOR */
+
+.modes{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
 .mode{
- background:#292237;color:white;border:1px solid #514266;
- border-radius:12px;padding:15px 7px;font-size:14px;font-weight:bold
+ position:relative;
+ min-height:55px;
+ border-radius:13px;
+ border:1px solid rgba(190,215,200,.13);
+ color:#9aa79e;
+ background:linear-gradient(145deg,#202a23,#111713);
+ font-size:12px;
+ font-weight:800;
+ box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 12px rgba(0,0,0,.2);
+ transition:.2s;
 }
-.mode.active{background:#6543a0;border-color:#a78bfa}
+.mode.active{
+ color:#eafff3;
+ border-color:rgba(0,200,120,.55);
+ background:linear-gradient(145deg,#15583b,#093522);
+ box-shadow:
+ inset 0 1px rgba(255,255,255,.13),
+ 0 0 18px rgba(0,200,120,.10),
+ 0 6px 15px rgba(0,0,0,.25);
+}
+.mode:active{transform:scale(.98)}
+
+/* BUTTONS */
+
+.primary,.secondary{
+ position:relative;
+ overflow:hidden;
+ width:100%;
+ border-radius:13px;
+ font-weight:850;
+ transition:transform .15s,filter .15s;
+}
 .primary{
- width:100%;background:#8656d6;color:white;border:0;
- border-radius:12px;padding:15px;font-size:15px;font-weight:bold
+ padding:15px;
+ color:#04130b;
+ border:1px solid #53e7a5;
+ background:linear-gradient(180deg,#5ce9a8 0%,#00c878 45%,#07864f 100%);
+ box-shadow:
+ inset 0 1px 0 rgba(255,255,255,.55),
+ inset 0 -3px 0 rgba(0,65,37,.32),
+ 0 7px 17px rgba(0,200,120,.16);
+ font-size:14px;
+}
+.primary:before{
+ content:"";
+ position:absolute;
+ left:10%;top:0;width:80%;height:1px;
+ background:rgba(255,255,255,.65);
 }
 .secondary{
- width:100%;background:#292237;color:white;border:1px solid #514266;
- border-radius:12px;padding:13px;font-size:14px
+ padding:13px;
+ color:#d5e0d8;
+ border:1px solid rgba(190,215,200,.2);
+ background:linear-gradient(145deg,#26312a,#141b16);
+ box-shadow:inset 0 1px rgba(255,255,255,.08),0 5px 13px rgba(0,0,0,.25);
+ font-size:13px;
 }
-.input{
- width:100%;background:#292237;color:white;border:1px solid #514266;
- border-radius:12px;padding:15px;font-size:17px;text-align:center;
- letter-spacing:4px;text-transform:uppercase;outline:none
+.primary:active,.secondary:active{transform:scale(.98);filter:brightness(.92)}
+button:disabled{opacity:.42}
+
+/* GAME INTRO */
+
+.game-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin-bottom:16px;
 }
-.input:focus{border-color:#a78bfa}
-.actions{display:flex;gap:10px;margin-top:12px}
-.hidden{display:none!important}
-.status{text-align:center;font-size:16px;font-weight:bold;padding:12px 5px 18px}
-.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:350px;margin:auto}
-.cell{
- aspect-ratio:1;background:#292237;border:1px solid #49385f;
- border-radius:15px;color:white;font-size:clamp(48px,15vw,75px);font-weight:bold
+.game-symbols{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ font-weight:1000;
+ font-size:23px;
 }
-.cell.x{color:#a78bfa}
-.cell.o{color:#f0b66a}
-.cell:disabled{cursor:default}
+.game-symbols .x-symbol{
+ color:#dce5df;
+ text-shadow:0 2px 8px rgba(255,255,255,.2);
+}
+.game-symbols .o-symbol{
+ color:var(--green);
+ text-shadow:0 0 13px rgba(0,200,120,.35);
+}
+.live-tag{
+ display:flex;
+ align-items:center;
+ gap:6px;
+ color:#9daaa1;
+ font-size:9px;
+ letter-spacing:1.2px;
+ border:1px solid var(--line);
+ border-radius:30px;
+ padding:7px 9px;
+}
+.live-dot{
+ width:6px;height:6px;
+ background:var(--green);
+ border-radius:50%;
+ box-shadow:0 0 9px var(--green);
+}
+
+/* DIFFICULTY */
+
 .difficulties{display:flex;gap:9px}
 .diff{
- flex:1;background:#292237;color:white;border:1px solid #514266;
- border-radius:11px;padding:12px 5px
+ flex:1;
+ border:1px solid rgba(190,215,200,.14);
+ border-radius:11px;
+ padding:12px 5px;
+ color:#9ba99f;
+ background:linear-gradient(145deg,#202a23,#121813);
+ font-size:12px;
+ font-weight:750;
 }
-.diff.active{background:#6543a0;border-color:#a78bfa}
-.score{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;text-align:center}
-.score div{background:#292237;border-radius:12px;padding:13px 5px}
-.score strong{display:block;font-size:22px;margin-bottom:5px}
-.score small{color:#a99fb9;font-size:11px}
-.note{font-size:11px;color:#827790;text-align:center;margin-top:12px}
+.diff.active{
+ color:#eafff3;
+ border-color:rgba(0,200,120,.5);
+ background:linear-gradient(145deg,#15583b,#0b3020);
+ box-shadow:inset 0 1px rgba(255,255,255,.09),0 0 12px rgba(0,200,120,.08);
+}
+
+/* BOARD */
+
+.board-wrap{
+ padding:12px;
+ border-radius:19px;
+ background:
+ linear-gradient(145deg,#344139,#111813 45%,#26352b);
+ border:1px solid rgba(200,225,207,.24);
+ box-shadow:
+ inset 0 2px 3px rgba(255,255,255,.11),
+ inset 0 -8px 15px rgba(0,0,0,.48),
+ 0 12px 23px rgba(0,0,0,.36);
+}
+.board{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+ max-width:350px;
+ margin:auto;
+}
+.cell{
+ position:relative;
+ overflow:hidden;
+ aspect-ratio:1;
+ border-radius:13px;
+ border:1px solid rgba(190,215,200,.18);
+ color:white;
+ font-size:clamp(48px,15vw,75px);
+ font-weight:900;
+ background:
+ linear-gradient(145deg,#253129 0%,#17211a 50%,#101712 100%);
+ box-shadow:
+ inset 0 2px 2px rgba(255,255,255,.08),
+ inset 0 -5px 9px rgba(0,0,0,.42),
+ 0 4px 7px rgba(0,0,0,.35);
+ transition:transform .13s,border-color .2s,background .2s;
+}
+.cell:before{
+ content:"";
+ position:absolute;
+ left:12%;top:1px;width:76%;height:1px;
+ background:rgba(255,255,255,.12);
+}
+.cell:not(:disabled):active{
+ transform:scale(.96);
+}
+.cell.x{
+ color:#e1e9e3;
+ text-shadow:0 2px 2px rgba(0,0,0,.7),0 0 15px rgba(220,235,225,.2);
+ background:linear-gradient(145deg,#39443d,#1b241e 60%,#121813);
+}
+.cell.o{
+ color:#31e49b;
+ text-shadow:0 0 14px rgba(0,200,120,.3),0 2px 2px rgba(0,0,0,.6);
+ background:linear-gradient(145deg,#174832,#10271b 60%,#0c1711);
+ border-color:rgba(0,200,120,.32);
+}
+.cell.winning{
+ border-color:#6bf0b1;
+ box-shadow:
+ inset 0 0 18px rgba(0,200,120,.2),
+ 0 0 18px rgba(0,200,120,.22);
+ animation:winPulse .8s ease-in-out infinite alternate;
+}
+@keyframes winPulse{
+ from{filter:brightness(1)}
+ to{filter:brightness(1.35)}
+}
+.cell:disabled{cursor:default}
+
+/* STATUS */
+
+.status{
+ min-height:43px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:6px 4px 14px;
+ color:#d6e0d9;
+ font-size:14px;
+ font-weight:850;
+ letter-spacing:.2px;
+}
+.status strong{color:var(--green)}
+.status.result{
+ color:#62e8a9;
+ text-shadow:0 0 13px rgba(0,200,120,.17);
+}
+.actions{display:flex;gap:10px;margin-top:13px}
+
+/* SCORE */
+
+.score{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:9px;
+ text-align:center;
+}
+.score div{
+ position:relative;
+ padding:14px 5px;
+ border:1px solid rgba(190,215,200,.1);
+ border-radius:12px;
+ background:linear-gradient(145deg,#202a23,#121813);
+ box-shadow:inset 0 1px rgba(255,255,255,.055),0 5px 10px rgba(0,0,0,.17);
+}
+.score strong{
+ display:block;
+ color:#e8f0ea;
+ font-size:24px;
+ font-weight:900;
+ margin-bottom:5px;
+}
+.score small{color:#87948c;font-size:10px}
+.score div:first-child strong{color:var(--green)}
+.note{
+ font-size:10px;
+ color:#758279;
+ text-align:center;
+ margin-top:12px;
+ line-height:1.5;
+}
+
+/* FRIEND ROOM */
+
+.room-title{
+ font-size:17px;
+ font-weight:900;
+ margin:0 0 9px;
+}
+.room-description{
+ color:#8c9a91;
+ font-size:12px;
+ line-height:1.6;
+ margin:0 0 17px;
+}
+.or-divider{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ color:#657269;
+ font-size:9px;
+ font-weight:850;
+ letter-spacing:2px;
+ margin:18px 0;
+}
+.or-divider:before,.or-divider:after{
+ content:"";
+ height:1px;
+ flex:1;
+ background:var(--line);
+}
+.input{
+ width:100%;
+ background:linear-gradient(145deg,#0b100d,#18221b);
+ color:#e9f4ec;
+ border:1px solid rgba(190,215,200,.19);
+ border-radius:12px;
+ padding:15px;
+ font-size:17px;
+ text-align:center;
+ letter-spacing:5px;
+ text-transform:uppercase;
+ outline:none;
+ box-shadow:inset 0 4px 10px rgba(0,0,0,.3);
+}
+.input:focus{border-color:rgba(0,200,120,.65)}
+.input::placeholder{color:#5f6e64}
+
 .room-code{
- font-size:30px;font-weight:bold;letter-spacing:5px;
- color:#c5a5ff;text-align:center;margin:15px 0
+ font-size:32px;
+ font-weight:950;
+ letter-spacing:7px;
+ color:#48e6a1;
+ text-align:center;
+ margin:13px 0 17px;
+ text-shadow:0 0 20px rgba(0,200,120,.23);
 }
-.player-list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.player-list{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin:18px 0 14px;
+}
 .player{
- background:#292237;border-radius:12px;padding:13px 8px;text-align:center;
- font-size:13px;overflow-wrap:anywhere
+ min-width:0;
+ background:linear-gradient(145deg,#26332a,#141b16);
+ border:1px solid rgba(190,215,200,.12);
+ border-radius:13px;
+ padding:13px 8px;
+ text-align:center;
+ font-size:11px;
+ color:#9ba99f;
+ overflow-wrap:anywhere;
+ box-shadow:inset 0 1px rgba(255,255,255,.06),0 5px 12px rgba(0,0,0,.2);
 }
-.player strong{display:block;font-size:17px;margin-bottom:6px}
-footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
+.player strong{
+ display:block;
+ font-size:24px;
+ margin-bottom:7px;
+ color:#e1e9e3;
+}
+.player:last-child strong{color:var(--green)}
+
+.room-caption{
+ color:#748178;
+ font-size:9px;
+ letter-spacing:1.5px;
+ text-align:center;
+ margin-top:4px;
+}
+
+/* FOOTER */
+
+footer{
+ text-align:center;
+ color:#536057;
+ font-size:9px;
+ letter-spacing:2px;
+ margin-top:28px;
+}
+
+/* MOBILE */
+
+@media(max-width:360px){
+ body{padding-left:12px;padding-right:12px}
+ h1{font-size:26px}
+ .panel{padding:14px}
+ .board{gap:7px}
+ .board-wrap{padding:9px}
+ .cell{border-radius:11px}
+}
 </style>
 </head>
 
@@ -87,18 +566,25 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 <main class="container">
 
 <header>
- <div class="logo">FAMES <span>GAMES</span></div>
- <div class="subtitle">PLAY • COMPETE • WIN</div>
+ <div class="brand">
+  <div class="brand-mark">FG</div>
+  <div>
+   <div class="logo">FAMES <span>GAMES</span></div>
+   <div class="subtitle">PLAY • COMPETE • WIN</div>
+  </div>
+ </div>
+ <div class="header-tag">ARCADE SERIES</div>
 </header>
 
-<a class="back" href="home.html">← На главную</a>
+<a class="back" href="home.html">← <span>На главную</span></a>
 
-<h2>❌ Крестики-нолики</h2>
-<div class="description">Выбери режим игры!</div>
+<div class="eyebrow">FG CLASSIC GAMES</div>
+<h1>Крестики-<span>нолики</span></h1>
+<div class="description">Классическая игра. Твоя стратегия — твоя победа.</div>
 
 <div class="panel">
  <div class="modes">
-  <button class="mode active" id="aiMode">🤖 С компьютером</button>
+  <button class="mode active" id="aiMode">🤖 Компьютер</button>
   <button class="mode" id="friendMode">👥 С другом</button>
  </div>
 </div>
@@ -108,7 +594,14 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 <section id="aiSection">
 
  <div class="panel">
-  <div class="label">СЛОЖНОСТЬ</div>
+  <div class="game-heading">
+   <div class="label" style="margin:0">УРОВЕНЬ СОПЕРНИКА</div>
+   <div class="game-symbols">
+    <span class="x-symbol">×</span>
+    <span style="color:#68756c;font-size:15px">/</span>
+    <span class="o-symbol">○</span>
+   </div>
+  </div>
   <div class="difficulties">
    <button class="diff active" id="easy">Лёгкая</button>
    <button class="diff" id="medium">Средняя</button>
@@ -117,14 +610,16 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 
  <div class="panel">
   <div class="status" id="aiStatus">Твой ход — ❌</div>
-  <div class="board" id="aiBoard"></div>
+  <div class="board-wrap">
+   <div class="board" id="aiBoard"></div>
+  </div>
   <div class="actions">
-   <button class="primary" id="restart">↻ Новая игра</button>
+   <button class="primary" id="restart">↻ Новая партия</button>
   </div>
  </div>
 
  <div class="panel">
-  <div class="label">ТВОЯ СТАТИСТИКА</div>
+  <div class="label">ТВОИ РЕЗУЛЬТАТЫ</div>
   <div class="score">
    <div><strong id="wins">0</strong><small>Победы</small></div>
    <div><strong id="draws">0</strong><small>Ничьи</small></div>
@@ -143,19 +638,20 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 <section id="friendSection" class="hidden">
 
  <div class="panel" id="roomMenu">
-  <h3 style="margin-top:0">👥 Игра с другом</h3>
-  <p style="color:#a99fb9;font-size:13px;line-height:1.5">
-   Создай комнату и пригласи друга или присоединись к уже созданной комнате.
+  <div class="eyebrow">MULTIPLAYER</div>
+  <h3 class="room-title">Играй с другом</h3>
+  <p class="room-description">
+   Создай игровую комнату и отправь её код другу или присоединись к уже созданной комнате.
   </p>
 
-  <button class="primary" id="createRoom">➕ Создать комнату</button>
+  <button class="primary" id="createRoom">＋ Создать комнату</button>
 
-  <div style="text-align:center;color:#827790;margin:17px 0">ИЛИ</div>
+  <div class="or-divider">ИЛИ ВВЕДИ КОД</div>
 
   <input class="input" id="roomInput" maxlength="6" placeholder="КОД КОМНАТЫ">
 
   <div class="actions">
-   <button class="secondary" id="joinRoom">Войти в комнату</button>
+   <button class="secondary" id="joinRoom">Подключиться к игре</button>
   </div>
  </div>
 
@@ -164,22 +660,26 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
   <div class="label">КОД ИГРОВОЙ КОМНАТЫ</div>
   <div class="room-code" id="roomCode">------</div>
 
-  <button class="secondary" id="copyCode">📋 Скопировать код</button>
+  <button class="secondary" id="copyCode">▣ Скопировать код</button>
 
-  <div style="margin-top:20px" class="player-list">
+  <div class="player-list">
    <div class="player">
-    <strong>❌</strong>
+    <strong>×</strong>
     <span id="playerX">Игрок 1</span>
    </div>
    <div class="player">
-    <strong>⭕</strong>
+    <strong>○</strong>
     <span id="playerO">Ожидание...</span>
    </div>
   </div>
 
+  <div class="room-caption">ИГРОКИ В МАТЧЕ</div>
+
   <div class="status" id="friendStatus">Ожидаем второго игрока...</div>
 
-  <div class="board" id="friendBoard"></div>
+  <div class="board-wrap">
+   <div class="board" id="friendBoard"></div>
+  </div>
 
   <div class="actions">
    <button class="secondary" id="leaveRoom">← Выйти из комнаты</button>
@@ -205,13 +705,15 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
   tg.requestFullscreen();
  }
 
- tg.setHeaderColor("#100d1c");
- tg.setBackgroundColor("#100d1c");
- tg.BackButton.show();
+ tg.setHeaderColor("#080a09");
+ tg.setBackgroundColor("#080a09");
 
- tg.BackButton.onClick(function(){
-  window.location.href="home.html";
- });
+ if(tg.BackButton){
+  tg.BackButton.show();
+  tg.BackButton.onClick(function(){
+   window.location.href="home.html";
+  });
+ }
 })();
 </script>
 
@@ -221,7 +723,6 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:30px}
 // =====================================
 
 const tg=window.Telegram?.WebApp;
-
 const API="https://secret-santa-bot-p3gv.onrender.com";
 
 function getInitData(){
@@ -239,7 +740,7 @@ function showMode(mode){
  document.getElementById("aiSection").classList.toggle("hidden",mode!=="ai");
  document.getElementById("friendSection").classList.toggle("hidden",mode!=="friend");
 
- if(mode==="ai" && friendSocket){
+ if(mode==="ai"&&friendSocket){
   closeFriendRoom();
  }
 }
@@ -294,13 +795,25 @@ function winner(b){
  return b.every(Boolean)?"draw":null;
 }
 
+function winningLine(b){
+ for(const line of lines){
+  const [a,c,d]=line;
+  if(b[a]&&b[a]===b[c]&&b[a]===b[d])return line;
+ }
+ return [];
+}
+
 function renderAI(){
  aiBoardEl.innerHTML="";
+ const winning=winningLine(aiBoard);
+
  aiBoard.forEach((v,i)=>{
   const button=document.createElement("button");
   button.className="cell "+(v==="X"?"x":v==="O"?"o":"");
+  if(winning.includes(i))button.classList.add("winning");
   button.textContent=v==="X"?"×":v==="O"?"○":"";
   button.disabled=!!v||!active||thinking;
+  button.setAttribute("aria-label",v?("Клетка "+v):"Пустая клетка");
   button.onclick=()=>playerMove(i);
   aiBoardEl.appendChild(button);
  });
@@ -315,15 +828,16 @@ function updateScore(){
 function finish(result){
  active=false;
  thinking=false;
+ aiStatus.classList.add("result");
 
  if(result==="X"){
-  aiStatus.textContent="🏆 Ты победил!";
+  aiStatus.textContent="🏆 Победа! Отличная партия.";
   score.wins++;
  }else if(result==="O"){
-  aiStatus.textContent="🤖 Компьютер победил!";
+  aiStatus.textContent="Компьютер победил. Попробуешь ещё?";
   score.losses++;
  }else{
-  aiStatus.textContent="🤝 Ничья!";
+  aiStatus.textContent="🤝 Ничья! Равная игра.";
   score.draws++;
  }
 
@@ -357,6 +871,7 @@ function playerMove(i){
  }
 
  thinking=true;
+ aiStatus.classList.remove("result");
  aiStatus.textContent="🤖 Компьютер думает...";
  renderAI();
 
@@ -409,6 +924,7 @@ function newGame(){
  aiBoard=Array(9).fill("");
  active=true;
  thinking=false;
+ aiStatus.classList.remove("result");
  aiStatus.textContent="Твой ход — ❌";
  renderAI();
 }
@@ -457,11 +973,14 @@ function renderFriendBoard(){
  friendBoardEl.innerHTML="";
 
  const board=friendState?.board||Array(9).fill("");
+ const winning=friendState?.status==="finished"&&friendState?.winner!=="draw"
+  ?winningLine(board):[];
 
  board.forEach((v,i)=>{
   const button=document.createElement("button");
 
   button.className="cell "+(v==="X"?"x":v==="O"?"o":"");
+  if(winning.includes(i))button.classList.add("winning");
   button.textContent=v==="X"?"×":v==="O"?"○":"";
 
   const canPlay=
@@ -471,7 +990,6 @@ function renderFriendBoard(){
    friendSocket?.readyState===WebSocket.OPEN;
 
   button.disabled=!canPlay;
-
   button.onclick=()=>sendMove(i);
 
   friendBoardEl.appendChild(button);
@@ -492,15 +1010,18 @@ function updateFriendState(data){
  document.getElementById("playerO").textContent=
   o?o.name+(o.connected?" 🟢":" ⚪"):"Ожидание...";
 
+ friendStatus.classList.remove("result");
+
  if(data.status==="waiting"){
   friendStatus.textContent="⏳ Ожидаем второго игрока...";
  }else if(data.status==="finished"){
+  friendStatus.classList.add("result");
   if(data.winner==="draw"){
    friendStatus.textContent="🤝 Ничья!";
   }else if(data.winner===myMark){
    friendStatus.textContent="🏆 Ты победил!";
   }else{
-   friendStatus.textContent="😔 Ты проиграл!";
+   friendStatus.textContent="😔 Победил соперник!";
   }
  }else if(data.turn===myMark){
   friendStatus.textContent="🔥 Твой ход — "+myMark;
@@ -549,7 +1070,7 @@ async function createRoom(){
  }finally{
   connecting=false;
   button.disabled=false;
-  button.textContent="➕ Создать комнату";
+  button.textContent="＋ Создать комнату";
  }
 }
 
@@ -558,6 +1079,7 @@ function openRoomScreen(){
  document.getElementById("gameRoom").classList.remove("hidden");
  document.getElementById("roomCode").textContent=currentRoom;
  friendStatus.textContent="Подключаемся...";
+ friendStatus.classList.remove("result");
 }
 
 function connectRoom(){
@@ -581,16 +1103,7 @@ function connectRoom(){
    const data=JSON.parse(event.data);
 
    if(data.type==="state"){
-    const me=window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
-
-    const player=(data.players||[]).find(p=>
-     p.name&&(
-      (myMark==="X"&&data.players[0]?.mark==="X")||
-      (myMark==="O"&&data.players.some(x=>x.mark==="O"))
-     )
-    );
-
-    if(data.players.some(p=>p.mark===myMark)){
+    if((data.players||[]).some(p=>p.mark===myMark)){
      updateFriendState(data);
     }
    }
@@ -670,6 +1183,8 @@ function closeFriendRoom(){
  document.getElementById("roomMenu").classList.remove("hidden");
 
  friendBoardEl.innerHTML="";
+ friendStatus.classList.remove("result");
+ document.getElementById("roomInput").value="";
 }
 
 document.getElementById("createRoom").onclick=createRoom;
@@ -683,8 +1198,12 @@ document.getElementById("copyCode").onclick=async()=>{
  if(!currentRoom)return;
 
  try{
-  await navigator.clipboard.writeText(currentRoom);
-  alert("Код комнаты скопирован: "+currentRoom);
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(currentRoom);
+   alert("Код комнаты скопирован: "+currentRoom);
+  }else{
+   throw new Error("Clipboard unavailable");
+  }
  }catch(e){
   showError("Не удалось скопировать код. Запиши его: "+currentRoom);
  }
@@ -697,4 +1216,3 @@ document.getElementById("roomInput").addEventListener("input",function(){
 </script>
 </body>
 </html>
-
