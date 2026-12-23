@@ -5,163 +5,270 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100d1c">
+<meta name="theme-color" content="#080A09">
 <title>FAMES GAMES</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <style>
 *{box-sizing:border-box}
 :root{
-    --bg:#100d1c;
-    --panel:#1b1728;
-    --panel2:#211a32;
-    --border:#352b49;
-    --purple:#a78bfa;
-    --muted:#a69bb8;
+    --bg:#080A09;
+    --panel:#111614;
+    --panel2:#171E1A;
+    --panel3:#202923;
+    --border:#303D35;
+    --border-light:#53645A;
+    --green:#00C878;
+    --green-dark:#087A4B;
+    --green-soft:#143D2B;
+    --silver:#DCE5DF;
+    --muted:#87948C;
+    --red:#E87979;
 }
 html{min-height:100%;background:var(--bg)}
 body{
-    margin:0;padding:14px 16px calc(35px + env(safe-area-inset-bottom));
-    background:radial-gradient(ellipse at 50% -10%,#302044 0%,transparent 55%),var(--bg);
-    color:white;font-family:Arial,sans-serif;min-height:100vh;
+    margin:0;
+    padding:14px 16px calc(35px + env(safe-area-inset-bottom));
+    min-height:100vh;
+    color:#F1F5F2;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    background:
+        radial-gradient(ellipse at 50% -15%,#173326 0%,transparent 48%),
+        radial-gradient(ellipse at 100% 45%,#102019 0%,transparent 38%),
+        var(--bg);
 }
+button,input{font:inherit}
+button{-webkit-tap-highlight-color:transparent}
 .container{max-width:540px;margin:auto}
-header{display:flex;justify-content:space-between;align-items:center;padding:15px 2px 25px}
-.logo{font-size:25px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--purple)}
-.header-label{color:#8f83a4;font-size:9px;letter-spacing:2px;font-weight:bold}
+header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:15px 2px 25px;
+}
+.logo{
+    font-size:24px;font-weight:950;letter-spacing:1.5px;
+    color:#F2F5F3;text-shadow:0 2px 12px #000;
+}
+.logo span{
+    color:var(--green);
+    text-shadow:0 0 16px #00C87855;
+}
+.header-label{
+    color:#87958C;font-size:9px;letter-spacing:2px;font-weight:800;
+}
 .hero{
-    position:relative;overflow:hidden;padding:25px 22px;
-    border:1px solid #55406f;border-radius:23px;
-    background:linear-gradient(135deg,#38244f,#21182f 70%);
-    box-shadow:0 12px 35px #00000030;
+    position:relative;overflow:hidden;padding:27px 22px 23px;
+    border:1px solid #53675A;border-radius:22px;
+    background:
+        linear-gradient(115deg,#20372A 0%,#111B15 58%,#0B100D 100%);
+    box-shadow:0 18px 45px #0009,inset 0 1px #ffffff12;
+}
+.hero:before{
+    content:"FG";position:absolute;right:-5px;bottom:-27px;
+    font-size:125px;font-weight:1000;letter-spacing:-10px;
+    color:#D5E4D9;opacity:.045;transform:skew(-8deg);
 }
 .hero:after{
-    content:"🎮";position:absolute;right:15px;bottom:5px;
-    font-size:90px;opacity:.10;transform:rotate(-15deg);
+    content:"";position:absolute;right:-50px;top:-85px;
+    width:220px;height:220px;border-radius:50%;
+    border:1px solid #C5E5D022;
+    box-shadow:0 0 0 15px #C5E5D008,0 0 0 35px #C5E5D006;
 }
-.hero-label{color:#c8b3ed;font-size:10px;letter-spacing:2px;font-weight:bold;margin-bottom:13px}
-.hero h1{font-size:26px;line-height:1.15;margin:0 0 11px;max-width:300px}
-.hero p{color:#c6bbd4;font-size:13px;line-height:1.5;margin:0;max-width:310px}
-.hero-bottom{display:flex;align-items:center;gap:7px;margin-top:19px;color:#d7c6f5;font-size:11px;font-weight:bold}
-.online-dot{width:7px;height:7px;background:#67e8a5;border-radius:50%;box-shadow:0 0 10px #67e8a5}
-.section-heading{display:flex;align-items:center;justify-content:space-between;margin:29px 2px 14px}
-.section-heading h2{font-size:18px;margin:0}
-.section-note{color:#887d99;font-size:10px}
+.hero-label{
+    color:#9BC8AA;font-size:10px;letter-spacing:2.5px;
+    font-weight:900;margin-bottom:14px;
+}
+.hero h1{
+    position:relative;z-index:1;font-size:27px;line-height:1.15;
+    margin:0 0 11px;max-width:310px;font-weight:900;
+}
+.hero p{
+    position:relative;z-index:1;color:#B5C4B9;
+    font-size:13px;line-height:1.55;margin:0;max-width:310px;
+}
+.hero-bottom{
+    position:relative;z-index:1;display:flex;align-items:center;
+    gap:8px;margin-top:20px;color:#D0E4D5;font-size:10px;
+    font-weight:800;letter-spacing:.5px;
+}
+.online-dot{
+    width:7px;height:7px;background:var(--green);border-radius:50%;
+    box-shadow:0 0 12px #00C878AA;
+}
+.section-heading{
+    display:flex;align-items:center;justify-content:space-between;
+    margin:30px 2px 14px;
+}
+.section-heading h2{font-size:17px;margin:0;font-weight:850;letter-spacing:.1px}
+.section-note{
+    color:#75877B;font-size:9px;letter-spacing:1.4px;font-weight:800;
+}
 .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .game{
-    position:relative;display:flex;flex-direction:column;min-height:165px;
-    padding:17px 15px 14px;text-decoration:none;color:white;
-    background:linear-gradient(145deg,#241e33,#191524);
-    border:1px solid var(--border);border-radius:19px;overflow:hidden;
-    transition:transform .18s,border-color .18s;-webkit-tap-highlight-color:transparent;
+    position:relative;display:flex;flex-direction:column;min-height:170px;
+    padding:16px 15px 14px;text-decoration:none;color:white;
+    background:linear-gradient(145deg,#1B241E 0%,#101612 70%);
+    border:1px solid var(--border);border-radius:18px;overflow:hidden;
+    box-shadow:0 9px 22px #0005,inset 0 1px #ffffff09;
+    transition:transform .18s,border-color .18s,background .18s;
 }
-.game:active,.platform-card:active,.profile-button:active{transform:scale(.97);border-color:#8060b3}
+.game:before{
+    content:"";position:absolute;top:0;left:15px;right:15px;height:1px;
+    background:linear-gradient(90deg,transparent,#DCE5DF55,transparent);
+}
+.game:active,.platform-card:active,.profile-button:active{
+    transform:scale(.975);border-color:var(--green-dark);
+}
 .game-icon{
-    display:flex;align-items:center;justify-content:center;width:48px;height:48px;
-    background:#38294e;border:1px solid #4d3969;border-radius:15px;
-    font-size:27px;margin-bottom:14px;
+    display:flex;align-items:center;justify-content:center;
+    width:49px;height:49px;margin-bottom:14px;
+    background:linear-gradient(145deg,#34483A,#18241B);
+    border:1px solid #607367;border-radius:15px;
+    font-size:26px;box-shadow:inset 0 1px #ffffff18,0 5px 13px #0006;
 }
-.game h3{font-size:14px;margin:0 0 7px}
-.game p{color:var(--muted);font-size:11px;line-height:1.4;margin:0;flex:1}
-.game-action{display:flex;align-items:center;justify-content:space-between;margin-top:15px;color:#c8afff;font-size:11px;font-weight:bold}
-.arrow{font-size:17px}
+.game h3{font-size:13px;margin:0 0 7px;font-weight:850}
+.game p{
+    color:#93A197;font-size:10px;line-height:1.5;margin:0;flex:1;
+}
+.game-action{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-top:14px;color:#53D99D;font-size:10px;font-weight:900;
+    letter-spacing:.5px;
+}
+.arrow{font-size:19px;color:#C9D7CE}
 .platform-card{
-    display:flex;align-items:center;gap:15px;padding:17px;margin-top:11px;
-    background:linear-gradient(120deg,#211a30,#1a1625);
+    display:flex;align-items:center;gap:14px;padding:16px;
+    margin-top:11px;
+    background:linear-gradient(120deg,#1A241D,#101612);
     border:1px solid var(--border);border-radius:17px;
+    box-shadow:0 8px 20px #0005,inset 0 1px #ffffff09;
     transition:transform .18s,border-color .18s;
 }
 .platform-icon{
     display:flex;align-items:center;justify-content:center;flex-shrink:0;
-    width:45px;height:45px;border-radius:14px;background:#38294e;font-size:23px;
+    width:46px;height:46px;border-radius:14px;
+    background:linear-gradient(145deg,#34483A,#17241B);
+    border:1px solid #53695A;font-size:22px;
+    box-shadow:inset 0 1px #ffffff18;
 }
-.platform-info{flex:1}
-.platform-info h3{margin:0 0 5px;font-size:14px}
-.platform-info p{margin:0;color:var(--muted);font-size:11px;line-height:1.4}
-.platform-status{color:#bda4e8;background:#352744;border-radius:20px;padding:6px 9px;font-size:9px;white-space:nowrap}
+.platform-info{flex:1;min-width:0}
+.platform-info h3{margin:0 0 5px;font-size:13px;font-weight:850}
+.platform-info p{margin:0;color:#91A096;font-size:10px;line-height:1.5}
+.platform-status{
+    color:#9BE4B9;background:#173A28;border:1px solid #2B6847;
+    border-radius:20px;padding:6px 9px;font-size:8px;
+    font-weight:900;letter-spacing:.6px;white-space:nowrap;
+}
 .profile-button{
-    width:100%;cursor:pointer;color:white;text-align:left;font-family:Arial,sans-serif;
-    transition:transform .18s,border-color .18s;
+    width:100%;cursor:pointer;color:white;text-align:left;
+    font-family:inherit;
 }
-footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spacing:.5px}
-@media(min-width:420px){.game{min-height:175px;padding:19px}}
+footer{
+    text-align:center;color:#58665D;font-size:9px;
+    margin-top:34px;letter-spacing:1px;line-height:1.8;
+}
 
-/* PROFILE SCREEN */
+/* PROFILE */
 #profileScreen,#upgradeScreen{display:none}
+.back-button{
+    border:1px solid #39483E;
+    background:linear-gradient(120deg,#1B261F,#101612);
+    color:#C9D7CE;padding:11px 15px;border-radius:11px;
+    font-size:11px;font-weight:850;cursor:pointer;margin-bottom:20px;
+}
 .profile-top{display:flex;align-items:center;gap:14px;margin:8px 0 22px}
 .avatar{
-    width:68px;height:68px;border-radius:50%;background:#38294e;
-    border:2px solid #8060b3;display:flex;align-items:center;
+    width:68px;height:68px;border-radius:50%;
+    background:linear-gradient(145deg,#34483A,#111A14);
+    border:2px solid #668271;display:flex;align-items:center;
     justify-content:center;font-size:28px;overflow:hidden;flex-shrink:0;
+    box-shadow:0 0 0 4px #00C87812,0 8px 20px #0008;
 }
 .avatar img{width:100%;height:100%;object-fit:cover}
-.profile-name{font-size:20px;font-weight:bold;margin-bottom:5px;word-break:break-word}
-.profile-username{font-size:12px;color:var(--muted)}
-.back-button{
-    border:1px solid var(--border);background:#211a30;color:#d7c6f5;
-    padding:11px 15px;border-radius:12px;font-size:12px;font-weight:bold;
-    cursor:pointer;margin-bottom:20px;
-}
+.profile-name{font-size:19px;font-weight:900;margin-bottom:5px;word-break:break-word}
+.profile-username{font-size:11px;color:var(--muted)}
 .profile-banner{
-    padding:21px;border-radius:20px;border:1px solid #55406f;
-    background:linear-gradient(135deg,#38244f,#21182f);
-    margin-bottom:15px;
+    position:relative;overflow:hidden;padding:22px;
+    border-radius:19px;border:1px solid #52695A;
+    background:linear-gradient(125deg,#20392A,#101A13 75%);
+    margin-bottom:15px;box-shadow:0 12px 30px #0007,inset 0 1px #ffffff12;
 }
-.profile-banner small{color:#c8b3ed;font-size:10px;letter-spacing:2px;font-weight:bold}
-.rating-number{font-size:38px;font-weight:900;margin-top:9px}
-.rating-caption{font-size:11px;color:#c6bbd4;margin-top:3px}
+.profile-banner:after{
+    content:"FG";position:absolute;right:10px;bottom:-22px;
+    font-size:90px;font-weight:1000;color:white;opacity:.045;
+}
+.profile-banner small{
+    color:#9DC8AA;font-size:9px;letter-spacing:2px;font-weight:900;
+}
+.rating-number{
+    position:relative;z-index:1;font-size:39px;font-weight:950;
+    margin-top:9px;color:#F1F6F2;
+}
+.rating-caption{font-size:10px;color:#A9B9AE;margin-top:3px}
 .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .stat-card{
-    padding:17px;border-radius:16px;background:linear-gradient(145deg,#241e33,#191524);
+    padding:16px;border-radius:15px;
+    background:linear-gradient(145deg,#1B251E,#101612);
     border:1px solid var(--border);
+    box-shadow:inset 0 1px #ffffff08;
 }
-.stat-icon{font-size:20px;margin-bottom:11px}
-.stat-number{font-size:25px;font-weight:bold;margin-bottom:5px}
-.stat-label{font-size:11px;color:var(--muted)}
-.profile-section-title{font-size:17px;font-weight:bold;margin:25px 2px 12px}
+.stat-icon{font-size:19px;margin-bottom:10px}
+.stat-number{font-size:24px;font-weight:900;margin-bottom:5px}
+.stat-label{font-size:10px;color:#91A096}
+.profile-section-title{font-size:16px;font-weight:900;margin:25px 2px 12px}
 .progress-card{
-    padding:17px;background:#211a30;border:1px solid var(--border);border-radius:16px;
+    padding:17px;background:linear-gradient(145deg,#1B251E,#101612);
+    border:1px solid var(--border);border-radius:15px;
 }
-.progress-line{height:8px;background:#3a3049;border-radius:10px;overflow:hidden;margin-top:12px}
-.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#c4a7ff);border-radius:10px}
-.profile-hint{font-size:11px;color:#8f83a4;line-height:1.5;margin-top:17px}
-.profile-loading{color:#c8b3ed}
-.profile-error{color:#ff9292}
+.progress-line{
+    height:8px;background:#303C33;border-radius:10px;
+    overflow:hidden;margin-top:12px;
+}
+.progress-fill{
+    height:100%;width:0%;
+    background:linear-gradient(90deg,#087A4B,#00C878,#B8F4D0);
+    border-radius:10px;box-shadow:0 0 12px #00C87866;
+}
+.profile-hint{font-size:10px;color:#829087;line-height:1.6;margin-top:16px}
+.profile-loading{color:#A8D9B8}
+.profile-error{color:#FF9292}
 
 /* UPGRADE FG */
 .upgrade-top{
     display:flex;justify-content:space-between;align-items:center;
     gap:10px;margin:5px 0 15px;
 }
-.upgrade-logo{font-size:23px;font-weight:900;letter-spacing:1px}
-.upgrade-logo span{color:#b18aff}
+.upgrade-logo{font-size:23px;font-weight:950;letter-spacing:1.2px}
+.upgrade-logo span{color:var(--green);text-shadow:0 0 14px #00C87855}
 .xp-balance{
-    padding:10px 13px;border-radius:13px;
-    background:#2b203d;border:1px solid #624784;
-    color:#e4d4ff;font-size:13px;font-weight:bold;
-    white-space:nowrap;
+    padding:10px 13px;border-radius:12px;
+    background:linear-gradient(135deg,#20392A,#111B14);
+    border:1px solid #53705B;color:#C8EAD3;
+    font-size:12px;font-weight:900;white-space:nowrap;
+    box-shadow:inset 0 1px #ffffff12;
 }
 .upgrade-description{
-    color:#a99dbb;font-size:12px;line-height:1.5;
-    margin:0 0 17px;
+    color:#A0ADA4;font-size:11px;line-height:1.6;margin:0 0 17px;
 }
 .upgrade-card{
-    padding:16px;border-radius:19px;
-    background:linear-gradient(145deg,#241e33,#191524);
-    border:1px solid var(--border);
-    margin-bottom:12px;
+    position:relative;overflow:hidden;padding:16px;border-radius:17px;
+    background:linear-gradient(145deg,#1B251E,#101612);
+    border:1px solid var(--border);margin-bottom:12px;
+    box-shadow:0 8px 22px #0005,inset 0 1px #ffffff08;
+}
+.upgrade-card:before{
+    content:"";position:absolute;top:0;left:18px;right:18px;height:1px;
+    background:linear-gradient(90deg,transparent,#DCE5DF30,transparent);
 }
 .mode-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mode-button{
-    padding:13px 8px;border-radius:12px;
-    border:1px solid #49385f;background:#211a30;
-    color:#b9adc9;font-size:12px;font-weight:bold;
-    cursor:pointer;
+    padding:12px 7px;border-radius:11px;
+    border:1px solid #3B4B40;background:#121A15;
+    color:#9DAAA1;font-size:10px;font-weight:900;cursor:pointer;
 }
 .mode-button.active{
-    background:#39264e;border-color:#a78bfa;
-    color:white;box-shadow:0 0 15px #a78bfa22;
+    background:linear-gradient(120deg,#174A30,#153321);
+    border-color:#00A961;color:#E2F8E9;
+    box-shadow:0 0 15px #00C87818,inset 0 1px #ffffff15;
 }
 .wheel-wrap{
     position:relative;width:min(78vw,310px);
@@ -169,122 +276,117 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 }
 .upgrade-wheel{
     position:absolute;inset:0;border-radius:50%;
-    border:9px solid #453454;
-    background:conic-gradient(from 0deg,#45d98a 0deg 180deg,#40334f 180deg 360deg);
-    box-shadow:0 0 0 1px #72568e,0 12px 30px #0008,inset 0 0 25px #0008;
+    border:9px solid #526257;
+    background:conic-gradient(from 0deg,#00C878 0deg 180deg,#26332A 180deg 360deg);
+    box-shadow:0 0 0 1px #A6B8AA55,0 14px 35px #000B,
+    inset 0 0 28px #000A;
 }
 .upgrade-wheel:before{
-    content:"";position:absolute;inset:15%;
-    border-radius:50%;background:radial-gradient(circle,#2a203b,#171321 75%);
-    border:1px solid #57416e;box-shadow:inset 0 0 20px #0009;
+    content:"";position:absolute;inset:15%;border-radius:50%;
+    background:radial-gradient(circle,#26352A,#101612 75%);
+    border:1px solid #617667;
+    box-shadow:inset 0 0 24px #000B,0 0 20px #0008;
 }
 .wheel-track{
-    position:absolute;inset:0;z-index:4;
-    border-radius:50%;
-    transform:rotate(0deg);
-    pointer-events:none;
+    position:absolute;inset:0;z-index:4;border-radius:50%;
+    transform:rotate(0deg);pointer-events:none;
 }
 .wheel-pointer{
-    position:absolute;left:50%;top:-5px;
-    transform:translateX(-50%);
+    position:absolute;left:50%;top:-5px;transform:translateX(-50%);
     width:0;height:0;
     border-left:11px solid transparent;
     border-right:11px solid transparent;
-    border-top:23px solid #f5eaff;
+    border-top:23px solid #E8F1EA;
     filter:drop-shadow(0 2px 5px #000);
 }
 .wheel-center{
-    position:absolute;inset:0;z-index:3;
-    display:flex;flex-direction:column;
-    justify-content:center;align-items:center;
+    position:absolute;inset:0;z-index:3;display:flex;
+    flex-direction:column;justify-content:center;align-items:center;
     pointer-events:none;
 }
-.wheel-center strong{font-size:27px}
+.wheel-center strong{
+    font-size:29px;font-weight:950;color:#E6F3E9;
+    text-shadow:0 2px 15px #00C87855;
+}
 .wheel-center small{
-    color:#a99dbb;font-size:9px;
-    letter-spacing:1px;margin-top:5px;
+    color:#9EADA2;font-size:9px;letter-spacing:2px;
+    margin-top:5px;font-weight:900;
 }
 .wheel-legend{
-    display:flex;justify-content:center;
-    gap:16px;color:#9e93ae;font-size:10px;
+    display:flex;justify-content:center;gap:16px;
+    color:#9AA79E;font-size:9px;
 }
 .legend-dot{
-    display:inline-block;width:7px;height:7px;
-    border-radius:50%;margin-right:5px;background:#45d98a;
+    display:inline-block;width:7px;height:7px;border-radius:50%;
+    margin-right:5px;background:#00C878;box-shadow:0 0 7px #00C87899;
 }
 .field-title{
-    display:flex;justify-content:space-between;
-    align-items:center;gap:10px;
-    color:#c8bdd5;font-size:12px;margin-bottom:12px;
+    display:flex;justify-content:space-between;align-items:center;
+    gap:10px;color:#B7C3BA;font-size:11px;margin-bottom:12px;
 }
-.field-title strong{color:#fff}
+.field-title strong{color:#F2F6F3}
 .bet-input{
-    width:100%;padding:13px 12px;
-    border-radius:11px;border:1px solid #49385f;
-    background:#15111f;color:white;
-    font-size:17px;outline:none;
+    width:100%;padding:13px 12px;border-radius:10px;
+    border:1px solid #3E5043;background:#0C120E;
+    color:white;font-size:16px;outline:none;
 }
-.bet-input:focus{border-color:#a78bfa}
+.bet-input:focus{border-color:#00A961;box-shadow:0 0 0 2px #00C87818}
 .range-slider{
-    width:100%;accent-color:#a78bfa;
-    margin:15px 0 5px;cursor:pointer;
+    width:100%;accent-color:#00C878;margin:15px 0 5px;cursor:pointer;
 }
 .range-labels{
     display:flex;justify-content:space-between;
-    color:#847992;font-size:10px;
+    color:#829087;font-size:9px;
 }
 .risk-number{
-    text-align:center;font-size:25px;
-    font-weight:900;color:#d9c6ff;margin:8px 0 13px;
+    text-align:center;font-size:26px;font-weight:950;
+    color:#B8F1CC;margin:8px 0 13px;
 }
-.risk-slider{
-    width:100%;accent-color:#a78bfa;
-    cursor:pointer;margin:8px 0 12px;
-}
+.risk-slider{width:100%;accent-color:#00C878;cursor:pointer;margin:8px 0 12px}
 .odds-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
 .odds-item{
-    padding:12px 8px;border-radius:12px;
-    background:#171321;border:1px solid #352b49;
-    text-align:center;
+    padding:13px 8px;border-radius:11px;
+    background:#101712;border:1px solid #344238;text-align:center;
 }
 .odds-item small{
-    display:block;color:#9388a2;
-    font-size:9px;margin-bottom:7px;
+    display:block;color:#8E9B91;font-size:8px;
+    letter-spacing:1px;margin-bottom:7px;font-weight:850;
 }
-.odds-item strong{font-size:16px}
+.odds-item strong{font-size:16px;color:#DDEBE1}
 .upgrade-button{
-    width:100%;padding:16px;
-    border:0;border-radius:13px;
-    background:linear-gradient(100deg,#8b5cf6,#b28cff);
-    color:white;font-size:14px;font-weight:900;
-    cursor:pointer;box-shadow:0 7px 20px #8b5cf633;
+    width:100%;padding:16px;border:1px solid #55D99A;
+    border-radius:12px;
+    background:linear-gradient(105deg,#087A4B,#00A961 55%,#28D58B);
+    color:#04130A;font-size:13px;font-weight:950;letter-spacing:1px;
+    cursor:pointer;box-shadow:0 8px 24px #00C87825,inset 0 1px #ffffff55;
 }
-.upgrade-button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.upgrade-button:active{transform:scale(.985)}
+.upgrade-button:disabled{
+    opacity:.4;cursor:not-allowed;box-shadow:none;
+}
 .upgrade-message{
-    min-height:22px;text-align:center;
-    font-size:12px;line-height:1.5;
-    color:#a99dbb;margin-top:12px;
+    min-height:22px;text-align:center;font-size:11px;
+    line-height:1.5;color:#A0ADA4;margin-top:12px;
 }
-.upgrade-message.success{color:#6ee7a1}
-.upgrade-message.error{color:#ff8585}
-.history-heading{font-size:16px;font-weight:bold;margin:24px 2px 12px}
+.upgrade-message.success{color:#65E5A0}
+.upgrade-message.error{color:#FF8585}
+.history-heading{font-size:15px;font-weight:900;margin:24px 2px 12px}
 .history-list{display:flex;flex-direction:column;gap:8px}
 .history-item{
-    display:flex;justify-content:space-between;
-    align-items:center;gap:10px;
-    padding:13px;border-radius:12px;
-    background:#211a30;border:1px solid var(--border);
-    font-size:11px;
+    display:flex;justify-content:space-between;align-items:center;
+    gap:10px;padding:13px;border-radius:11px;
+    background:linear-gradient(120deg,#1B251E,#111713);
+    border:1px solid #344238;font-size:10px;
 }
-.history-item small{
-    display:block;color:#8f83a4;margin-top:5px;
-}
-.history-result{font-weight:bold;white-space:nowrap}
-.history-result.win{color:#6ee7a1}
-.history-result.loss{color:#ff8585}
+.history-item small{display:block;color:#8F9D93;margin-top:5px}
+.history-result{font-weight:950;white-space:nowrap}
+.history-result.win{color:#65E5A0}
+.history-result.loss{color:#F08080}
 .upgrade-footnote{
-    color:#776d86;font-size:10px;
-    line-height:1.5;margin-top:15px;
+    color:#748178;font-size:9px;line-height:1.6;margin-top:15px;
+}
+@media(min-width:420px){
+    .game{min-height:180px;padding:19px}
 }
 @media(prefers-reduced-motion:no-preference){
     .wheel-track{transition:transform 2.5s cubic-bezier(.12,.72,.08,1)}
@@ -304,17 +406,17 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 </header>
 
 <section class="hero">
-    <div class="hero-label">ТВОЯ ИГРОВАЯ ПЛАТФОРМА</div>
-    <h1 id="welcomeTitle">Добро пожаловать! 🎮</h1>
+    <div class="hero-label">THE PREMIUM GAMING PLATFORM</div>
+    <h1 id="welcomeTitle">Добро пожаловать!</h1>
     <p>Играй, соревнуйся с друзьями и докажи, кто здесь лучший.</p>
     <div class="hero-bottom">
         <span class="online-dot"></span>
-        FAMES GAMES уже ждёт тебя
+        FAMES GAMES — ТВОЯ ИГРОВАЯ АРЕНА
     </div>
 </section>
 
 <div class="section-heading">
-    <h2>🎯 Наши игры</h2>
+    <h2>Наши игры</h2>
     <span class="section-note">ВЫБИРАЙ И ИГРАЙ</span>
 </div>
 
@@ -323,46 +425,47 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         <div class="game-icon">❌</div>
         <h3>Крестики-нолики</h3>
         <p>Проверь свою тактику против компьютера.</p>
-        <div class="game-action">Играть <span class="arrow">›</span></div>
+        <div class="game-action">ИГРАТЬ <span class="arrow">›</span></div>
     </a>
 
     <a class="game" href="checkers.html">
         <div class="game-icon">♟️</div>
         <h3>Шашки</h3>
         <p>Классическая игра. Сразись с соперником.</p>
-        <div class="game-action">Играть <span class="arrow">›</span></div>
+        <div class="game-action">ИГРАТЬ <span class="arrow">›</span></div>
     </a>
 
     <a class="game" href="battleship.html">
         <div class="game-icon">🚢</div>
         <h3>Морской бой</h3>
         <p>Найди корабли противника и победи.</p>
-        <div class="game-action">Играть <span class="arrow">›</span></div>
+        <div class="game-action">ИГРАТЬ <span class="arrow">›</span></div>
     </a>
 
     <a class="game" href="durak.html">
         <div class="game-icon">🃏</div>
         <h3>Дурак</h3>
         <p>Подкидной и переводной режимы. Играй с друзьями.</p>
-        <div class="game-action">Играть <span class="arrow">›</span></div>
+        <div class="game-action">ИГРАТЬ <span class="arrow">›</span></div>
     </a>
 </section>
 
 <div class="section-heading">
-    <h2>⚡ UPGRADE FG</h2>
-    <span class="section-note">НОВЫЙ РЕЖИМ</span>
+    <h2>UPGRADE FG</h2>
+    <span class="section-note">XP CHALLENGE</span>
 </div>
 
-<button class="platform-card profile-button" type="button" onclick="openUpgrade()" style="border-color:#624784">
-    <div class="platform-icon" style="background:#4b3268">⚡</div>
+<button class="platform-card profile-button" type="button"
+        onclick="openUpgrade()" style="border-color:#41634D">
+    <div class="platform-icon" style="background:linear-gradient(145deg,#24583A,#10251A)">⚡</div>
     <div class="platform-info">
         <h3>UPGRADE FG</h3>
-        <p>Выбери множитель, настрой ставку и попробуй увеличить XP.</p>
+        <p>Выбери множитель и попробуй увеличить свой XP.</p>
     </div>
     <span class="platform-status">ОТКРЫТЬ ›</span>
 </button>
 
-<div class="section-heading"><h2>🏆 Платформа</h2></div>
+<div class="section-heading"><h2>Платформа</h2></div>
 
 <div class="platform-card">
     <div class="platform-icon">🏆</div>
@@ -382,7 +485,7 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
     <span class="platform-status">ОТКРЫТЬ ›</span>
 </button>
 
-<footer>FAMES GAMES © 2026<br><br>PLAY • COMPETE • WIN</footer>
+<footer>FAMES GAMES © 2026<br>PLAY • COMPETE • WIN</footer>
 </div>
 
 <!-- PROFILE SCREEN -->
@@ -390,7 +493,7 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
     <button class="back-button" type="button" onclick="closeProfile()">‹ Назад на главную</button>
 
     <div class="section-heading" style="margin-top:5px">
-        <h2>👤 Профиль игрока</h2>
+        <h2>Профиль игрока</h2>
     </div>
 
     <div class="profile-top">
@@ -402,7 +505,7 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
     </div>
 
     <div class="profile-banner">
-        <small>⭐ ОБЩИЙ РЕЙТИНГ</small>
+        <small>ОБЩИЙ РЕЙТИНГ</small>
         <div class="rating-number" id="rating">—</div>
         <div class="rating-caption">Очки рейтинга во всех играх</div>
     </div>
@@ -430,9 +533,9 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         </div>
     </div>
 
-    <div class="profile-section-title">🥇 Место в рейтинге</div>
+    <div class="profile-section-title">Место в рейтинге</div>
     <div class="progress-card">
-        <div style="font-size:13px;font-weight:bold" id="rank">Загружаем...</div>
+        <div style="font-size:12px;font-weight:850" id="rank">Загружаем...</div>
         <div class="progress-line">
             <div class="progress-fill" id="rankProgress"></div>
         </div>
@@ -450,11 +553,11 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
     <div class="upgrade-top">
         <div class="upgrade-logo">UPGRADE <span>FG</span></div>
-        <div class="xp-balance">⭐ <span id="upgradeBalance">—</span> XP</div>
+        <div class="xp-balance">✦ <span id="upgradeBalance">—</span> XP</div>
     </div>
 
     <p class="upgrade-description">
-        Используй свой рейтинг XP. Выбери ставку и множитель, затем попробуй пройти апгрейд.
+        Используй свой игровой XP. Выбери ставку и множитель, затем попробуй пройти апгрейд.
     </p>
 
     <div class="upgrade-card">
@@ -486,29 +589,16 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
     <div class="upgrade-card">
         <div class="field-title">
-            <span>💎 Ставка XP</span>
+            <span>✦ Ставка XP</span>
             <strong id="betValue">10 XP</strong>
         </div>
 
-        <input
-            class="bet-input"
-            id="betInput"
-            type="number"
-            min="1"
-            step="1"
-            value="10"
-            inputmode="numeric"
-            placeholder="Введи ставку"
-        >
+        <input class="bet-input" id="betInput" type="number"
+               min="1" step="1" value="10" inputmode="numeric"
+               placeholder="Введи ставку">
 
-        <input
-            class="range-slider"
-            id="betRange"
-            type="range"
-            min="1"
-            max="100"
-            value="10"
-        >
+        <input class="range-slider" id="betRange" type="range"
+               min="1" max="100" value="10">
 
         <div class="range-labels">
             <span>1 XP</span>
@@ -518,21 +608,14 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
     <div class="upgrade-card">
         <div class="field-title">
-            <span>🎯 Множитель риска</span>
+            <span>Множитель риска</span>
             <strong>15 уровней</strong>
         </div>
 
         <div class="risk-number" id="riskMultiplier">x2</div>
 
-        <input
-            class="risk-slider"
-            id="riskRange"
-            type="range"
-            min="0"
-            max="14"
-            step="1"
-            value="3"
-        >
+        <input class="risk-slider" id="riskRange" type="range"
+               min="0" max="14" step="1" value="3">
 
         <div class="range-labels">
             <span>Меньше риск</span>
@@ -559,7 +642,7 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         Выбери ставку и множитель.
     </div>
 
-    <div class="history-heading">📜 История апгрейдов</div>
+    <div class="history-heading">История апгрейдов</div>
     <div class="history-list" id="upgradeHistory">
         <div class="history-item">
             <span>История появится после первого апгрейда</span>
@@ -567,7 +650,7 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
     </div>
 
     <div class="upgrade-footnote">
-        XP — это твой общий рейтинг FAMES GAMES. При проигрыше списывается ставка. При победе начисляется выплата с учётом выбранного множителя. Используются только игровые очки, не реальные деньги.
+        XP — это твой игровой рейтинг FAMES GAMES. При неудаче списывается ставка, при успехе начисляется выплата с учётом выбранного множителя. Используются только игровые очки, не реальные деньги.
     </div>
 </section>
 
@@ -576,23 +659,14 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 <script>
 (function(){
 
-    // =====================================
     // SETTINGS
-    // =====================================
-
     const API_BASE = "https://secret-santa-bot-p3gv.onrender.com";
     const tg = window.Telegram?.WebApp;
 
     let profileLoading = false;
-
-    // UPGRADE SETTINGS
-
     let upgradeBalance = 0;
     let upgradeBusy = false;
     let upgradeMode = "fast";
-
-    // Значения множителей и шансов должны соответствовать bot.py.
-    // Для API используются ключи с префиксом x: x1.2, x1.3, x2 и т.д.
 
     const MULTIPLIERS = [
         1.2, 1.3, 1.5, 2, 3,
@@ -606,17 +680,13 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         7, 5, 3, 2.5, 2
     ];
 
-    // =====================================
     // HELPERS
-    // =====================================
-
     function $(id){
         return document.getElementById(id);
     }
 
     function setText(id, value){
         const element = $(id);
-
         if(element){
             element.textContent = value ?? "—";
         }
@@ -627,25 +697,17 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
     }
 
     function showMessage(message, type){
-
         const element = $("profileMessage");
-
         element.textContent = message;
         element.className = "profile-hint";
 
-        if(type === "loading"){
-            element.classList.add("profile-loading");
-        }
-
-        if(type === "error"){
-            element.classList.add("profile-error");
-        }
+        if(type === "loading") element.classList.add("profile-loading");
+        if(type === "error") element.classList.add("profile-error");
+        if(type === "success") element.classList.add("profile-loading");
     }
 
     function showTelegramUser(){
-
         const user = tg?.initDataUnsafe?.user;
-
         if(!user) return;
 
         const fullName = [
@@ -654,100 +716,65 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         ].filter(Boolean).join(" ");
 
         if(user.first_name){
-            setText(
-                "welcomeTitle",
-                "Привет, " + user.first_name + "! 🎮"
-            );
+            setText("welcomeTitle","Привет, " + user.first_name + "!");
         }
 
-        setText(
-            "profileName",
-            fullName || "Игрок FAMES"
-        );
-
+        setText("profileName",fullName || "Игрок FAMES");
         setText(
             "profileUsername",
-            user.username
-                ? "@" + user.username
-                : "Telegram-пользователь"
+            user.username ? "@" + user.username : "Telegram-пользователь"
         );
 
         if(user.photo_url){
-
             const avatar = $("profileAvatar");
-
             const img = document.createElement("img");
-
             img.src = user.photo_url;
             img.alt = "Аватар Telegram";
-
             avatar.replaceChildren(img);
         }
     }
 
-    // =====================================
     // PROFILE
-    // =====================================
-
     function resetProfile(){
-
-        setText("rating", "—");
-        setText("wins", "—");
-        setText("losses", "—");
-        setText("gamesPlayed", "—");
-        setText("winRate", "—");
-        setText("rank", "Загружаем...");
+        setText("rating","—");
+        setText("wins","—");
+        setText("losses","—");
+        setText("gamesPlayed","—");
+        setText("winRate","—");
+        setText("rank","Загружаем...");
 
         const progress = $("rankProgress");
-
-        if(progress){
-            progress.style.width = "0%";
-        }
+        if(progress) progress.style.width = "0%";
     }
 
     async function loadProfile(){
-
         if(profileLoading) return;
 
         profileLoading = true;
-
         resetProfile();
 
-        showMessage(
-            "Загружаем статистику из PostgreSQL...",
-            "loading"
-        );
+        showMessage("Загружаем статистику из PostgreSQL...","loading");
 
         if(!tg || !tg.initData){
-
             showMessage(
                 "Не удалось получить данные Telegram. Открой FAMES GAMES через бота.",
                 "error"
             );
-
             profileLoading = false;
             return;
         }
 
         try{
-
             const response = await fetch(
                 API_BASE + "/api/profile",
                 {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-                        initData: tg.initData
-                    })
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({initData:tg.initData})
                 }
             );
 
             let data;
-
             try{
                 data = await response.json();
             }catch(error){
@@ -755,100 +782,66 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             }
 
             if(!response.ok){
-
                 if(response.status === 401){
                     throw new Error("Telegram не подтвердил авторизацию. Перезапусти приложение через бота.");
                 }
-
                 if(response.status === 403){
                     throw new Error("Сервер отклонил запрос. Проверь настройки CORS.");
                 }
-
-                throw new Error(
-                    data.error || "Ошибка сервера: " + response.status
-                );
+                throw new Error(data.error || "Ошибка сервера: " + response.status);
             }
 
             if(!data.ok || !data.profile){
-                throw new Error(
-                    data.error || "Профиль не найден."
-                );
+                throw new Error(data.error || "Профиль не найден.");
             }
 
             const p = data.profile;
             const user = tg.initDataUnsafe?.user;
 
             if(user){
-
                 const fullName = [
                     user.first_name,
                     user.last_name
                 ].filter(Boolean).join(" ");
 
-                setText(
-                    "profileName",
-                    fullName || "Игрок FAMES"
-                );
-
+                setText("profileName",fullName || "Игрок FAMES");
                 setText(
                     "profileUsername",
-                    user.username
-                        ? "@" + user.username
-                        : "Telegram-пользователь"
+                    user.username ? "@" + user.username : "Telegram-пользователь"
                 );
-
             }else{
-
-                setText(
-                    "profileName",
-                    p.name || "Игрок FAMES"
-                );
-
+                setText("profileName",p.name || "Игрок FAMES");
                 setText(
                     "profileUsername",
-                    p.username
-                        ? "@" + p.username
-                        : "Telegram-пользователь"
+                    p.username ? "@" + p.username : "Telegram-пользователь"
                 );
             }
 
-            setText("rating", p.rating);
-            setText("wins", p.wins);
-            setText("losses", p.losses);
-            setText("gamesPlayed", p.games);
-
-            setText(
-                "winRate",
-                (Number(p.win_rate) || 0) + "%"
-            );
+            setText("rating",p.rating);
+            setText("wins",p.wins);
+            setText("losses",p.losses);
+            setText("gamesPlayed",p.games);
+            setText("winRate",(Number(p.win_rate) || 0) + "%");
 
             setText(
                 "rank",
-                p.rank
-                    ? "Место #" + p.rank
-                    : "Пока нет места"
+                p.rank ? "Место #" + p.rank : "Пока нет места"
             );
 
             const progress = $("rankProgress");
-
             if(progress){
-
                 const rank = Number(p.rank) || 0;
-
                 progress.style.width = rank > 0
-                    ? Math.max(5, 100 / rank) + "%"
+                    ? Math.max(5,100 / rank) + "%"
                     : "0%";
             }
 
             if(Number(p.games) > 0){
-
                 showMessage(
                     "Статистика успешно загружена. Данные сохранены в PostgreSQL.",
                     "success"
                 );
-
             }else{
-
                 showMessage(
                     "Профиль создан! Пока нет завершённых матчей. Сыграй первую партию, чтобы появилась статистика.",
                     "success"
@@ -856,55 +849,33 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             }
 
         }catch(error){
-
-            console.error("FAMES GAMES profile error:", error);
-
-            showMessage(
-                "Не удалось загрузить профиль: " + error.message,
-                "error"
-            );
-
+            console.error("FAMES GAMES profile error:",error);
+            showMessage("Не удалось загрузить профиль: " + error.message,"error");
         }finally{
-
             profileLoading = false;
         }
     }
 
-    // =====================================
     // PROFILE NAVIGATION
-    // =====================================
-
     window.openProfile = function(){
-
         $("homeScreen").style.display = "none";
         $("upgradeScreen").style.display = "none";
         $("profileScreen").style.display = "block";
+        window.scrollTo(0,0);
 
-        window.scrollTo(0, 0);
-
-        if(tg?.BackButton){
-            tg.BackButton.show();
-        }
-
+        if(tg?.BackButton) tg.BackButton.show();
         loadProfile();
     };
 
     window.closeProfile = function(){
-
         $("profileScreen").style.display = "none";
         $("homeScreen").style.display = "block";
+        window.scrollTo(0,0);
 
-        window.scrollTo(0, 0);
-
-        if(tg?.BackButton){
-            tg.BackButton.hide();
-        }
+        if(tg?.BackButton) tg.BackButton.hide();
     };
 
-    // =====================================
     // UPGRADE HELPERS
-    // =====================================
-
     function getInitData(){
         return tg?.initData || "";
     }
@@ -913,7 +884,6 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         return MULTIPLIERS[Number($("riskRange").value)] || 2;
     }
 
-    // Формат ключа для backend: x1.2, x1.3, x2, x3 и т.д.
     function getMultiplierKey(){
         return "x" + String(getMultiplier());
     }
@@ -922,104 +892,52 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         return CHANCES[Number($("riskRange").value)] || 50;
     }
 
-    function setUpgradeMessage(message, type){
-
+    function setUpgradeMessage(message,type){
         const element = $("upgradeMessage");
-
         element.textContent = message;
         element.className = "upgrade-message";
 
-        if(type === "success"){
-            element.classList.add("success");
-        }
-
-        if(type === "error"){
-            element.classList.add("error");
-        }
+        if(type === "success") element.classList.add("success");
+        if(type === "error") element.classList.add("error");
     }
 
-    // =====================================
     // UPGRADE UI
-    // =====================================
-
     function updateWheel(){
-
         const chance = getChance();
         const degrees = chance * 3.6;
 
-        // Зелёная зона начинается точно под указателем (12 часов).
-        // Её размер соответствует шансу, который выбран в интерфейсе.
-
         $("upgradeWheel").style.background =
-            "conic-gradient(from 0deg, #45d98a 0deg " +
-            degrees + "deg, #40334f " +
+            "conic-gradient(from 0deg, #00C878 0deg " +
+            degrees + "deg, #26332A " +
             degrees + "deg 360deg)";
     }
 
     function updateUpgradeControls(){
-
-        const maxBalance = Math.max(
-            0,
-            Math.floor(upgradeBalance)
-        );
-
+        const maxBalance = Math.max(0,Math.floor(upgradeBalance));
         const input = $("betInput");
         const range = $("betRange");
 
         let bet = Math.floor(Number(input.value) || 1);
+        if(bet < 1) bet = 1;
+        if(maxBalance > 0 && bet > maxBalance) bet = maxBalance;
 
-        if(bet < 1){
-            bet = 1;
-        }
-
-        if(maxBalance > 0 && bet > maxBalance){
-            bet = maxBalance;
-        }
-
-        input.max = String(Math.max(1, maxBalance));
+        input.max = String(Math.max(1,maxBalance));
         input.value = String(bet);
 
-        range.max = String(Math.max(1, maxBalance));
-        range.value = String(
-            Math.min(bet, Math.max(1, maxBalance))
-        );
+        range.max = String(Math.max(1,maxBalance));
+        range.value = String(Math.min(bet,Math.max(1,maxBalance)));
 
-        setText(
-            "betValue",
-            formatNumber(bet) + " XP"
-        );
-
-        setText(
-            "betMaxLabel",
-            "Максимум: " + formatNumber(maxBalance) + " XP"
-        );
+        setText("betValue",formatNumber(bet) + " XP");
+        setText("betMaxLabel","Максимум: " + formatNumber(maxBalance) + " XP");
 
         const multiplier = getMultiplier();
         const chance = getChance();
+        const possiblePayout = Math.floor(bet * multiplier);
 
-        const possiblePayout = Math.floor(
-            bet * multiplier
-        );
-
-        setText(
-            "riskMultiplier",
-            "x" + multiplier
-        );
-
-        setText(
-            "wheelMultiplier",
-            "x" + multiplier
-        );
-
-        setText(
-            "chanceValue",
-            chance + "%"
-        );
-
-        setText(
-            "payoutValue",
-            formatNumber(possiblePayout) + " XP"
-        );
+        setText("riskMultiplier","x" + multiplier);
+        setText("wheelMultiplier","x" + multiplier);
+        setText("chanceValue",chance + "%");
+        setText("payoutValue",formatNumber(possiblePayout) + " XP");
 
         updateWheel();
 
@@ -1031,39 +949,20 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             bet > maxBalance;
     }
 
-    // =====================================
     // UPGRADE MODE
-    // =====================================
-
     window.setUpgradeMode = function(mode){
-
-        if(mode !== "fast" && mode !== "slow"){
-            return;
-        }
+        if(mode !== "fast" && mode !== "slow") return;
 
         upgradeMode = mode;
 
-        $("fastMode").classList.toggle(
-            "active",
-            mode === "fast"
-        );
-
-        $("slowMode").classList.toggle(
-            "active",
-            mode === "slow"
-        );
+        $("fastMode").classList.toggle("active",mode === "fast");
+        $("slowMode").classList.toggle("active",mode === "slow");
     };
 
-    // =====================================
     // BALANCE API
-    // =====================================
-
     async function requestUpgradeBalance(){
-
         if(!getInitData()){
-            throw new Error(
-                "Нет Telegram initData. Открой приложение через бота."
-            );
+            throw new Error("Нет Telegram initData. Открой приложение через бота.");
         }
 
         const url =
@@ -1074,15 +973,12 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         const response = await fetch(
             url,
             {
-                method: "GET",
-                headers: {
-                    "Content-Type": "application/json"
-                }
+                method:"GET",
+                headers:{"Content-Type":"application/json"}
             }
         );
 
         let data;
-
         try{
             data = await response.json();
         }catch(error){
@@ -1090,10 +986,8 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         }
 
         if(!response.ok || data.ok === false){
-
             throw new Error(
-                data.error ||
-                "Не удалось получить баланс. Код: " + response.status
+                data.error || "Не удалось получить баланс. Код: " + response.status
             );
         }
 
@@ -1113,28 +1007,17 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             throw new Error("Некорректное значение баланса.");
         }
 
-        setText(
-            "upgradeBalance",
-            formatNumber(upgradeBalance)
-        );
-
+        setText("upgradeBalance",formatNumber(upgradeBalance));
         updateUpgradeControls();
 
         return data;
     }
 
-    // =====================================
     // UPGRADE HISTORY API
-    // =====================================
-
     async function loadUpgradeHistory(){
-
-        if(!getInitData()){
-            return;
-        }
+        if(!getInitData()) return;
 
         try{
-
             const url =
                 API_BASE +
                 "/api/upgrade/history?initData=" +
@@ -1143,19 +1026,15 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             const response = await fetch(
                 url,
                 {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json"
-                    }
+                    method:"GET",
+                    headers:{"Content-Type":"application/json"}
                 }
             );
 
             const data = await response.json();
 
             if(!response.ok || data.ok === false){
-                throw new Error(
-                    data.error || "История недоступна."
-                );
+                throw new Error(data.error || "История недоступна.");
             }
 
             const items =
@@ -1165,28 +1044,21 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
                 [];
 
             const list = $("upgradeHistory");
-
             list.replaceChildren();
 
             if(!items.length){
-
                 const empty = document.createElement("div");
-
                 empty.className = "history-item";
                 empty.textContent = "Пока нет апгрейдов";
-
                 list.appendChild(empty);
-
                 return;
             }
 
-            items.slice(0, 10).forEach(function(item){
-
+            items.slice(0,10).forEach(function(item){
                 const row = document.createElement("div");
                 row.className = "history-item";
 
                 const left = document.createElement("div");
-
                 const title = document.createElement("strong");
 
                 title.textContent =
@@ -1196,22 +1068,14 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
                     " XP";
 
                 const details = document.createElement("small");
-
-                // Backend уже возвращает множитель с префиксом x.
-                // Не добавляем второй x, чтобы не получить xx2.
-
-                details.textContent =
-                    "Множитель " +
-                    (item.multiplier ?? "—");
+                details.textContent = "Множитель " + (item.multiplier ?? "—");
 
                 left.appendChild(title);
                 left.appendChild(details);
 
                 const result = document.createElement("span");
-
                 result.className =
-                    "history-result " +
-                    (item.won ? "win" : "loss");
+                    "history-result " + (item.won ? "win" : "loss");
 
                 const amount = item.won
                     ? (item.payout ?? item.reward ?? 0)
@@ -1224,181 +1088,102 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
 
                 row.appendChild(left);
                 row.appendChild(result);
-
                 list.appendChild(row);
             });
 
         }catch(error){
-
-            console.warn(
-                "UPGRADE FG history error:",
-                error
-            );
+            console.warn("UPGRADE FG history error:",error);
         }
     }
 
-    // =====================================
     // UPGRADE NAVIGATION
-    // =====================================
-
     window.openUpgrade = async function(){
-
         $("homeScreen").style.display = "none";
         $("profileScreen").style.display = "none";
         $("upgradeScreen").style.display = "block";
 
-        window.scrollTo(0, 0);
+        window.scrollTo(0,0);
 
-        if(tg?.BackButton){
-            tg.BackButton.show();
-        }
+        if(tg?.BackButton) tg.BackButton.show();
 
-        setUpgradeMessage(
-            "Подключаемся к серверу..."
-        );
-
+        setUpgradeMessage("Подключаемся к серверу...");
         updateUpgradeControls();
 
         try{
-
             await requestUpgradeBalance();
-
             await loadUpgradeHistory();
 
             if(upgradeBalance > 0){
-
-                setUpgradeMessage(
-                    "Баланс загружен. Выбирай настройки апгрейда."
-                );
-
+                setUpgradeMessage("Баланс загружен. Выбирай настройки апгрейда.");
             }else{
-
-                setUpgradeMessage(
-                    "Для апгрейда нужен положительный XP-баланс."
-                );
+                setUpgradeMessage("Для апгрейда нужен положительный XP-баланс.");
             }
 
         }catch(error){
-
-            console.error(
-                "UPGRADE FG connection error:",
-                error
-            );
-
-            setUpgradeMessage(
-                error.message,
-                "error"
-            );
+            console.error("UPGRADE FG connection error:",error);
+            setUpgradeMessage(error.message,"error");
         }
     };
 
     window.closeUpgrade = function(){
-
         $("upgradeScreen").style.display = "none";
         $("homeScreen").style.display = "block";
+        window.scrollTo(0,0);
 
-        window.scrollTo(0, 0);
-
-        if(tg?.BackButton){
-            tg.BackButton.hide();
-        }
+        if(tg?.BackButton) tg.BackButton.hide();
     };
 
-    // =====================================
     // INPUT EVENTS
-    // =====================================
+    $("riskRange").addEventListener("input",function(){
+        updateUpgradeControls();
+    });
 
-    $("riskRange").addEventListener(
-        "input",
-        function(){
-            updateUpgradeControls();
-        }
-    );
+    $("betInput").addEventListener("input",function(){
+        let value = Math.floor(Number($("betInput").value) || 1);
+        if(value < 1) value = 1;
 
-    $("betInput").addEventListener(
-        "input",
-        function(){
+        $("betRange").value = String(
+            Math.min(value,Number($("betRange").max))
+        );
 
-            let value = Math.floor(
-                Number($("betInput").value) || 1
-            );
+        updateUpgradeControls();
+    });
 
-            if(value < 1){
-                value = 1;
-            }
+    $("betRange").addEventListener("input",function(){
+        $("betInput").value = $("betRange").value;
+        updateUpgradeControls();
+    });
 
-            $("betRange").value = String(
-                Math.min(
-                    value,
-                    Number($("betRange").max)
-                )
-            );
-
-            updateUpgradeControls();
-        }
-    );
-
-    $("betRange").addEventListener(
-        "input",
-        function(){
-
-            $("betInput").value = $("betRange").value;
-
-            updateUpgradeControls();
-        }
-    );
-
-    // =====================================
     // UPGRADE ANIMATION
-    // =====================================
-
-    function animateUpgrade(won, chance){
-
+    function animateUpgrade(won,chance){
         return new Promise(function(resolve){
-
             const track = $("wheelTrack");
 
             track.classList.remove("slow");
-
-            // Сбрасываем старую анимацию.
             track.style.transition = "none";
             track.style.transform = "rotate(0deg)";
 
             void track.offsetWidth;
 
             const turns = upgradeMode === "slow" ? 4 : 1;
-
             const successDegrees = chance * 3.6;
-
-            // Зелёный сектор начинается от 0 градусов.
-            // Указатель находится на 12 часах в начальном положении.
-            // При положительном вращении он движется по часовой стрелке.
-            // Поэтому победный угол выбирается внутри зелёного сектора,
-            // а проигрышный — внутри тёмного сектора.
 
             let targetDegrees;
 
             if(won){
-
                 targetDegrees =
                     Math.random() *
-                    Math.max(0, successDegrees - 2) + 1;
-
+                    Math.max(0,successDegrees - 2) + 1;
             }else{
-
                 const remaining = 360 - successDegrees;
-
                 targetDegrees =
                     successDegrees +
                     Math.random() *
-                    Math.max(0, remaining - 2) + 1;
+                    Math.max(0,remaining - 2) + 1;
             }
 
-            const finalDegrees =
-                turns * 360 + targetDegrees;
-
-            const duration =
-                upgradeMode === "slow" ? 5200 : 2400;
+            const finalDegrees = turns * 360 + targetDegrees;
+            const duration = upgradeMode === "slow" ? 5200 : 2400;
 
             if(upgradeMode === "slow"){
                 track.classList.add("slow");
@@ -1410,75 +1195,46 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
                 "ms cubic-bezier(.12,.72,.08,1)";
 
             requestAnimationFrame(function(){
-
                 requestAnimationFrame(function(){
-
-                    track.style.transform =
-                        "rotate(" + finalDegrees + "deg)";
+                    track.style.transform = "rotate(" + finalDegrees + "deg)";
 
                     setTimeout(function(){
-
                         track.classList.remove("slow");
-
                         resolve();
-
-                    }, duration + 100);
+                    },duration + 100);
                 });
             });
         });
     }
 
-    // =====================================
     // PERFORM UPGRADE
-    // =====================================
-
     window.playUpgrade = async function(){
-
-        if(upgradeBusy){
-            return;
-        }
+        if(upgradeBusy) return;
 
         if(!getInitData()){
-
-            setUpgradeMessage(
-                "Открой приложение через Telegram-бота.",
-                "error"
-            );
-
+            setUpgradeMessage("Открой приложение через Telegram-бота.","error");
             return;
         }
 
-        const bet = Math.floor(
-            Number($("betInput").value) || 0
-        );
-
+        const bet = Math.floor(Number($("betInput").value) || 0);
         const multiplier = getMultiplier();
-
-        // Ключ множителя должен совпадать с ключом в bot.py.
         const multiplierKey = getMultiplierKey();
 
         if(bet < 1 || bet > upgradeBalance){
-
             setUpgradeMessage(
                 "Ставка должна быть от 1 XP до текущего баланса.",
                 "error"
             );
-
             return;
         }
 
         upgradeBusy = true;
-
         updateUpgradeControls();
 
-        setUpgradeMessage(
-            "Сервер определяет результат..."
-        );
-
+        setUpgradeMessage("Сервер определяет результат...");
         $("wheelTrack").style.transform = "rotate(0deg)";
 
         try{
-
             const requestId =
                 window.crypto?.randomUUID
                     ? window.crypto.randomUUID()
@@ -1491,104 +1247,59 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             const response = await fetch(
                 API_BASE + "/api/upgrade",
                 {
-                    method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
-                    body: JSON.stringify({
-
-                        initData: getInitData(),
-
-                        request_id: requestId,
-
-                        bet: bet,
-
-                        // ВАЖНО: bot.py ожидает строку вида "x2", а не "2".
-                        multiplier: multiplierKey,
-
-                        mode: upgradeMode
+                    method:"POST",
+                    headers:{"Content-Type":"application/json"},
+                    body:JSON.stringify({
+                        initData:getInitData(),
+                        request_id:requestId,
+                        bet:bet,
+                        multiplier:multiplierKey,
+                        mode:upgradeMode
                     })
                 }
             );
 
             let data;
-
             try{
-
                 data = await response.json();
-
             }catch(error){
-
-                throw new Error(
-                    "Сервер вернул некорректный ответ."
-                );
+                throw new Error("Сервер вернул некорректный ответ.");
             }
 
             if(!response.ok || data.ok === false){
-
                 throw new Error(
-                    data.error ||
-                    "Апгрейд отклонён. Код: " + response.status
+                    data.error || "Апгрейд отклонён. Код: " + response.status
                 );
             }
 
-            // Результат обязан прийти с сервера.
-            // Клиент не определяет победу самостоятельно.
-
             if(typeof data.won !== "boolean"){
-
-                throw new Error(
-                    "Сервер не вернул подтверждённый результат."
-                );
+                throw new Error("Сервер не вернул подтверждённый результат.");
             }
 
             const chance = Number(
-                data.chance ??
-                data.success_chance ??
-                getChance()
+                data.chance ?? data.success_chance ?? getChance()
             );
 
             const payout = Math.floor(
-                Number(
-                    data.payout ??
-                    data.reward ??
-                    (data.won ? bet * multiplier : 0)
-                )
+                Number(data.payout ?? data.reward ?? (data.won ? bet * multiplier : 0))
             );
 
             const finalBalance = Number(
-                data.balance_after ??
-                data.balance ??
-                data.new_balance
+                data.balance_after ?? data.balance ?? data.new_balance
             );
 
-            // Показываем результат, полученный от сервера.
-            await animateUpgrade(
-                data.won,
-                chance
-            );
+            await animateUpgrade(data.won,chance);
 
-            // Обновляем баланс только данными сервера.
             if(Number.isFinite(finalBalance)){
-
                 upgradeBalance = finalBalance;
-
             }else{
-
                 await requestUpgradeBalance();
             }
 
-            setText(
-                "upgradeBalance",
-                formatNumber(upgradeBalance)
-            );
-
+            setText("upgradeBalance",formatNumber(upgradeBalance));
             updateUpgradeControls();
 
             if(data.won){
-
                 setUpgradeMessage(
                     "ПОБЕДА! Выплата: +" +
                     formatNumber(payout) +
@@ -1599,10 +1310,9 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
                 );
 
                 $("upgradeWheel").style.boxShadow =
-                    "0 0 25px #45d98a88, 0 12px 30px #0008";
+                    "0 0 25px #00C87888, 0 12px 30px #0008";
 
             }else{
-
                 setUpgradeMessage(
                     "Неудача. Списано " +
                     formatNumber(bet) +
@@ -1613,24 +1323,15 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
                 );
 
                 $("upgradeWheel").style.boxShadow =
-                    "0 0 25px #ff626288, 0 12px 30px #0008";
+                    "0 0 25px #E8797988, 0 12px 30px #0008";
             }
 
             await loadUpgradeHistory();
 
         }catch(error){
+            console.error("UPGRADE FG error:",error);
+            setUpgradeMessage(error.message,"error");
 
-            console.error(
-                "UPGRADE FG error:",
-                error
-            );
-
-            setUpgradeMessage(
-                error.message,
-                "error"
-            );
-
-            // При ошибке пробуем синхронизировать баланс.
             try{
                 await requestUpgradeBalance();
             }catch(balanceError){
@@ -1638,19 +1339,13 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             }
 
         }finally{
-
             upgradeBusy = false;
-
             updateUpgradeControls();
         }
     };
 
-    // =====================================
     // TELEGRAM WEB APP
-    // =====================================
-
     if(tg){
-
         tg.ready();
         tg.expand();
 
@@ -1658,21 +1353,15 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
             tg.requestFullscreen();
         }
 
-        tg.setHeaderColor("#100d1c");
-        tg.setBackgroundColor("#100d1c");
+        tg.setHeaderColor("#080A09");
+        tg.setBackgroundColor("#080A09");
 
         if(tg.BackButton){
-
             tg.BackButton.onClick(function(){
-
                 if($("profileScreen").style.display === "block"){
-
                     window.closeProfile();
-
                 }else if($("upgradeScreen").style.display === "block"){
-
                     window.closeUpgrade();
-
                 }
             });
 
@@ -1680,12 +1369,8 @@ footer{text-align:center;color:#756b83;font-size:10px;margin-top:32px;letter-spa
         }
     }
 
-    // =====================================
     // INITIALIZATION
-    // =====================================
-
     showTelegramUser();
-
     updateUpgradeControls();
 
 })();
