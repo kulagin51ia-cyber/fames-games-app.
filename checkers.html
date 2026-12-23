@@ -1,51 +1,595 @@
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#100d1c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080A09">
 <title>FAMES GAMES — Шашки</title>
 
 <style>
+:root{
+ --bg:#080A09;
+ --panel:#111614;
+ --panel2:#171E1B;
+ --green:#00C878;
+ --green2:#087A4B;
+ --silver:#D8E0DC;
+ --muted:#82918A;
+ --line:rgba(190,215,203,.13);
+ --gold:#D6B77A;
+}
+
 *{box-sizing:border-box}
-body{margin:0;padding:20px 12px 35px;background:#100d1c;color:white;font-family:Arial,sans-serif}
-.container{max-width:480px;margin:auto}
-header{margin:10px 0 24px}
-.logo{font-size:29px;font-weight:900}
-.logo span{color:#a78bfa}
-.subtitle{color:#958ba8;font-size:11px;letter-spacing:3px;margin-top:7px}
-.back{display:inline-block;color:#bba5e9;text-decoration:none;margin-bottom:20px;font-size:14px}
-h2{font-size:24px;margin:0 0 7px}
-.description{color:#a99fb9;font-size:13px;margin-bottom:20px}
-.panel{background:#1d1929;border:1px solid #393047;border-radius:17px;padding:15px;margin-bottom:14px}
-.status{text-align:center;font-size:16px;font-weight:bold;padding:7px 0 14px}
-.board{width:100%;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:3px solid #57416e;border-radius:7px;overflow:hidden}
-.square{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:0;padding:0}
-.light{background:#eadcc7}
-.dark{background:#785b4b}
-.square.selected{box-shadow:inset 0 0 0 4px #b78cff}
-.square.target:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#c9a7ff;opacity:.9}
-.piece{width:76%;height:76%;border-radius:50%;position:relative;z-index:1;box-shadow:0 3px 5px #0008;display:flex;align-items:center;justify-content:center}
-.white-piece{background:radial-gradient(circle at 35% 30%,#fff,#d5c9b9 70%);border:3px solid #a99a88}
-.black-piece{background:radial-gradient(circle at 35% 30%,#777,#17131d 70%);border:3px solid #08070a}
-.king:after{content:"♛";font-size:clamp(14px,4vw,25px);color:#e7bd72;text-shadow:0 1px 3px #000}
-.info{display:flex;justify-content:space-between;gap:8px;color:#bcb0ca;font-size:12px;margin-top:13px}
-.info strong{color:white}
-.actions{display:flex;gap:9px;margin-top:14px}
-button.control{flex:1;background:#8656d6;color:white;border:0;border-radius:11px;padding:13px 8px;font-size:13px;font-weight:bold;cursor:pointer}
-button.secondary{background:#292237;border:1px solid #514266}
-button:disabled{opacity:.45;cursor:not-allowed}
-.rules{font-size:12px;color:#bcb0ca;line-height:1.6}
-.rules strong{color:white}
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode-button{background:#292237;border:1px solid #514266;color:white;border-radius:13px;padding:16px 8px;font-weight:bold;font-size:14px;cursor:pointer}
-.mode-button.active{background:#593b89;border-color:#a78bfa}
-input{width:100%;background:#100d1c;color:white;border:1px solid #514266;border-radius:11px;padding:14px;font-size:18px;text-align:center;letter-spacing:4px;margin:8px 0}
-.room-code{font-size:29px;font-weight:900;letter-spacing:6px;color:#c5a5ff;text-align:center;padding:12px}
-.small{font-size:12px;color:#a99fb9;line-height:1.5;text-align:center}
+
+body{
+ margin:0;
+ min-height:100vh;
+ padding:
+ calc(env(safe-area-inset-top) + 18px)
+ 13px
+ calc(env(safe-area-inset-bottom) + 30px);
+ background:
+ radial-gradient(ellipse at 50% -15%,#173326 0%,transparent 48%),
+ radial-gradient(ellipse at 100% 55%,#102219 0%,transparent 38%),
+ var(--bg);
+ color:#F1F5F2;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+}
+
+button,input{font:inherit}
+button{ -webkit-tap-highlight-color:transparent }
+
+.container{
+ max-width:480px;
+ margin:0 auto;
+}
+
+/* HEADER */
+
+header{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ margin:5px 2px 27px;
+}
+
+.brand{
+ display:flex;
+ align-items:center;
+ gap:11px;
+}
+
+.logo-mark{
+ width:43px;
+ height:43px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:13px;
+ background:
+ linear-gradient(145deg,#26362E,#080C0A 65%);
+ border:1px solid #6A8275;
+ box-shadow:
+ inset 0 1px 2px #FFFFFF30,
+ 0 5px 16px #0009,
+ 0 0 15px #00C87812;
+ color:#E3ECE6;
+ font-size:17px;
+ font-weight:950;
+ letter-spacing:-2px;
+}
+
+.logo-text{
+ font-size:21px;
+ font-weight:950;
+ letter-spacing:1.5px;
+}
+
+.logo-text span{
+ color:var(--green);
+}
+
+.subtitle{
+ color:#82958A;
+ font-size:9px;
+ letter-spacing:3px;
+ margin-top:4px;
+}
+
+.header-label{
+ color:#A9B8AF;
+ font-size:9px;
+ letter-spacing:2px;
+ border:1px solid var(--line);
+ border-radius:20px;
+ padding:8px 10px;
+ background:#FFFFFF05;
+}
+
+/* NAVIGATION */
+
+.back{
+ display:inline-flex;
+ align-items:center;
+ gap:8px;
+ color:#B5C5BB;
+ text-decoration:none;
+ font-size:13px;
+ font-weight:600;
+ margin:0 0 22px 2px;
+}
+
+.back span{
+ color:var(--green);
+ font-size:17px;
+}
+
+/* TITLES */
+
+.page-heading{
+ margin:0 2px 20px;
+}
+
+.eyebrow{
+ color:var(--green);
+ font-size:9px;
+ letter-spacing:3px;
+ font-weight:800;
+ margin-bottom:8px;
+}
+
+h1{
+ margin:0;
+ font-size:30px;
+ line-height:1.1;
+ font-weight:950;
+ letter-spacing:-.7px;
+}
+
+.description{
+ color:#91A097;
+ font-size:12px;
+ margin-top:8px;
+ line-height:1.5;
+}
+
+/* PANELS */
+
+.panel{
+ position:relative;
+ overflow:hidden;
+ background:
+ linear-gradient(145deg,#1B2520 0%,#111714 48%,#0D120F 100%);
+ border:1px solid #52645A55;
+ border-radius:19px;
+ padding:16px;
+ margin-bottom:14px;
+ box-shadow:
+ inset 0 1px 0 #FFFFFF0D,
+ 0 10px 28px #0006;
+}
+
+.panel:before{
+ content:"";
+ position:absolute;
+ top:0;
+ left:12%;
+ right:12%;
+ height:1px;
+ background:linear-gradient(90deg,transparent,#DCE9DF55,transparent);
+ pointer-events:none;
+}
+
+.section-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-bottom:14px;
+}
+
+.section-title{
+ font-size:13px;
+ font-weight:850;
+ letter-spacing:.5px;
+}
+
+.section-tag{
+ font-size:9px;
+ letter-spacing:1.5px;
+ color:#8B9B91;
+}
+
+/* STATUS */
+
+.status{
+ text-align:center;
+ font-size:15px;
+ font-weight:850;
+ padding:5px 0 15px;
+ color:#F0F5F1;
+}
+
+.status:before{
+ content:"";
+ display:inline-block;
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:var(--green);
+ margin:0 9px 1px 0;
+ box-shadow:0 0 10px #00C87899;
+}
+
+/* MODE */
+
+.mode-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+}
+
+.mode-button{
+ min-height:83px;
+ border-radius:14px;
+ border:1px solid #52645A66;
+ background:linear-gradient(145deg,#202A24,#111713);
+ color:#C2CEC6;
+ padding:13px 8px;
+ font-size:12px;
+ font-weight:800;
+ cursor:pointer;
+ transition:.2s;
+}
+
+.mode-icon{
+ display:block;
+ font-size:22px;
+ margin-bottom:9px;
+}
+
+.mode-button.active{
+ color:#E9FFF4;
+ border-color:#00C87899;
+ background:
+ linear-gradient(145deg,#174A33,#10251A);
+ box-shadow:
+ inset 0 1px 0 #FFFFFF20,
+ 0 0 18px #00C87815;
+}
+
+/* ONLINE */
+
+.online-actions{
+ display:grid;
+ gap:10px;
+}
+
+.small{
+ color:#91A097;
+ font-size:11px;
+ line-height:1.6;
+ text-align:center;
+}
+
+input{
+ width:100%;
+ background:#090E0B;
+ color:#EAF3EC;
+ border:1px solid #52645A88;
+ border-radius:12px;
+ padding:15px;
+ font-size:18px;
+ text-align:center;
+ letter-spacing:5px;
+ margin:7px 0;
+ outline:none;
+ transition:.2s;
+}
+
+input:focus{
+ border-color:var(--green);
+ box-shadow:0 0 0 3px #00C87816;
+}
+
+input::placeholder{
+ color:#617168;
+ letter-spacing:3px;
+}
+
+.room-info{
+ margin-top:17px;
+ padding:15px;
+ border:1px solid #00C87844;
+ border-radius:14px;
+ background:linear-gradient(145deg,#10271B,#0C1510);
+}
+
+.room-code{
+ font-size:29px;
+ font-weight:950;
+ letter-spacing:7px;
+ color:#A5F0C8;
+ text-align:center;
+ padding:9px 0;
+ text-shadow:0 0 20px #00C87833;
+}
+
+#roomStatus{
+ color:#B5C8BB;
+}
+
+#onlineMessage{
+ margin-top:12px;
+ color:#9AB6A5;
+}
+
+/* BUTTONS */
+
+button.control{
+ position:relative;
+ overflow:hidden;
+ width:100%;
+ border:1px solid #45D99B77;
+ border-radius:12px;
+ padding:14px 12px;
+ color:#F1FFF7;
+ font-size:12px;
+ font-weight:900;
+ letter-spacing:.5px;
+ cursor:pointer;
+ background:
+ linear-gradient(145deg,#15965F,#087A4B 55%,#075B39);
+ box-shadow:
+ inset 0 1px 0 #FFFFFF38,
+ 0 5px 14px #0005;
+ transition:transform .15s,filter .15s;
+}
+
+button.control:active{
+ transform:scale(.98);
+ filter:brightness(1.15);
+}
+
+button.secondary{
+ color:#C6D3CA;
+ border-color:#67776D66;
+ background:linear-gradient(145deg,#303B34,#1B241F);
+ box-shadow:inset 0 1px 0 #FFFFFF16,0 5px 12px #0004;
+}
+
+button:disabled{
+ opacity:.4;
+ cursor:not-allowed;
+}
+
+/* BOARD */
+
+.board-frame{
+ padding:8px;
+ border-radius:15px;
+ background:
+ linear-gradient(145deg,#A9B6AD,#45564B 25%,#18231C 55%,#7B8C80);
+ box-shadow:
+ 0 12px 25px #0009,
+ inset 0 1px 2px #FFFFFF66,
+ inset 0 -2px 3px #0009;
+}
+
+.board-inner{
+ padding:4px;
+ border-radius:8px;
+ background:#080C09;
+ box-shadow:inset 0 0 0 1px #FFFFFF20;
+}
+
+.board{
+ width:100%;
+ display:grid;
+ grid-template-columns:repeat(8,1fr);
+ aspect-ratio:1;
+ overflow:hidden;
+ border-radius:4px;
+}
+
+.square{
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ aspect-ratio:1;
+ border:0;
+ padding:0;
+ min-width:0;
+ cursor:pointer;
+}
+
+.light{
+ background:
+ linear-gradient(145deg,#D8DED8,#AEB9B0);
+}
+
+.dark{
+ background:
+ linear-gradient(145deg,#244C38,#10271C);
+}
+
+.square.selected{
+ z-index:2;
+ box-shadow:
+ inset 0 0 0 3px #00E58A,
+ inset 0 0 15px #00C87888;
+}
+
+.square.target:after{
+ content:"";
+ position:absolute;
+ width:24%;
+ height:24%;
+ border-radius:50%;
+ background:#00E58A;
+ box-shadow:0 0 12px #00E58A99;
+ opacity:.95;
+}
+
+.square.target:has(.piece):after{
+ width:82%;
+ height:82%;
+ background:transparent;
+ border:3px solid #00E58A;
+ box-shadow:0 0 13px #00E58A99;
+}
+
+/* PIECES */
+
+.piece{
+ width:77%;
+ height:77%;
+ border-radius:50%;
+ position:relative;
+ z-index:1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ transition:transform .15s;
+}
+
+.white-piece{
+ background:
+ radial-gradient(circle at 32% 24%,#FFFFFF 0%,#E6EDE7 25%,#AAB7AC 68%,#69776D 100%);
+ border:2px solid #F3F8F3;
+ box-shadow:
+ inset 0 2px 3px #FFFFFF,
+ inset 0 -4px 5px #5C6B60,
+ 0 3px 4px #0009,
+ 0 0 0 1px #65746A;
+}
+
+.black-piece{
+ background:
+ radial-gradient(circle at 32% 24%,#75877A 0%,#35483B 28%,#111A14 70%,#050806 100%);
+ border:2px solid #84968A;
+ box-shadow:
+ inset 0 2px 3px #FFFFFF35,
+ inset 0 -4px 5px #000,
+ 0 3px 5px #000C,
+ 0 0 0 1px #080D09;
+}
+
+.piece:before{
+ content:"";
+ position:absolute;
+ inset:13%;
+ border-radius:50%;
+ border:1px solid #FFFFFF30;
+}
+
+.king:after{
+ content:"♛";
+ font-size:clamp(14px,4.5vw,25px);
+ color:#E8C77F;
+ text-shadow:0 1px 2px #000,0 0 7px #D6B77A77;
+}
+
+/* GAME INFO */
+
+.info{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin-top:14px;
+}
+
+.player-info{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ padding:11px;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:#FFFFFF05;
+}
+
+.player-disc{
+ width:23px;
+ height:23px;
+ flex-shrink:0;
+ border-radius:50%;
+}
+
+.player-disc.white{
+ background:radial-gradient(circle at 30% 25%,#FFF,#AEB9B0);
+ border:2px solid #E5EBE6;
+ box-shadow:0 2px 5px #0008;
+}
+
+.player-disc.black{
+ background:radial-gradient(circle at 30% 25%,#66776A,#101A13);
+ border:2px solid #84968A;
+ box-shadow:0 2px 5px #0008;
+}
+
+.player-label{
+ color:#8F9F95;
+ font-size:9px;
+ letter-spacing:1px;
+}
+
+.player-count{
+ font-size:16px;
+ font-weight:950;
+ margin-top:2px;
+}
+
+/* ACTIONS */
+
+.actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:9px;
+ margin-top:14px;
+}
+
+/* RULES */
+
+.rules{
+ color:#AEBBB2;
+ font-size:11px;
+ line-height:1.85;
+}
+
+.rules strong{
+ color:#E5EEE7;
+}
+
+.rules-heading{
+ color:var(--green);
+ font-size:10px;
+ font-weight:900;
+ letter-spacing:2px;
+ margin-bottom:10px;
+}
+
+/* FOOTER */
+
+footer{
+ text-align:center;
+ color:#56645B;
+ font-size:9px;
+ letter-spacing:2px;
+ margin-top:25px;
+}
+
 .hidden{display:none!important}
-footer{text-align:center;color:#756b83;font-size:11px;margin-top:25px}
+
+@media(max-width:360px){
+ h1{font-size:26px}
+ .panel{padding:13px}
+ .mode-button{font-size:11px}
+ .player-info{padding:9px}
+}
 </style>
 </head>
 
@@ -53,74 +597,145 @@ footer{text-align:center;color:#756b83;font-size:11px;margin-top:25px}
 <main class="container">
 
 <header>
-<div class="logo">FAMES <span>GAMES</span></div>
-<div class="subtitle">PLAY • COMPETE • WIN</div>
+ <div class="brand">
+  <div class="logo-mark">FG</div>
+  <div>
+   <div class="logo-text">FAMES <span>GAMES</span></div>
+   <div class="subtitle">PLAY · COMPETE · WIN</div>
+  </div>
+ </div>
+ <div class="header-label">GAME 02</div>
 </header>
 
-<a class="back" href="home.html">← На главную</a>
+<a class="back" href="home.html"><span>←</span> На главную</a>
 
-<h2>♟️ Шашки</h2>
-<div class="description">Классические русские шашки · 2 игрока</div>
+<div class="page-heading">
+ <div class="eyebrow">STRATEGY · CLASSIC</div>
+ <h1>Шашки</h1>
+ <div class="description">Классические русские шашки · 2 игрока</div>
+</div>
 
 <section class="panel" id="modePanel">
-<div class="status">Выбери режим игры</div>
-<div class="mode-grid">
-<button class="mode-button active" id="localMode">👥 На одном устройстве</button>
-<button class="mode-button" id="onlineMode">🌐 С другом онлайн</button>
-</div>
+ <div class="section-heading">
+  <div class="section-title">Режим игры</div>
+  <div class="section-tag">CHOOSE MODE</div>
+ </div>
+
+ <div class="mode-grid">
+  <button class="mode-button active" id="localMode">
+   <span class="mode-icon">♟</span>
+   На одном устройстве
+  </button>
+  <button class="mode-button" id="onlineMode">
+   <span class="mode-icon">🌐</span>
+   С другом онлайн
+  </button>
+ </div>
 </section>
 
 <section class="panel hidden" id="onlinePanel">
-<div class="status">Онлайн-игра</div>
-<button class="control" id="createRoom">＋ Создать комнату</button>
-<div style="height:10px"></div>
-<div class="small">Или введи код комнаты друга:</div>
-<input id="roomInput" maxlength="6" placeholder="КОД">
-<button class="control secondary" id="joinRoom">Подключиться</button>
+ <div class="section-heading">
+  <div class="section-title">Онлайн-комната</div>
+  <div class="section-tag">MULTIPLAYER</div>
+ </div>
 
-<div id="roomInfo" class="hidden">
-<div class="small">Код твоей комнаты:</div>
-<div class="room-code" id="roomCode"></div>
-<div class="small" id="roomStatus">Ожидаем второго игрока...</div>
-</div>
+ <div class="online-actions">
+  <button class="control" id="createRoom">＋ СОЗДАТЬ КОМНАТУ</button>
 
-<div class="small" id="onlineMessage" style="margin-top:12px"></div>
+  <div class="small">Или введи код комнаты друга</div>
+
+  <input id="roomInput" maxlength="6" placeholder="КОД КОМНАТЫ" autocomplete="off">
+
+  <button class="control secondary" id="joinRoom">ПОДКЛЮЧИТЬСЯ</button>
+ </div>
+
+ <div id="roomInfo" class="room-info hidden">
+  <div class="small">ТВОЯ КОМНАТА</div>
+  <div class="room-code" id="roomCode"></div>
+  <div class="small" id="roomStatus">Ожидаем второго игрока...</div>
+ </div>
+
+ <div class="small" id="onlineMessage"></div>
 </section>
 
 <section class="panel">
-<div class="status" id="status">Ход белых</div>
-<div class="board" id="board"></div>
+ <div class="section-heading">
+  <div class="section-title">Игровое поле</div>
+  <div class="section-tag">8 × 8</div>
+ </div>
 
-<div class="info">
-<span>⚪ Белые: <strong id="whiteCount">12</strong></span>
-<span>⚫ Чёрные: <strong id="blackCount">12</strong></span>
-</div>
+ <div class="status" id="status">Ход белых</div>
 
-<div class="actions">
-<button class="control" id="restart">↻ Новая игра</button>
-<button class="control secondary" id="rulesBtn">Правила</button>
-</div>
+ <div class="board-frame">
+  <div class="board-inner">
+   <div class="board" id="board"></div>
+  </div>
+ </div>
+
+ <div class="info">
+  <div class="player-info">
+   <div class="player-disc white"></div>
+   <div>
+    <div class="player-label">БЕЛЫЕ</div>
+    <div class="player-count" id="whiteCount">12</div>
+   </div>
+  </div>
+
+  <div class="player-info">
+   <div class="player-disc black"></div>
+   <div>
+    <div class="player-label">ЧЁРНЫЕ</div>
+    <div class="player-count" id="blackCount">12</div>
+   </div>
+  </div>
+ </div>
+
+ <div class="actions">
+  <button class="control" id="restart">↻ НОВАЯ ИГРА</button>
+  <button class="control secondary" id="rulesBtn">ПРАВИЛА</button>
+ </div>
 </section>
 
 <section class="panel hidden" id="rulesPanel">
-<div class="rules">
-<strong>Правила русских шашек:</strong><br>
-• Белые ходят первыми.<br>
-• Обычная шашка ходит по диагонали вперёд.<br>
-• Взятие обязательно.<br>
-• Бить можно вперёд и назад.<br>
-• Если можно продолжить взятие, нужно продолжить серию.<br>
-• Дамка ходит и бьёт по диагонали на расстоянии.
-</div>
+ <div class="rules-heading">GAME RULES</div>
+ <div class="rules">
+  <strong>Правила русских шашек:</strong><br>
+  • Белые ходят первыми.<br>
+  • Обычная шашка ходит по диагонали вперёд.<br>
+  • Взятие обязательно.<br>
+  • Бить можно вперёд и назад.<br>
+  • Если можно продолжить взятие, нужно продолжить серию.<br>
+  • Дамка ходит и бьёт по диагонали на расстоянии.
+ </div>
 </section>
 
-<footer>FAMES GAMES © 2026</footer>
+<footer>FAMES GAMES © 2026 · PLAY WITH STYLE</footer>
+
 </main>
 
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 <script>
 const API="https://secret-santa-bot-p3gv.onrender.com";
+
+const tg=window.Telegram?.WebApp;
+
+if(tg){
+ tg.ready();
+ tg.expand();
+
+ try{
+  tg.setHeaderColor("#080A09");
+  tg.setBackgroundColor("#080A09");
+ }catch(e){}
+
+ if(tg.BackButton){
+  tg.BackButton.show();
+  tg.BackButton.onClick(()=>{
+   window.location.href="home.html";
+  });
+ }
+}
 
 const boardEl=document.getElementById("board");
 const statusEl=document.getElementById("status");
@@ -373,6 +988,7 @@ function render(){
 
    const square=document.createElement("button");
 
+   square.type="button";
    square.className="square "+
     ((r+c)%2===0?"light":"dark");
 
@@ -489,7 +1105,7 @@ function newLocalGame(){
 
  statusEl.textContent="Ход белых";
 
- restartBtn.textContent="↻ Новая игра";
+ restartBtn.textContent="↻ НОВАЯ ИГРА";
  restartBtn.disabled=false;
 
  render();
@@ -684,7 +1300,7 @@ function connectRoom(code){
     "Ничья!":"Партия завершена";
 
    restartBtn.textContent=
-    "🤝 Реванш ("+rematchVotes+"/2)";
+    "🤝 РЕВАНШ ("+rematchVotes+"/2)";
 
    restartBtn.disabled=iVoted;
 
@@ -696,7 +1312,7 @@ function connectRoom(code){
 
   }else if(!onlineReady){
    statusEl.textContent="Ожидаем соперника...";
-   restartBtn.textContent="↻ Новая игра";
+   restartBtn.textContent="↻ НОВАЯ ИГРА";
    restartBtn.disabled=true;
 
   }else{
@@ -704,7 +1320,7 @@ function connectRoom(code){
     (turn==="w"?"Ход белых":"Ход чёрных")+
     " · Ты играешь "+(myColor==="w"?"белыми":"чёрными");
 
-   restartBtn.textContent="↻ Новая игра";
+   restartBtn.textContent="↻ НОВАЯ ИГРА";
    restartBtn.disabled=true;
 
    if(data.round>1){
@@ -749,9 +1365,7 @@ function showMessage(message){
  document.getElementById("onlineMessage").textContent=message;
 }
 
-// =====================================
 // BUTTONS
-// =====================================
 
 document.getElementById("localMode").addEventListener("click",()=>{
  disconnect();
