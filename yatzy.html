@@ -1,0 +1,729 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080A09">
+<title>FAMES GAMES — YATZY</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root{
+ --bg:#080A09;
+ --panel:#111613;
+ --panel2:#171E1A;
+ --green:#00C878;
+ --green2:#087A4B;
+ --silver:#C7D0CB;
+ --muted:#78847D;
+ --border:rgba(190,210,198,.13);
+ --white:#F2F6F3;
+ --red:#D75D5D;
+}
+
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:
+ radial-gradient(ellipse at 50% -20%,rgba(0,200,120,.13),transparent 55%),
+ var(--bg);
+ color:var(--white);
+ font-family:Manrope,Arial,sans-serif;
+ min-height:100vh;
+ padding:0 0 35px;
+}
+button{font-family:inherit;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}
+.app{width:100%;max-width:560px;margin:auto;padding:18px 15px 35px}
+
+.header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:8px 2px 20px;
+}
+.brand{font-size:20px;font-weight:800;letter-spacing:2px}
+.brand span{color:var(--green)}
+.subtitle{font-size:9px;color:var(--muted);letter-spacing:3px;margin-top:3px}
+.back{
+ border:1px solid var(--border);background:var(--panel);
+ color:var(--silver);border-radius:12px;padding:10px 13px;
+ font-size:12px;font-weight:700;
+}
+.section-title{
+ font-size:11px;font-weight:800;letter-spacing:2px;
+ color:var(--muted);text-transform:uppercase;
+ margin:18px 0 10px;
+}
+.card{
+ background:linear-gradient(145deg,rgba(27,36,30,.97),rgba(13,18,15,.98));
+ border:1px solid var(--border);
+ border-radius:19px;padding:16px;
+ box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+.hero{text-align:center;padding:22px 15px 19px}
+.hero h1{
+ margin:0;font-size:34px;letter-spacing:5px;font-weight:800;
+ background:linear-gradient(120deg,#fff,#AAB8B0,#fff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{margin:7px 0 0;color:var(--muted);font-size:11px;letter-spacing:2px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.mode-btn{
+ min-height:105px;border:1px solid var(--border);border-radius:16px;
+ background:linear-gradient(145deg,#19221c,#101511);
+ color:var(--white);padding:15px 10px;text-align:left;
+}
+.mode-btn:active{transform:scale(.98)}
+.mode-icon{font-size:24px;margin-bottom:10px}
+.mode-name{font-size:13px;font-weight:800}
+.mode-desc{font-size:10px;color:var(--muted);margin-top:4px}
+.mode-btn.online{border-color:rgba(0,200,120,.35)}
+.notice{font-size:11px;line-height:1.6;color:var(--muted);margin-top:13px}
+.hidden{display:none!important}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;margin:5px 0 13px}
+.player-label{font-size:12px;font-weight:800}
+.turn-label{font-size:10px;color:var(--green);font-weight:800;letter-spacing:1px}
+.score-strip{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
+.score-player{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:11px 13px;
+}
+.score-player.active{border-color:var(--green);box-shadow:0 0 16px rgba(0,200,120,.08)}
+.score-player .name{font-size:10px;color:var(--muted)}
+.score-player .points{font-size:23px;font-weight:800;margin-top:3px}
+.score-player .points span{font-size:10px;color:var(--muted);font-weight:600}
+
+.dice-card{text-align:center;padding:18px 12px}
+.roll-info{font-size:11px;color:var(--muted);margin-bottom:15px}
+.dice-row{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.die{
+ width:53px;height:53px;border-radius:13px;
+ background:linear-gradient(145deg,#F1F4F1,#B9C4BD);
+ color:#101713;border:1px solid #fff;
+ box-shadow:inset 0 2px 3px #fff,0 5px 12px rgba(0,0,0,.35);
+ display:grid;place-items:center;position:relative;
+ font-size:29px;font-weight:800;user-select:none;
+ transition:.15s;
+}
+.die.kept{
+ background:linear-gradient(145deg,#00E08A,#087A4B);
+ color:#04130B;border-color:#5BFFB5;
+ transform:translateY(-5px);
+ box-shadow:0 7px 17px rgba(0,200,120,.22);
+}
+.die .keep-mark{
+ position:absolute;bottom:-16px;font-size:8px;color:var(--green);
+ letter-spacing:1px;font-weight:800;
+}
+.die.rolling{animation:shake .45s ease}
+@keyframes shake{
+ 0%,100%{transform:rotate(0) scale(1)}
+ 25%{transform:rotate(-12deg) scale(1.08)}
+ 50%{transform:rotate(12deg) scale(.95)}
+ 75%{transform:rotate(-7deg) scale(1.04)}
+}
+.dice-hint{font-size:10px;color:var(--muted);margin-top:23px}
+.actions{display:flex;gap:9px;margin-top:18px}
+.primary{
+ flex:1;border:0;border-radius:13px;padding:15px 10px;
+ background:linear-gradient(120deg,#00D989,#087A4B);
+ color:#04150D;font-size:12px;font-weight:900;letter-spacing:.7px;
+ box-shadow:0 5px 18px rgba(0,200,120,.13);
+}
+.secondary{
+ border:1px solid var(--border);border-radius:13px;
+ background:#18201B;color:var(--silver);padding:13px;
+ font-size:11px;font-weight:800;
+}
+.table-card{padding:12px 10px}
+.table-head{display:flex;justify-content:space-between;align-items:center;margin:3px 4px 10px}
+.table-head strong{font-size:12px;letter-spacing:1px}
+.table-head span{font-size:10px;color:var(--muted)}
+.score-table{width:100%;border-collapse:collapse;font-size:11px}
+.score-table th{
+ color:var(--muted);font-size:9px;letter-spacing:.6px;
+ text-align:center;padding:9px 3px;border-bottom:1px solid var(--border);
+}
+.score-table th:first-child{text-align:left}
+.score-table td{padding:9px 4px;border-bottom:1px solid rgba(190,210,198,.07);text-align:center}
+.score-table td:first-child{text-align:left;color:#D2DAD5;font-weight:600}
+.score-table tr.category{cursor:pointer}
+.score-table tr.category:not(.done):active{background:rgba(0,200,120,.08)}
+.score-table tr.category.selected{background:rgba(0,200,120,.10)}
+.score-table tr.done td{color:#66736B}
+.score-table .value{font-weight:800;color:var(--green);font-size:12px}
+.score-table .empty{color:#556158}
+.score-table .mine{border-left:2px solid var(--green)}
+.score-table .botcol{color:#839088}
+.score-table tr.total td{font-weight:900;border-top:1px solid var(--border);color:var(--white);padding-top:12px}
+.score-table tr.bonus td{color:var(--green);font-size:10px}
+.category-label{display:flex;align-items:center;gap:6px}
+.category-label small{font-size:9px;color:var(--muted);font-weight:500}
+.footer-actions{display:flex;gap:9px;margin-top:13px}
+.footer-actions button{flex:1}
+.status{
+ border:1px solid rgba(0,200,120,.2);background:rgba(0,200,120,.055);
+ color:#A8D9BE;border-radius:12px;padding:11px 13px;
+ font-size:10px;line-height:1.5;margin-top:12px;
+}
+.modal{
+ position:fixed;inset:0;background:rgba(0,0,0,.78);
+ display:flex;align-items:center;justify-content:center;padding:20px;z-index:10;
+}
+.modal-box{
+ width:100%;max-width:360px;background:#121A15;
+ border:1px solid rgba(0,200,120,.3);border-radius:20px;padding:24px;text-align:center;
+}
+.modal-box h2{margin:0 0 8px;font-size:22px}
+.modal-box p{font-size:12px;color:var(--muted);line-height:1.6}
+.modal-box button{width:100%;margin-top:9px}
+.room-input{
+ width:100%;padding:14px;border-radius:12px;border:1px solid var(--border);
+ background:#080D0A;color:white;font-size:16px;text-align:center;
+ letter-spacing:3px;outline:none;margin:10px 0;
+}
+@media(max-width:370px){
+ .die{width:46px;height:46px;font-size:25px}
+ .score-table{font-size:10px}
+ .score-table td{padding:8px 2px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header class="header">
+ <div>
+  <div class="brand">FAMES <span>GAMES</span></div>
+  <div class="subtitle">PREMIUM GAME PLATFORM</div>
+ </div>
+ <button class="back" onclick="goHome()">← НАЗАД</button>
+</header>
+
+<section id="menu">
+ <div class="card hero">
+  <h1>YATZY</h1>
+  <p>ROLL THE DICE · MAKE YOUR STRATEGY</p>
+ </div>
+
+ <div class="section-title">Выбери режим</div>
+ <div class="mode-grid">
+  <button class="mode-btn" onclick="startGame('bot')">
+   <div class="mode-icon">🎲</div>
+   <div class="mode-name">Против бота</div>
+   <div class="mode-desc">Один на один с компьютером</div>
+  </button>
+  <button class="mode-btn online" onclick="showOnline()">
+   <div class="mode-icon">♟</div>
+   <div class="mode-name">С другом</div>
+   <div class="mode-desc">Онлайн-матч по комнате</div>
+  </button>
+ </div>
+ <div class="notice">
+  Бросай пять кубиков, выбирай удачные комбинации и заполняй таблицу из 13 категорий. Побеждает игрок с большим количеством очков.
+ </div>
+</section>
+
+<section id="game" class="hidden">
+ <div class="topbar">
+  <div class="player-label" id="roundLabel">РАУНД 1 / 13</div>
+  <div class="turn-label" id="turnLabel">ТВОЙ ХОД</div>
+ </div>
+
+ <div class="score-strip">
+  <div class="score-player active" id="humanPanel">
+   <div class="name">ТЫ</div>
+   <div class="points" id="humanTotal">0 <span>PTS</span></div>
+  </div>
+  <div class="score-player" id="botPanel">
+   <div class="name">БОТ</div>
+   <div class="points" id="botTotal">0 <span>PTS</span></div>
+  </div>
+ </div>
+
+ <div class="card dice-card">
+  <div class="roll-info" id="rollInfo">БРОСОК 0 ИЗ 3 · ВЫБЕРИ КУБИКИ</div>
+  <div class="dice-row" id="diceRow"></div>
+  <div class="dice-hint" id="diceHint">Нажимай на кубики, чтобы оставить их на следующий бросок</div>
+  <div class="actions">
+   <button class="primary" id="rollBtn" onclick="rollDice()">БРОСИТЬ КУБИКИ</button>
+   <button class="secondary" id="resetKeepBtn" onclick="resetKeep()">СБРОСИТЬ</button>
+  </div>
+ </div>
+
+ <div class="section-title">Таблица результатов</div>
+ <div class="card table-card">
+  <div class="table-head">
+   <strong>СЧЁТ МАТЧА</strong>
+   <span id="tableHint">Выбери категорию после броска</span>
+  </div>
+  <table class="score-table">
+   <thead>
+    <tr>
+     <th>КОМБИНАЦИЯ</th>
+     <th>ТЫ</th>
+     <th>БОТ</th>
+    </tr>
+   </thead>
+   <tbody id="scoreBody"></tbody>
+  </table>
+ </div>
+
+ <div class="status" id="status">
+  Сделай первый бросок. У тебя будет до трёх попыток за ход.
+ </div>
+
+ <div class="footer-actions">
+  <button class="secondary" onclick="newGame()">НОВАЯ ИГРА</button>
+  <button class="secondary" onclick="goHome()">В МЕНЮ</button>
+ </div>
+</section>
+
+<div class="modal hidden" id="onlineModal">
+ <div class="modal-box">
+  <h2>ОНЛАЙН-МАТЧ</h2>
+  <p>Интерфейс онлайн-режима готов. Для создания и подключения к комнате нужно добавить обработчик YATZY в существующий сервер bot.py.</p>
+  <input class="room-input" id="roomCode" placeholder="КОД КОМНАТЫ" maxlength="6">
+  <button class="primary" onclick="onlineNotice()">ПРОДОЛЖИТЬ</button>
+  <button class="secondary" onclick="closeOnline()">ЗАКРЫТЬ</button>
+ </div>
+</div>
+
+<div class="modal hidden" id="endModal">
+ <div class="modal-box">
+  <h2 id="endTitle">МАТЧ ЗАВЕРШЁН</h2>
+  <p id="endText"></p>
+  <button class="primary" onclick="newGame()">ИГРАТЬ ЕЩЁ</button>
+  <button class="secondary" onclick="goHome()">В МЕНЮ</button>
+ </div>
+</div>
+
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if(tg){
+ tg.ready();
+ tg.expand();
+ try{tg.setHeaderColor('#080A09');tg.setBackgroundColor('#080A09')}catch(e){}
+}
+
+const CATEGORIES = [
+ {id:'ones',name:'Единицы',desc:'Сумма единиц'},
+ {id:'twos',name:'Двойки',desc:'Сумма двоек'},
+ {id:'threes',name:'Тройки',desc:'Сумма троек'},
+ {id:'fours',name:'Четвёрки',desc:'Сумма четвёрок'},
+ {id:'fives',name:'Пятёрки',desc:'Сумма пятёрок'},
+ {id:'sixes',name:'Шестёрки',desc:'Сумма шестёрок'},
+ {id:'three',name:'Три одинаковых',desc:'Сумма всех кубиков'},
+ {id:'four',name:'Четыре одинаковых',desc:'Сумма всех кубиков'},
+ {id:'full',name:'Фулл-хаус',desc:'Тройка + пара · 25'},
+ {id:'small',name:'Малый стрит',desc:'4 подряд · 30'},
+ {id:'large',name:'Большой стрит',desc:'5 подряд · 40'},
+ {id:'chance',name:'Шанс',desc:'Сумма всех кубиков'},
+ {id:'yatzy',name:'YATZY',desc:'Пять одинаковых · 50'}
+];
+
+const DICE = ['','⚀','⚁','⚂','⚃','⚄','⚅'];
+
+let players;
+let currentPlayer=0;
+let dice=[1,2,3,4,5];
+let kept=[false,false,false,false,false];
+let rolls=0;
+let turnNumber=1;
+let gameOver=false;
+let rolling=false;
+let bonus=[0,0];
+let extraYatzy=[0,0];
+let lastRollYatzyBonus=false;
+
+function emptyScores(){
+ return Object.fromEntries(CATEGORIES.map(c=>[c.id,null]));
+}
+
+function startGame(mode){
+ players=[
+  {name:'ТЫ',scores:emptyScores(),bonus:0,extra:0,total:0},
+  {name:mode==='bot'?'БОТ':'ИГРОК 2',scores:emptyScores(),bonus:0,extra:0,total:0}
+ ];
+ currentPlayer=0;
+ turnNumber=1;
+ gameOver=false;
+ rolls=0;
+ dice=[1,2,3,4,5];
+ kept=[false,false,false,false,false];
+ document.getElementById('menu').classList.add('hidden');
+ document.getElementById('game').classList.remove('hidden');
+ document.getElementById('endModal').classList.add('hidden');
+ updateAll();
+ setStatus('Твой ход. Сделай первый бросок!');
+}
+
+function newGame(){
+ document.getElementById('endModal').classList.add('hidden');
+ startGame('bot');
+}
+
+function goHome(){
+ document.getElementById('game').classList.add('hidden');
+ document.getElementById('menu').classList.remove('hidden');
+ document.getElementById('onlineModal').classList.add('hidden');
+ document.getElementById('endModal').classList.add('hidden');
+}
+
+function showOnline(){
+ document.getElementById('onlineModal').classList.remove('hidden');
+}
+function closeOnline(){
+ document.getElementById('onlineModal').classList.add('hidden');
+}
+function onlineNotice(){
+ setStatus('Онлайн-режим подключим к серверу bot.py. Сейчас доступна полноценная игра против бота.');
+ closeOnline();
+ document.getElementById('game').classList.remove('hidden');
+ document.getElementById('menu').classList.add('hidden');
+ startGame('bot');
+}
+
+function setStatus(text){
+ document.getElementById('status').textContent=text;
+}
+
+function rollDice(){
+ if(gameOver||rolling||currentPlayer!==0||rolls>=3)return;
+ rolling=true;
+ const btn=document.getElementById('rollBtn');
+ btn.disabled=true;
+ const row=document.getElementById('diceRow');
+ [...row.children].forEach((el,i)=>{
+  if(!kept[i])el.classList.add('rolling');
+ });
+ setTimeout(()=>{
+  for(let i=0;i<5;i++){
+   if(!kept[i])dice[i]=1+Math.floor(Math.random()*6);
+  }
+  rolls++;
+  rolling=false;
+  btn.disabled=false;
+  renderDice();
+  updateAll();
+  setStatus(rolls===3?'Последний бросок сделан. Выбери категорию для записи очков.':'Можешь оставить нужные кубики и бросить ещё раз.');
+ },480);
+}
+
+function renderDice(){
+ const row=document.getElementById('diceRow');
+ row.innerHTML='';
+ dice.forEach((value,i)=>{
+  const el=document.createElement('button');
+  el.className='die'+(kept[i]?' kept':'');
+  el.innerHTML=DICE[value]+(kept[i]?'<span class="keep-mark">KEEP</span>':'');
+  el.disabled=currentPlayer!==0||rolls===0||rolls>=3||gameOver;
+  el.onclick=()=>{kept[i]=!kept[i];renderDice()};
+  row.appendChild(el);
+ });
+}
+
+function resetKeep(){
+ if(currentPlayer!==0||gameOver)return;
+ kept=[false,false,false,false,false];
+ renderDice();
+}
+
+function counts(values){
+ const c=[0,0,0,0,0,0,0];
+ values.forEach(v=>c[v]++);
+ return c;
+}
+
+function isYatzy(values){
+ return values.every(v=>v===values[0]);
+}
+
+function evaluate(id,values,playerIndex){
+ const c=counts(values);
+ const sum=values.reduce((a,b)=>a+b,0);
+ const max=Math.max(...c);
+ const yatzy=isYatzy(values);
+ const player=players[playerIndex];
+ const alreadyYatzy=player.scores.yatzy===50;
+ const extraBonus=yatzy&&alreadyYatzy;
+
+ if(id==='ones')return c[1]*1;
+ if(id==='twos')return c[2]*2;
+ if(id==='threes')return c[3]*3;
+ if(id==='fours')return c[4]*4;
+ if(id==='fives')return c[5]*5;
+ if(id==='sixes')return c[6]*6;
+
+ if(extraBonus){
+  if(id==='full')return 25;
+  if(id==='small')return 30;
+  if(id==='large')return 40;
+  if(id==='three'||id==='four'||id==='chance')return sum;
+ }
+
+ if(id==='three')return max>=3?sum:0;
+ if(id==='four')return max>=4?sum:0;
+ if(id==='full')return c.includes(3)&&c.includes(2)?25:0;
+ if(id==='small'){
+  const s=new Set(values);
+  return (
+   [1,2,3,4].every(v=>s.has(v))||
+   [2,3,4,5].every(v=>s.has(v))||
+   [3,4,5,6].every(v=>s.has(v))
+  )?30:0;
+ }
+ if(id==='large'){
+  const s=new Set(values);
+  return (
+   [1,2,3,4,5].every(v=>s.has(v))||
+   [2,3,4,5,6].every(v=>s.has(v))
+  )?40:0;
+ }
+ if(id==='chance')return sum;
+ if(id==='yatzy')return yatzy?50:0;
+ return 0;
+}
+
+function isExtraYatzy(player,values){
+ return isYatzy(values)&&player.scores.yatzy===50;
+}
+
+function calculateTotal(player){
+ const upper=['ones','twos','threes','fours','fives','sixes']
+  .reduce((s,id)=>s+(player.scores[id]||0),0);
+ const lower=CATEGORIES.slice(6)
+  .reduce((s,c)=>s+(player.scores[c.id]||0),0);
+ const upperBonus=upper>=63?35:0;
+ return {upper,upperBonus,lower,total:upper+upperBonus+lower+player.bonus};
+}
+
+function updateTotals(){
+ players.forEach(p=>{
+  const result=calculateTotal(p);
+  p.total=result.total;
+  p.upper=result.upper;
+  p.upperBonus=result.upperBonus;
+  p.lower=result.lower;
+ });
+}
+
+function renderTable(){
+ const body=document.getElementById('scoreBody');
+ body.innerHTML='';
+ const upperIds=CATEGORIES.slice(0,6).map(c=>c.id);
+
+ CATEGORIES.forEach((cat,index)=>{
+  const tr=document.createElement('tr');
+  const a=players[0].scores[cat.id];
+  const b=players[1].scores[cat.id];
+  tr.className='category'+(a!==null?' done':'');
+  const canChoose=currentPlayer===0&&!gameOver&&rolls>0&&a===null;
+  if(canChoose)tr.onclick=()=>chooseCategory(cat.id);
+  if(canChoose)tr.style.cursor='pointer';
+
+  const hint=cat.desc;
+  tr.innerHTML=`
+   <td><div class="category-label">${cat.name}</div><small>${hint}</small></td>
+   <td class="${a===null?'empty':'value mine'}">${a===null?'—':a}</td>
+   <td class="${b===null?'empty':'botcol'}">${b===null?'—':b}</td>`;
+  body.appendChild(tr);
+
+  if(index===5){
+   const totals=players.map(p=>calculateTotal(p));
+   const bonusRow=document.createElement('tr');
+   bonusRow.className='bonus';
+   bonusRow.innerHTML=`
+    <td>Бонус верхней секции</td>
+    <td>${totals[0].upperBonus?'+35':'—'}</td>
+    <td>${totals[1].upperBonus?'+35':'—'}</td>`;
+   body.appendChild(bonusRow);
+  }
+ });
+
+ const extraRow=document.createElement('tr');
+ extraRow.className='bonus';
+ extraRow.innerHTML=`
+  <td>Бонус YATZY</td>
+  <td>${players[0].bonus?'+ '+players[0].bonus:'—'}</td>
+  <td>${players[1].bonus?'+ '+players[1].bonus:'—'}</td>`;
+ body.appendChild(extraRow);
+
+ const totalRow=document.createElement('tr');
+ totalRow.className='total';
+ totalRow.innerHTML=`
+  <td>ИТОГО</td>
+  <td>${players[0].total}</td>
+  <td>${players[1].total}</td>`;
+ body.appendChild(totalRow);
+}
+
+function updateAll(){
+ updateTotals();
+ document.getElementById('humanTotal').innerHTML=players[0].total+' <span>PTS</span>';
+ document.getElementById('botTotal').innerHTML=players[1].total+' <span>PTS</span>';
+ document.getElementById('humanPanel').classList.toggle('active',currentPlayer===0);
+ document.getElementById('botPanel').classList.toggle('active',currentPlayer===1);
+ document.getElementById('roundLabel').textContent='РАУНД '+Math.min(turnNumber,13)+' / 13';
+ document.getElementById('turnLabel').textContent=currentPlayer===0?'ТВОЙ ХОД':'ХОД БОТА';
+ document.getElementById('rollInfo').textContent='БРОСОК '+rolls+' ИЗ 3';
+ document.getElementById('rollBtn').disabled=currentPlayer!==0||rolls>=3||gameOver||rolling;
+ document.getElementById('rollBtn').textContent=rolls===0?'БРОСИТЬ КУБИКИ':rolls>=3?'ВЫБЕРИ КАТЕГОРИЮ':'БРОСИТЬ ЕЩЁ';
+ document.getElementById('tableHint').textContent=rolls>0&&currentPlayer===0?'Нажми на категорию':'Результаты игроков';
+ renderDice();
+ renderTable();
+}
+
+function chooseCategory(id){
+ if(currentPlayer!==0||rolls===0||gameOver)return;
+ const player=players[0];
+ if(player.scores[id]!==null)return;
+
+ const yatzyBonus=isExtraYatzy(player,dice);
+ const score=evaluate(id,dice,0);
+ player.scores[id]=score;
+ if(yatzyBonus)player.bonus+=100;
+
+ finishTurn();
+}
+
+function finishTurn(){
+ updateTotals();
+ if(players.every(p=>CATEGORIES.every(c=>p.scores[c.id]!==null))){
+  endGame();
+  return;
+ }
+
+ turnNumber++;
+ currentPlayer=1;
+ rolls=0;
+ kept=[false,false,false,false,false];
+ updateAll();
+ setStatus('Теперь ход бота.');
+ setTimeout(botTurn,700);
+}
+
+function botChooseCategory(values){
+ const p=players[1];
+ const open=CATEGORIES.filter(c=>p.scores[c.id]===null);
+ if(!open.length)return null;
+
+ const extra=isExtraYatzy(p,values);
+ let best=null,bestValue=-Infinity;
+
+ open.forEach(cat=>{
+  const score=evaluate(cat.id,values,1);
+  let value=score;
+
+  if(cat.id==='yatzy')value+=score?35: -5;
+  if(cat.id==='full'&&score===0)value-=4;
+  if(cat.id==='small'&&score===0)value-=3;
+  if(cat.id==='large'&&score===0)value-=5;
+
+  if(['ones','twos','threes','fours','fives','sixes'].includes(cat.id)){
+   const upperPotential=score;
+   value=score+(upperPotential>=3?4:0);
+  }
+  if(extra&&['full','small','large'].includes(cat.id)&&score>0)value+=10;
+  if(score===0)value-=2;
+
+  if(value>bestValue){bestValue=value;best=cat.id}
+ });
+ return best;
+}
+
+function botRoll(){
+ for(let i=0;i<5;i++){
+  if(!kept[i])dice[i]=1+Math.floor(Math.random()*6);
+ }
+ rolls++;
+}
+
+function botDecideKeep(){
+ const c=counts(dice);
+ const max=Math.max(...c);
+ const target=c.indexOf(max);
+
+ if(rolls===1){
+  if(max>=2){
+   kept=dice.map(v=>v===target);
+  }else{
+   const high=Math.max(...dice);
+   kept=dice.map(v=>v===high);
+  }
+ }else if(rolls===2){
+  if(max>=2)kept=dice.map(v=>v===target);
+  else{
+   const high=Math.max(...dice);
+   kept=dice.map(v=>v===high);
+  }
+ }
+}
+
+function botTurn(){
+ if(gameOver||currentPlayer!==1)return;
+ rolls=0;
+ kept=[false,false,false,false,false];
+ botRoll();
+ updateAll();
+
+ setTimeout(()=>{
+  botDecideKeep();
+  botRoll();
+  updateAll();
+
+  setTimeout(()=>{
+   botDecideKeep();
+   botRoll();
+   const chosen=botChooseCategory(dice);
+   if(chosen){
+    const p=players[1];
+    const extra=isExtraYatzy(p,dice);
+    p.scores[chosen]=evaluate(chosen,dice,1);
+    if(extra)p.bonus+=100;
+   }
+   setStatus('Бот записал результат. Твой следующий ход.');
+   finishBotTurn();
+  },650);
+ },650);
+}
+
+function finishBotTurn(){
+ updateTotals();
+ if(players.every(p=>CATEGORIES.every(c=>p.scores[c.id]!==null))){
+  endGame();
+  return;
+ }
+ currentPlayer=0;
+ rolls=0;
+ kept=[false,false,false,false,false];
+ turnNumber++;
+ updateAll();
+ setStatus('Твой ход! Бросай кубики.');
+}
+
+function endGame(){
+ gameOver=true;
+ updateTotals();
+ updateAll();
+ const a=players[0].total;
+ const b=players[1].total;
+ let title='НИЧЬЯ';
+ if(a>b)title='ТЫ ПОБЕДИЛ!';
+ if(b>a)title='ПОБЕДИЛ БОТ';
+ document.getElementById('endTitle').textContent=title;
+ document.getElementById('endText').textContent=
+  'Твой результат: '+a+' очков. Бот: '+b+' очков.';
+ document.getElementById('endModal').classList.remove('hidden');
+}
+
+renderDice();
+</script>
+</body>
+</html>
