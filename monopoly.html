@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta name="theme-color" content="#080A09">
+
+    <title>FAMES EMPIRE</title>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+    <link rel="stylesheet" href="monopoly.css">
+</head>
+
+<body>
+
+<div class="app" id="app">
+
+    <!-- HEADER -->
+    <header class="topbar">
+        <button class="back-button" id="backButton" aria-label="Назад">
+            ←
+        </button>
+
+        <div class="brand">
+            <span class="brand-name">FAMES</span>
+            <span class="brand-subtitle">EMPIRE</span>
+        </div>
+
+        <button class="menu-button" id="menuButton" aria-label="Меню">
+            ⋮
+        </button>
+    </header>
+
+
+    <!-- GAME TITLE -->
+    <section class="game-heading">
+        <div class="game-heading-label">BUILD YOUR EMPIRE</div>
+        <h1>FAMES EMPIRE</h1>
+        <p>Покупай города. Создавай империю.</p>
+    </section>
+
+
+    <!-- GAME STATUS -->
+    <section class="game-status">
+        <div class="status-item">
+            <span class="status-label">СТАТУС</span>
+            <strong id="gameStatus">ОЖИДАНИЕ</strong>
+        </div>
+
+        <div class="status-item">
+            <span class="status-label">КОМНАТА</span>
+            <strong id="roomCode">------</strong>
+        </div>
+
+        <div class="status-item">
+            <span class="status-label">ИГРОКИ</span>
+            <strong id="playersCount">1 / 4</strong>
+        </div>
+    </section>
+
+
+    <!-- PLAYERS -->
+    <section class="players-section">
+        <div class="section-title">
+            <span>ИГРОКИ</span>
+            <span class="section-caption">EMPIRE MEMBERS</span>
+        </div>
+
+        <div class="players-list" id="playersList">
+
+            <div class="player-card active-player" data-player="0">
+                <div class="player-avatar">👑</div>
+
+                <div class="player-info">
+                    <strong class="player-name">Игрок 1</strong>
+                    <span class="player-money">1500 £</span>
+                </div>
+
+                <span class="player-turn">ХОД</span>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- BOARD -->
+    <main class="board-section">
+
+        <div class="board-top-info">
+            <span>GAME BOARD</span>
+            <span>40 SPACES</span>
+        </div>
+
+        <div class="board-wrapper">
+
+            <div class="board" id="gameBoard">
+
+                <!-- TOP LEFT CORNER -->
+                <div class="tile corner free-parking" data-space="20" data-type="free-parking">
+                    <span class="tile-corner-icon">🅿</span>
+                    <span class="tile-corner-title">FREE</span>
+                    <span class="tile-corner-subtitle">PARKING</span>
+                </div>
+
+                <!-- TOP SIDE: 21-29 -->
+                <div class="tile city red" data-space="21" data-type="city" data-title="Madrid" data-price="175">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">MADRID</span>
+                    <span class="tile-price">175 £</span>
+                </div>
+
+                <div class="tile question" data-space="22" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile city red" data-space="23" data-type="city" data-title="Warsaw" data-price="175">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">WARSAW</span>
+                    <span class="tile-price">175 £</span>
+                </div>
+
+                <div class="tile city red" data-space="24" data-type="city" data-title="Beijing" data-price="200">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">BEIJING</span>
+                    <span class="tile-price">200 £</span>
+                </div>
+
+                <div class="tile money" data-space="25" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile city yellow" data-space="26" data-type="city" data-title="Seoul" data-price="225">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">SEOUL</span>
+                    <span class="tile-price">225 £</span>
+                </div>
+
+                <div class="tile city yellow" data-space="27" data-type="city" data-title="Tokyo" data-price="225">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">TOKYO</span>
+                    <span class="tile-price">225 £</span>
+                </div>
+
+                <div class="tile question" data-space="28" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile city yellow" data-space="29" data-type="city" data-title="Amsterdam" data-price="250">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">AMSTERDAM</span>
+                    <span class="tile-price">250 £</span>
+                </div>
+
+
+                <!-- TOP RIGHT CORNER -->
+                <div class="tile corner jail" data-space="30" data-type="jail">
+                    <span class="tile-corner-icon">🐸</span>
+                    <span class="tile-corner-title">JAIL</span>
+                    <span class="tile-corner-subtitle">ТЮРЬМА</span>
+                </div>
+
+
+                <!-- RIGHT SIDE: 31-39 -->
+                <div class="tile city green" data-space="31" data-type="city" data-title="Paris" data-price="300">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">PARIS</span>
+                    <span class="tile-price">300 £</span>
+                </div>
+
+                <div class="tile city green" data-space="32" data-type="city" data-title="Dubai" data-price="350">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">DUBAI</span>
+                    <span class="tile-price">350 £</span>
+                </div>
+
+                <div class="tile money" data-space="33" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile city green" data-space="34" data-type="city" data-title="London" data-price="400">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">LONDON</span>
+                    <span class="tile-price">400 £</span>
+                </div>
+
+                <div class="tile question" data-space="35" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile money" data-space="36" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile city dark-blue" data-space="37" data-type="city" data-title="New York" data-price="500">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">NEW YORK</span>
+                    <span class="tile-price">500 £</span>
+                </div>
+
+                <div class="tile question" data-space="38" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile city dark-blue" data-space="39" data-type="city" data-title="Singapore" data-price="600">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">SINGAPORE</span>
+                    <span class="tile-price">600 £</span>
+                </div>
+
+
+                <!-- BOTTOM RIGHT CORNER -->
+                <div class="tile corner go" data-space="0" data-type="go">
+                    <span class="tile-corner-icon">👑</span>
+                    <span class="tile-corner-title">GO</span>
+                    <span class="tile-corner-subtitle">+200 £</span>
+                </div>
+
+
+                <!-- BOTTOM SIDE: 9-1 -->
+                <div class="tile city brown" data-space="1" data-type="city" data-title="Cairo" data-price="50">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">CAIRO</span>
+                    <span class="tile-price">50 £</span>
+                </div>
+
+                <div class="tile question" data-space="2" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile city brown" data-space="3" data-type="city" data-title="New Delhi" data-price="50">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">NEW DELHI</span>
+                    <span class="tile-price">50 £</span>
+                </div>
+
+                <div class="tile money" data-space="4" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile question" data-space="5" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile city light-blue" data-space="6" data-type="city" data-title="Jakarta" data-price="75">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">JAKARTA</span>
+                    <span class="tile-price">75 £</span>
+                </div>
+
+                <div class="tile money" data-space="7" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile city light-blue" data-space="8" data-type="city" data-title="Manila" data-price="75">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">MANILA</span>
+                    <span class="tile-price">75 £</span>
+                </div>
+
+                <div class="tile city light-blue" data-space="9" data-type="city" data-title="Bangkok" data-price="100">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">BANGKOK</span>
+                    <span class="tile-price">100 £</span>
+                </div>
+
+
+                <!-- BOTTOM LEFT CORNER -->
+                <div class="tile corner chill-jail" data-space="10" data-type="chill-jail">
+                    <div class="corner-half chill-half">
+                        <span>😎</span>
+                        <strong>CHILL</strong>
+                    </div>
+                    <div class="corner-half jail-half">
+                        <strong>JAIL</strong>
+                    </div>
+                </div>
+
+
+                <!-- LEFT SIDE: 11-19 -->
+                <div class="tile city pink" data-space="11" data-type="city" data-title="Istanbul" data-price="100">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">ISTANBUL</span>
+                    <span class="tile-price">100 £</span>
+                </div>
+
+                <div class="tile question" data-space="12" data-type="question">
+                    <span class="tile-icon">?</span>
+                    <span class="tile-name">ВОПРОС</span>
+                </div>
+
+                <div class="tile city pink" data-space="13" data-type="city" data-title="Mexico City" data-price="100">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">MEXICO CITY</span>
+                    <span class="tile-price">100 £</span>
+                </div>
+
+                <div class="tile city pink" data-space="14" data-type="city" data-title="Buenos Aires" data-price="125">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">BUENOS AIRES</span>
+                    <span class="tile-price">125 £</span>
+                </div>
+
+                <div class="tile money" data-space="15" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile city orange" data-space="16" data-type="city" data-title="Moscow" data-price="125">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">MOSCOW</span>
+                    <span class="tile-price">125 £</span>
+                </div>
+
+                <div class="tile money" data-space="17" data-type="money">
+                    <span class="tile-icon">💸</span>
+                    <span class="tile-name">ДЕНЬГИ</span>
+                </div>
+
+                <div class="tile city orange" data-space="18" data-type="city" data-title="Saint Petersburg" data-price="125">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">SAINT PETERSBURG</span>
+                    <span class="tile-price">125 £</span>
+                </div>
+
+                <div class="tile city orange" data-space="19" data-type="city" data-title="Rome" data-price="150">
+                    <span class="tile-color"></span>
+                    <span class="tile-name">ROME</span>
+                    <span class="tile-price">150 £</span>
+                </div>
+
+
+                <!-- BOARD CENTER -->
+                <div class="board-center" id="boardCenter">
+
+                    <div class="center-brand">
+                        <span>FAMES</span>
+                        <strong>EMPIRE</strong>
+                    </div>
+
+                    <div class="center-divider"></div>
+
+                    <div class="center-message">
+                        BUILD YOUR EMPIRE
+                    </div>
+
+                    <div class="dice-area">
+                        <div class="dice" id="diceOne">?</div>
+                        <div class="dice" id="diceTwo">?</div>
+                    </div>
+
+                    <div class="dice-total" id="diceTotal">
+                        БРОСЬ КУБИКИ
+                    </div>
+
+                    <div class="center-players" id="boardTokens"></div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+
+    <!-- CURRENT TURN -->
+    <section class="turn-panel">
+
+        <div class="turn-header">
+            <div>
+                <span class="section-caption">ТЕКУЩИЙ ХОД</span>
+                <h2 id="currentPlayerName">Игрок 1</h2>
+            </div>
+
+            <div class="turn-money">
+                <span>БАЛАНС</span>
+                <strong id="currentPlayerMoney">1500 £</strong>
+            </div>
+        </div>
+
+        <button class="roll-button" id="rollDiceButton">
+            <span>🎲</span>
+            БРОСИТЬ КУБИКИ
+        </button>
+
+        <div class="action-buttons">
+            <button class="action-button" id="buyButton" disabled>
+                КУПИТЬ
+            </button>
+
+            <button class="action-button secondary" id="endTurnButton" disabled>
+                ЗАВЕРШИТЬ ХОД
+            </button>
+        </div>
+
+        <div class="game-message" id="gameMessage">
+            Ожидаем начала игры...
+        </div>
+
+    </section>
+
+
+    <!-- PROPERTY INFO -->
+    <section class="property-panel" id="propertyPanel" hidden>
+
+        <div class="section-title">
+            <span>ГОРОД</span>
+            <span class="section-caption">PROPERTY DETAILS</span>
+        </div>
+
+        <div class="property-content">
+            <div class="property-name" id="propertyName">CITY</div>
+            <div class="property-price" id="propertyPrice">0 £</div>
+            <div class="property-owner" id="propertyOwner">Свободный город</div>
+        </div>
+
+    </section>
+
+
+    <!-- GAME FOOTER -->
+    <footer class="game-footer">
+        <span>FAMES GAMES</span>
+        <span>BUILD YOUR EMPIRE</span>
+    </footer>
+
+</div>
+
+
+<script src="monopoly.js"></script>
+
+</body>
+</html>
