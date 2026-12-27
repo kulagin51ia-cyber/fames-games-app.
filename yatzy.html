@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -12,54 +13,36 @@
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root{
- --bg:#080A09;
- --panel:#111613;
- --panel2:#171E1A;
- --green:#00C878;
- --green2:#087A4B;
- --silver:#C7D0CB;
- --muted:#78847D;
- --border:rgba(190,210,198,.13);
- --white:#F2F6F3;
- --red:#D75D5D;
+ --bg:#080A09;--panel:#111613;--panel2:#171E1A;
+ --green:#00C878;--green2:#087A4B;--silver:#C7D0CB;
+ --muted:#78847D;--border:rgba(190,210,198,.13);
+ --white:#F2F6F3;--red:#D75D5D;
 }
-
 *{box-sizing:border-box}
 body{
  margin:0;
- background:
- radial-gradient(ellipse at 50% -20%,rgba(0,200,120,.13),transparent 55%),
- var(--bg);
- color:var(--white);
- font-family:Manrope,Arial,sans-serif;
- min-height:100vh;
- padding:0 0 35px;
+ background:radial-gradient(ellipse at 50% -20%,rgba(0,200,120,.13),transparent 55%),var(--bg);
+ color:var(--white);font-family:Manrope,Arial,sans-serif;
+ min-height:100vh;padding:0 0 35px;
 }
 button{font-family:inherit;cursor:pointer}
 button:disabled{opacity:.35;cursor:not-allowed}
 .app{width:100%;max-width:560px;margin:auto;padding:18px 15px 35px}
-
-.header{
- display:flex;align-items:center;justify-content:space-between;
- padding:8px 2px 20px;
-}
+.header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 20px}
 .brand{font-size:20px;font-weight:800;letter-spacing:2px}
 .brand span{color:var(--green)}
 .subtitle{font-size:9px;color:var(--muted);letter-spacing:3px;margin-top:3px}
 .back{
- border:1px solid var(--border);background:var(--panel);
- color:var(--silver);border-radius:12px;padding:10px 13px;
- font-size:12px;font-weight:700;
+ border:1px solid var(--border);background:var(--panel);color:var(--silver);
+ border-radius:12px;padding:10px 13px;font-size:12px;font-weight:700;
 }
 .section-title{
- font-size:11px;font-weight:800;letter-spacing:2px;
- color:var(--muted);text-transform:uppercase;
- margin:18px 0 10px;
+ font-size:11px;font-weight:800;letter-spacing:2px;color:var(--muted);
+ text-transform:uppercase;margin:18px 0 10px;
 }
 .card{
  background:linear-gradient(145deg,rgba(27,36,30,.97),rgba(13,18,15,.98));
- border:1px solid var(--border);
- border-radius:19px;padding:16px;
+ border:1px solid var(--border);border-radius:19px;padding:16px;
  box-shadow:0 12px 35px rgba(0,0,0,.2);
 }
 .hero{text-align:center;padding:22px 15px 19px}
@@ -89,10 +72,13 @@ button:disabled{opacity:.35;cursor:not-allowed}
 .score-strip{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px}
 .score-player{
  background:var(--panel);border:1px solid var(--border);
- border-radius:13px;padding:11px 13px;
+ border-radius:13px;padding:11px 13px;min-width:0;
 }
 .score-player.active{border-color:var(--green);box-shadow:0 0 16px rgba(0,200,120,.08)}
-.score-player .name{font-size:10px;color:var(--muted)}
+.score-player .name{
+ font-size:10px;color:var(--muted);overflow:hidden;
+ text-overflow:ellipsis;white-space:nowrap;
+}
 .score-player .points{font-size:23px;font-weight:800;margin-top:3px}
 .score-player .points span{font-size:10px;color:var(--muted);font-weight:600}
 
@@ -105,13 +91,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
  color:#101713;border:1px solid #fff;
  box-shadow:inset 0 2px 3px #fff,0 5px 12px rgba(0,0,0,.35);
  display:grid;place-items:center;position:relative;
- font-size:29px;font-weight:800;user-select:none;
- transition:.15s;
+ font-size:29px;font-weight:800;user-select:none;transition:.15s;
 }
 .die.kept{
  background:linear-gradient(145deg,#00E08A,#087A4B);
- color:#04130B;border-color:#5BFFB5;
- transform:translateY(-5px);
+ color:#04130B;border-color:#5BFFB5;transform:translateY(-5px);
  box-shadow:0 7px 17px rgba(0,200,120,.22);
 }
 .die .keep-mark{
@@ -185,6 +169,12 @@ button:disabled{opacity:.35;cursor:not-allowed}
  background:#080D0A;color:white;font-size:16px;text-align:center;
  letter-spacing:3px;outline:none;margin:10px 0;
 }
+.room-code{
+ font-size:26px;font-weight:900;letter-spacing:5px;color:var(--green);
+ padding:12px;margin:12px 0;border:1px dashed rgba(0,200,120,.4);
+ border-radius:12px;background:rgba(0,200,120,.05);
+}
+.online-divider{font-size:10px;color:var(--muted);margin:15px 0 4px}
 @media(max-width:370px){
  .die{width:46px;height:46px;font-size:25px}
  .score-table{font-size:10px}
@@ -236,11 +226,11 @@ button:disabled{opacity:.35;cursor:not-allowed}
 
  <div class="score-strip">
   <div class="score-player active" id="humanPanel">
-   <div class="name">ТЫ</div>
+   <div class="name" id="humanName">ТЫ</div>
    <div class="points" id="humanTotal">0 <span>PTS</span></div>
   </div>
   <div class="score-player" id="botPanel">
-   <div class="name">БОТ</div>
+   <div class="name" id="botName">БОТ</div>
    <div class="points" id="botTotal">0 <span>PTS</span></div>
   </div>
  </div>
@@ -263,11 +253,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
   </div>
   <table class="score-table">
    <thead>
-    <tr>
-     <th>КОМБИНАЦИЯ</th>
-     <th>ТЫ</th>
-     <th>БОТ</th>
-    </tr>
+    <tr><th>КОМБИНАЦИЯ</th><th id="scoreHeadA">ТЫ</th><th id="scoreHeadB">БОТ</th></tr>
    </thead>
    <tbody id="scoreBody"></tbody>
   </table>
@@ -286,10 +272,24 @@ button:disabled{opacity:.35;cursor:not-allowed}
 <div class="modal hidden" id="onlineModal">
  <div class="modal-box">
   <h2>ОНЛАЙН-МАТЧ</h2>
-  <p>Интерфейс онлайн-режима готов. Для создания и подключения к комнате нужно добавить обработчик YATZY в существующий сервер bot.py.</p>
-  <input class="room-input" id="roomCode" placeholder="КОД КОМНАТЫ" maxlength="6">
-  <button class="primary" onclick="onlineNotice()">ПРОДОЛЖИТЬ</button>
+  <p>Создай комнату и отправь её код другу или введи код уже созданной комнаты.</p>
+  <button class="primary" id="createRoomBtn" onclick="createOnlineRoom()">СОЗДАТЬ КОМНАТУ</button>
+  <div class="online-divider">ИЛИ ПОДКЛЮЧИТЬСЯ К ДРУГУ</div>
+  <input class="room-input" id="roomCode" placeholder="КОД КОМНАТЫ" maxlength="6" autocomplete="off">
+  <button class="primary" id="joinRoomBtn" onclick="joinOnlineRoom()">ВОЙТИ В КОМНАТУ</button>
   <button class="secondary" onclick="closeOnline()">ЗАКРЫТЬ</button>
+  <p id="onlineError" style="color:#D98A8A"></p>
+ </div>
+</div>
+
+<div class="modal hidden" id="roomModal">
+ <div class="modal-box">
+  <h2>КОМНАТА СОЗДАНА</h2>
+  <p>Отправь этот код другу. Матч начнётся, когда он подключится.</p>
+  <div class="room-code" id="roomCodeDisplay">------</div>
+  <button class="primary" onclick="copyRoomCode()">СКОПИРОВАТЬ КОД</button>
+  <button class="secondary" onclick="closeRoomModal()">ПРОДОЛЖИТЬ</button>
+  <p id="roomWaitText">Ожидаем второго игрока...</p>
  </div>
 </div>
 
@@ -297,7 +297,7 @@ button:disabled{opacity:.35;cursor:not-allowed}
  <div class="modal-box">
   <h2 id="endTitle">МАТЧ ЗАВЕРШЁН</h2>
   <p id="endText"></p>
-  <button class="primary" onclick="newGame()">ИГРАТЬ ЕЩЁ</button>
+  <button class="primary" id="endPlayBtn" onclick="newGame()">ИГРАТЬ ЕЩЁ</button>
   <button class="secondary" onclick="goHome()">В МЕНЮ</button>
  </div>
 </div>
@@ -311,6 +311,30 @@ if(tg){
  tg.expand();
  try{tg.setHeaderColor('#080A09');tg.setBackgroundColor('#080A09')}catch(e){}
 }
+
+/* API и онлайн-соединение */
+const API_BASE='https://secret-santa-bot-p3gv.onrender.com';
+let onlineMode=false;
+let onlineSocket=null;
+let onlineState=null;
+let onlineRoomCode='';
+let onlineConnecting=false;
+let onlineKeep=[false,false,false,false,false];
+let onlineMyMark=null;
+let onlineCanRoll=false;
+let onlineFinished=false;
+let onlineRematchVoted=false;
+
+const SERVER_CATEGORY={
+ ones:'ones',twos:'twos',threes:'threes',fours:'fours',fives:'fives',sixes:'sixes',
+ three:'three_kind',four:'four_kind',full:'full_house',
+ small:'small_straight',large:'large_straight',
+ chance:'chance',yatzy:'yahtzee'
+};
+
+const LOCAL_CATEGORY=Object.fromEntries(
+ Object.entries(SERVER_CATEGORY).map(([local,server])=>[server,local])
+);
 
 const CATEGORIES = [
  {id:'ones',name:'Единицы',desc:'Сумма единиц'},
@@ -346,7 +370,348 @@ function emptyScores(){
  return Object.fromEntries(CATEGORIES.map(c=>[c.id,null]));
 }
 
+function getInitData(){
+ return tg?.initData||'';
+}
+
+function showGame(){
+ document.getElementById('menu').classList.add('hidden');
+ document.getElementById('game').classList.remove('hidden');
+ document.getElementById('endModal').classList.add('hidden');
+}
+
+function setOnlineError(message){
+ document.getElementById('onlineError').textContent=message||'';
+}
+
+async function createOnlineRoom(){
+ if(onlineConnecting)return;
+ const initData=getInitData();
+ if(!initData){
+  setOnlineError('Открой игру через Telegram, чтобы создать комнату.');
+  return;
+ }
+
+ onlineConnecting=true;
+ const btn=document.getElementById('createRoomBtn');
+ btn.disabled=true;
+ btn.textContent='СОЗДАЁМ...';
+ setOnlineError('');
+
+ try{
+  const response=await fetch(API_BASE+'/api/yatzy/rooms',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({initData})
+  });
+  const data=await response.json();
+
+  if(!response.ok||!data.ok||!data.code){
+   throw new Error(data.message||data.error||'Не удалось создать комнату.');
+  }
+
+  onlineRoomCode=String(data.code).toUpperCase();
+  document.getElementById('roomCodeDisplay').textContent=onlineRoomCode;
+  document.getElementById('onlineModal').classList.add('hidden');
+  document.getElementById('roomModal').classList.remove('hidden');
+
+  await connectOnline(onlineRoomCode);
+ }catch(error){
+  setOnlineError(error.message||'Ошибка создания комнаты.');
+ }finally{
+  onlineConnecting=false;
+  btn.disabled=false;
+  btn.textContent='СОЗДАТЬ КОМНАТУ';
+ }
+}
+
+async function joinOnlineRoom(){
+ if(onlineConnecting)return;
+ const code=document.getElementById('roomCode').value.trim().toUpperCase();
+ if(!code||code.length!==6){
+  setOnlineError('Введи шестизначный код комнаты.');
+  return;
+ }
+ if(!getInitData()){
+  setOnlineError('Открой игру через Telegram, чтобы подключиться.');
+  return;
+ }
+
+ onlineConnecting=true;
+ const btn=document.getElementById('joinRoomBtn');
+ btn.disabled=true;
+ btn.textContent='ПОДКЛЮЧАЕМСЯ...';
+ setOnlineError('');
+
+ try{
+  onlineRoomCode=code;
+  document.getElementById('onlineModal').classList.add('hidden');
+  await connectOnline(code);
+ }catch(error){
+  setOnlineError(error.message||'Не удалось подключиться.');
+ }finally{
+  onlineConnecting=false;
+  btn.disabled=false;
+  btn.textContent='ВОЙТИ В КОМНАТУ';
+ }
+}
+
+function connectOnline(code){
+ return new Promise((resolve,reject)=>{
+  if(onlineSocket){
+   try{onlineSocket.close()}catch(e){}
+   onlineSocket=null;
+  }
+
+  const initData=getInitData();
+  const wsBase=API_BASE.replace(/^https:/,'wss:').replace(/^http:/,'ws:');
+  const url=wsBase+'/ws/yatzy/'+encodeURIComponent(code)+'?initData='+encodeURIComponent(initData);
+
+  setStatus('Подключаемся к комнате '+code+'...');
+  showGame();
+
+  onlineMode=true;
+  onlineFinished=false;
+  onlineRematchVoted=false;
+  onlineKeep=[false,false,false,false,false];
+  onlineState=null;
+  onlineMyMark=null;
+
+  const socket=new WebSocket(url);
+  onlineSocket=socket;
+  let settled=false;
+
+  socket.onopen=()=>{
+   if(!settled){settled=true;resolve(true)}
+   setStatus('Соединение установлено. Ожидаем состояние комнаты...');
+  };
+
+  socket.onmessage=(event)=>{
+   let message;
+   try{message=JSON.parse(event.data)}catch(e){return}
+
+   if(message.type==='error'){
+    const errorText=message.message||'Ошибка онлайн-матча';
+    setStatus(errorText);
+    if(!settled){settled=true;reject(new Error(errorText))}
+    return;
+   }
+
+   if(message.type==='state'){
+    applyOnlineState(message);
+    if(!settled){settled=true;resolve(true)}
+   }
+  };
+
+  socket.onerror=()=>{
+   if(!settled){
+    settled=true;
+    reject(new Error('Не удалось подключиться к серверу. Проверь соединение и код комнаты.'));
+   }
+  };
+
+  socket.onclose=()=>{
+   if(onlineSocket===socket&&!onlineFinished){
+    setStatus('Соединение с сервером закрыто. Попробуй переподключиться.');
+   }
+  };
+ });
+}
+
+function sendOnline(data){
+ if(!onlineSocket||onlineSocket.readyState!==WebSocket.OPEN){
+  setStatus('Нет соединения с сервером. Попробуй переподключиться.');
+  return false;
+ }
+ onlineSocket.send(JSON.stringify(data));
+ return true;
+}
+
+function applyOnlineState(state){
+ onlineState=state;
+ onlineMyMark=state.your_mark||onlineMyMark;
+ onlineRoomCode=state.code||onlineRoomCode;
+
+ const mark=onlineMyMark;
+ const otherMark=mark==='A'?'B':'A';
+ const serverPlayers=state.players||[];
+
+ const mine=serverPlayers.find(p=>p.mark===mark);
+ const opponent=serverPlayers.find(p=>p.mark===otherMark);
+
+ const myScores=mapServerScores(state.scores?.[mark]||{});
+ const opponentScores=mapServerScores(state.scores?.[otherMark]||{});
+
+ players=[
+  {
+   name:mine?.name||'ТЫ',
+   username:mine?.username||'',
+   scores:myScores,
+   bonus:0,extra:0,
+   total:Number(state.totals?.[mark]||0),
+   upper:Number(state.upper_totals?.[mark]||0),
+   upperBonus:state.upper_bonus?.[mark]?35:0
+  },
+  {
+   name:opponent?.name||'СОПЕРНИК',
+   username:opponent?.username||'',
+   scores:opponentScores,
+   bonus:0,extra:0,
+   total:Number(state.totals?.[otherMark]||0),
+   upper:Number(state.upper_totals?.[otherMark]||0),
+   upperBonus:state.upper_bonus?.[otherMark]?35:0
+  }
+ ];
+
+ currentPlayer=state.turn===mark?0:1;
+ turnNumber=Number(state.round||state.turn_number||1);
+ rolls=Number(state.rolls_used||0);
+ dice=Array.isArray(state.dice)&&state.dice.length===5
+  ?state.dice.map(v=>Number(v)): [1,2,3,4,5];
+
+ const held=Array.isArray(state.held)?state.held:[];
+ onlineKeep=[0,1,2,3,4].map(i=>held.includes(i));
+ kept=[...onlineKeep];
+
+ onlineCanRoll=Boolean(state.can_roll);
+ gameOver=state.status==='finished';
+ onlineFinished=gameOver;
+
+ showGame();
+
+ document.getElementById('humanName').textContent=players[0].name+(mine?.connected===false?' · OFFLINE':'');
+ document.getElementById('botName').textContent=players[1].name+(opponent?.connected===false?' · OFFLINE':'');
+ document.getElementById('scoreHeadA').textContent='ТЫ';
+ document.getElementById('scoreHeadB').textContent='ДРУГ';
+
+ if(state.status==='waiting'){
+  document.getElementById('roomWaitText').textContent='Ожидаем второго игрока...';
+  document.getElementById('roomModal').classList.remove('hidden');
+  setStatus('Комната '+onlineRoomCode+' создана. Отправь код другу и дождись подключения.');
+ }else if(state.status==='playing'){
+  document.getElementById('roomModal').classList.add('hidden');
+  if(currentPlayer===0){
+   setStatus('Твой ход! Бросай кубики.');
+  }else{
+   setStatus('Сейчас ход соперника. Ожидай его результат.');
+  }
+ }else if(state.status==='finished'){
+  document.getElementById('roomModal').classList.add('hidden');
+  showOnlineEnd(state);
+ }
+
+ updateOnlineUI();
+}
+
+function mapServerScores(serverScores){
+ const result=emptyScores();
+ Object.entries(serverScores).forEach(([serverId,value])=>{
+  const localId=LOCAL_CATEGORY[serverId]||serverId;
+  if(Object.prototype.hasOwnProperty.call(result,localId)){
+   result[localId]=value===null?null:Number(value);
+  }
+ });
+ return result;
+}
+
+function updateOnlineUI(){
+ if(!onlineMode||!onlineState||!players)return;
+ updateTotals();
+
+ document.getElementById('humanTotal').innerHTML=players[0].total+' <span>PTS</span>';
+ document.getElementById('botTotal').innerHTML=players[1].total+' <span>PTS</span>';
+ document.getElementById('humanPanel').classList.toggle('active',currentPlayer===0);
+ document.getElementById('botPanel').classList.toggle('active',currentPlayer===1);
+
+ const round=Number(onlineState.round||1);
+ document.getElementById('roundLabel').textContent='РАУНД '+Math.min(round,13)+' / 13';
+ document.getElementById('turnLabel').textContent=
+  onlineState.status==='waiting'?'ОЖИДАНИЕ':
+  onlineState.status==='finished'?'МАТЧ ЗАВЕРШЁН':
+  currentPlayer===0?'ТВОЙ ХОД':'ХОД СОПЕРНИКА';
+
+ document.getElementById('rollInfo').textContent=
+  'БРОСОК '+rolls+' ИЗ 3'+(currentPlayer===0?' · ТВОЙ ХОД':' · ОЖИДАНИЕ');
+
+ const canAct=onlineState.status==='playing'&&currentPlayer===0;
+ document.getElementById('rollBtn').disabled=!canAct||!onlineCanRoll||gameOver;
+ document.getElementById('rollBtn').textContent=
+  rolls===0?'БРОСИТЬ КУБИКИ':rolls>=3?'ВЫБЕРИ КАТЕГОРИЮ':'БРОСИТЬ ЕЩЁ';
+ document.getElementById('resetKeepBtn').disabled=!canAct||rolls===0||gameOver;
+
+ document.getElementById('tableHint').textContent=
+  canAct&&rolls>0?'Нажми на категорию':'Результаты игроков';
+
+ document.getElementById('diceHint').textContent=
+  canAct?'Нажимай на кубики, чтобы оставить их на следующий бросок':
+  'Ожидай завершения хода соперника';
+
+ renderDice();
+ renderTable();
+}
+
+function showOnlineEnd(state){
+ const winner=state.winner;
+ const myMark=onlineMyMark;
+ const otherMark=myMark==='A'?'B':'A';
+ let title='НИЧЬЯ';
+
+ if(winner===myMark)title='ТЫ ПОБЕДИЛ!';
+ else if(winner===otherMark)title='ПОБЕДИЛ СОПЕРНИК';
+
+ const myTotal=Number(state.totals?.[myMark]||0);
+ const opponentTotal=Number(state.totals?.[otherMark]||0);
+
+ document.getElementById('endTitle').textContent=title;
+ document.getElementById('endText').textContent=
+  'Твой результат: '+myTotal+' очков. Соперник: '+opponentTotal+' очков.';
+
+ document.getElementById('endPlayBtn').textContent=
+  state.rematch_votes?'РЕВАНШ':'ПРЕДЛОЖИТЬ РЕВАНШ';
+
+ document.getElementById('endModal').classList.remove('hidden');
+
+ if(state.you_voted){
+  document.getElementById('endPlayBtn').textContent='ОЖИДАЕМ СОПЕРНИКА...';
+  document.getElementById('endPlayBtn').disabled=true;
+ }else{
+  document.getElementById('endPlayBtn').disabled=false;
+ }
+}
+
+function copyRoomCode(){
+ const code=onlineRoomCode;
+ if(!code)return;
+ if(navigator.clipboard?.writeText){
+  navigator.clipboard.writeText(code).then(()=>{
+   document.getElementById('roomWaitText').textContent='Код скопирован. Отправь его другу!';
+  }).catch(()=>{
+   document.getElementById('roomWaitText').textContent='Код комнаты: '+code;
+  });
+ }else{
+  document.getElementById('roomWaitText').textContent='Код комнаты: '+code;
+ }
+}
+
+function closeRoomModal(){
+ document.getElementById('roomModal').classList.add('hidden');
+}
+
+function disconnectOnline(){
+ if(onlineSocket){
+  try{onlineSocket.close()}catch(e){}
+ }
+ onlineSocket=null;
+ onlineState=null;
+ onlineMode=false;
+ onlineFinished=false;
+}
+
+/* Локальная игра против бота */
 function startGame(mode){
+ if(mode==='online')return;
+ disconnectOnline();
+
  players=[
   {name:'ТЫ',scores:emptyScores(),bonus:0,extra:0,total:0},
   {name:mode==='bot'?'БОТ':'ИГРОК 2',scores:emptyScores(),bonus:0,extra:0,total:0}
@@ -357,14 +722,34 @@ function startGame(mode){
  rolls=0;
  dice=[1,2,3,4,5];
  kept=[false,false,false,false,false];
- document.getElementById('menu').classList.add('hidden');
- document.getElementById('game').classList.remove('hidden');
- document.getElementById('endModal').classList.add('hidden');
+ onlineMode=false;
+
+ document.getElementById('humanName').textContent='ТЫ';
+ document.getElementById('botName').textContent=mode==='bot'?'БОТ':'ИГРОК 2';
+ document.getElementById('scoreHeadA').textContent='ТЫ';
+ document.getElementById('scoreHeadB').textContent='БОТ';
+
+ showGame();
  updateAll();
  setStatus('Твой ход. Сделай первый бросок!');
 }
 
 function newGame(){
+ if(onlineMode){
+  if(onlineState?.status==='finished'){
+   const button=document.getElementById('endPlayBtn');
+   button.disabled=true;
+   button.textContent='ОТПРАВЛЯЕМ...';
+   if(!sendOnline({type:'rematch'})){
+    button.disabled=false;
+    button.textContent='ПРЕДЛОЖИТЬ РЕВАНШ';
+   }
+   return;
+  }
+  setStatus('Чтобы начать новую онлайн-игру, вернись в меню.');
+  return;
+ }
+
  document.getElementById('endModal').classList.add('hidden');
  startGame('bot');
 }
@@ -373,21 +758,20 @@ function goHome(){
  document.getElementById('game').classList.add('hidden');
  document.getElementById('menu').classList.remove('hidden');
  document.getElementById('onlineModal').classList.add('hidden');
+ document.getElementById('roomModal').classList.add('hidden');
  document.getElementById('endModal').classList.add('hidden');
 }
 
 function showOnline(){
+ setOnlineError('');
  document.getElementById('onlineModal').classList.remove('hidden');
 }
 function closeOnline(){
  document.getElementById('onlineModal').classList.add('hidden');
 }
+
 function onlineNotice(){
- setStatus('Онлайн-режим подключим к серверу bot.py. Сейчас доступна полноценная игра против бота.');
- closeOnline();
- document.getElementById('game').classList.remove('hidden');
- document.getElementById('menu').classList.add('hidden');
- startGame('bot');
+ showOnline();
 }
 
 function setStatus(text){
@@ -395,6 +779,13 @@ function setStatus(text){
 }
 
 function rollDice(){
+ if(onlineMode){
+  if(!onlineState||onlineState.status!=='playing'||currentPlayer!==0||!onlineCanRoll)return;
+  const keep=onlineKeep.map((v,i)=>v?i:null).filter(v=>v!==null);
+  sendOnline({type:'roll',keep});
+  return;
+ }
+
  if(gameOver||rolling||currentPlayer!==0||rolls>=3)return;
  rolling=true;
  const btn=document.getElementById('rollBtn');
@@ -421,15 +812,37 @@ function renderDice(){
  row.innerHTML='';
  dice.forEach((value,i)=>{
   const el=document.createElement('button');
-  el.className='die'+(kept[i]?' kept':'');
-  el.innerHTML=DICE[value]+(kept[i]?'<span class="keep-mark">KEEP</span>':'');
-  el.disabled=currentPlayer!==0||rolls===0||rolls>=3||gameOver;
-  el.onclick=()=>{kept[i]=!kept[i];renderDice()};
+  const isKept=onlineMode?onlineKeep[i]:kept[i];
+  el.className='die'+(isKept?' kept':'');
+  el.innerHTML=DICE[value]+(isKept?'<span class="keep-mark">KEEP</span>':'');
+  const disabled=onlineMode
+   ?(!onlineState||onlineState.status!=='playing'||currentPlayer!==0||rolls===0||!onlineCanRoll)
+   :(currentPlayer!==0||rolls===0||rolls>=3||gameOver);
+  el.disabled=disabled;
+  el.onclick=()=>{
+   if(onlineMode){
+    if(!onlineState||currentPlayer!==0||!onlineCanRoll)return;
+    onlineKeep[i]=!onlineKeep[i];
+    kept=[...onlineKeep];
+    renderDice();
+   }else{
+    kept[i]=!kept[i];
+    renderDice();
+   }
+  };
   row.appendChild(el);
  });
 }
 
 function resetKeep(){
+ if(onlineMode){
+  if(currentPlayer!==0||!onlineCanRoll)return;
+  onlineKeep=[false,false,false,false,false];
+  kept=[...onlineKeep];
+  renderDice();
+  return;
+ }
+
  if(currentPlayer!==0||gameOver)return;
  kept=[false,false,false,false,false];
  renderDice();
@@ -505,6 +918,16 @@ function calculateTotal(player){
 }
 
 function updateTotals(){
+ if(onlineMode&&onlineState){
+  players.forEach((p,index)=>{
+   const mark=index===0?onlineMyMark:(onlineMyMark==='A'?'B':'A');
+   p.total=Number(onlineState.totals?.[mark]||0);
+   p.upper=Number(onlineState.upper_totals?.[mark]||0);
+   p.upperBonus=onlineState.upper_bonus?.[mark]?35:0;
+  });
+  return;
+ }
+
  players.forEach(p=>{
   const result=calculateTotal(p);
   p.total=result.total;
@@ -517,26 +940,33 @@ function updateTotals(){
 function renderTable(){
  const body=document.getElementById('scoreBody');
  body.innerHTML='';
- const upperIds=CATEGORIES.slice(0,6).map(c=>c.id);
 
  CATEGORIES.forEach((cat,index)=>{
   const tr=document.createElement('tr');
   const a=players[0].scores[cat.id];
   const b=players[1].scores[cat.id];
-  tr.className='category'+(a!==null?' done':'');
-  const canChoose=currentPlayer===0&&!gameOver&&rolls>0&&a===null;
-  if(canChoose)tr.onclick=()=>chooseCategory(cat.id);
-  if(canChoose)tr.style.cursor='pointer';
 
-  const hint=cat.desc;
+  tr.className='category'+(a!==null?' done':'');
+  const canChoose=onlineMode
+   ?Boolean(onlineState&&onlineState.status==='playing'&&currentPlayer===0&&rolls>0&&a===null)
+   :currentPlayer===0&&!gameOver&&rolls>0&&a===null;
+
+  if(canChoose){
+   tr.onclick=()=>chooseCategory(cat.id);
+   tr.style.cursor='pointer';
+  }
+
   tr.innerHTML=`
-   <td><div class="category-label">${cat.name}</div><small>${hint}</small></td>
+   <td><div class="category-label">${cat.name}</div><small>${cat.desc}</small></td>
    <td class="${a===null?'empty':'value mine'}">${a===null?'—':a}</td>
    <td class="${b===null?'empty':'botcol'}">${b===null?'—':b}</td>`;
   body.appendChild(tr);
 
   if(index===5){
-   const totals=players.map(p=>calculateTotal(p));
+   const totals=players.map(p=>onlineMode
+    ?{upperBonus:p.upperBonus||0}
+    :calculateTotal(p)
+   );
    const bonusRow=document.createElement('tr');
    bonusRow.className='bonus';
    bonusRow.innerHTML=`
@@ -551,8 +981,8 @@ function renderTable(){
  extraRow.className='bonus';
  extraRow.innerHTML=`
   <td>Бонус YATZY</td>
-  <td>${players[0].bonus?'+ '+players[0].bonus:'—'}</td>
-  <td>${players[1].bonus?'+ '+players[1].bonus:'—'}</td>`;
+  <td>${onlineMode?'—':players[0].bonus?'+ '+players[0].bonus:'—'}</td>
+  <td>${onlineMode?'—':players[1].bonus?'+ '+players[1].bonus:'—'}</td>`;
  body.appendChild(extraRow);
 
  const totalRow=document.createElement('tr');
@@ -565,6 +995,11 @@ function renderTable(){
 }
 
 function updateAll(){
+ if(onlineMode){
+  updateOnlineUI();
+  return;
+ }
+
  updateTotals();
  document.getElementById('humanTotal').innerHTML=players[0].total+' <span>PTS</span>';
  document.getElementById('botTotal').innerHTML=players[1].total+' <span>PTS</span>';
@@ -581,6 +1016,15 @@ function updateAll(){
 }
 
 function chooseCategory(id){
+ if(onlineMode){
+  if(!onlineState||onlineState.status!=='playing'||currentPlayer!==0||rolls===0)return;
+  const serverCategory=SERVER_CATEGORY[id];
+  if(!serverCategory)return;
+  if(players[0].scores[id]!==null)return;
+  sendOnline({type:'score',category:serverCategory});
+  return;
+ }
+
  if(currentPlayer!==0||rolls===0||gameOver)return;
  const player=players[0];
  if(player.scores[id]!==null)return;
@@ -621,7 +1065,7 @@ function botChooseCategory(values){
   const score=evaluate(cat.id,values,1);
   let value=score;
 
-  if(cat.id==='yatzy')value+=score?35: -5;
+  if(cat.id==='yatzy')value+=score?35:-5;
   if(cat.id==='full'&&score===0)value-=4;
   if(cat.id==='small'&&score===0)value-=3;
   if(cat.id==='large'&&score===0)value-=5;
@@ -651,9 +1095,8 @@ function botDecideKeep(){
  const target=c.indexOf(max);
 
  if(rolls===1){
-  if(max>=2){
-   kept=dice.map(v=>v===target);
-  }else{
+  if(max>=2)kept=dice.map(v=>v===target);
+  else{
    const high=Math.max(...dice);
    kept=dice.map(v=>v===high);
   }
@@ -720,6 +1163,8 @@ function endGame(){
  document.getElementById('endTitle').textContent=title;
  document.getElementById('endText').textContent=
   'Твой результат: '+a+' очков. Бот: '+b+' очков.';
+ document.getElementById('endPlayBtn').textContent='ИГРАТЬ ЕЩЁ';
+ document.getElementById('endPlayBtn').disabled=false;
  document.getElementById('endModal').classList.remove('hidden');
 }
 
