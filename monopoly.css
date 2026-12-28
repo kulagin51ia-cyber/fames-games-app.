@@ -1305,3 +1305,112 @@ button:disabled {
         50% { box-shadow: 0 0 20px #00C87833; }
     }
 }
+
+/* =========================================
+   FAMES EMPIRE — INTERFACE FIXES
+========================================= */
+
+/* ROTATE HINT — FULL WIDTH */
+
+@media (orientation: portrait) and (max-width: 599px) {
+    .rotate-hint {
+        position: fixed;
+        z-index: 9999;
+
+        left: 0;
+        right: 0;
+        bottom: 0;
+
+        width: 100%;
+        max-width: none;
+
+        padding:
+            16px
+            20px
+            max(16px, env(safe-area-inset-bottom));
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+
+        border: 1px solid #8BBA9A66;
+        border-left: none;
+        border-right: none;
+        border-bottom: none;
+        border-radius: 16px 16px 0 0;
+
+        background:
+            linear-gradient(145deg, #1B3022F5, #080F0BF7);
+
+        color: #E8F5EC;
+
+        box-shadow:
+            0 -8px 35px #000B,
+            0 0 25px #00C87818;
+
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.4;
+
+        text-align: center;
+        pointer-events: none;
+    }
+
+    .rotate-icon {
+        flex-shrink: 0;
+        font-size: 25px;
+        color: #53D99A;
+    }
+}
+
+/* LANDSCAPE — FIXED CONTROL MENU */
+
+@media (orientation: landscape) and (max-height: 650px) and (min-width: 600px) {
+
+    .turn-panel {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .turn-header {
+        flex: 0 0 auto;
+    }
+
+    .roll-button {
+        flex: 0 0 auto;
+    }
+
+    .action-buttons {
+        flex: 0 0 auto;
+    }
+
+    .action-button {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    .game-message {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .property-panel {
+        min-height: 0;
+        max-height: 22vh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+    }
+
+    .property-content {
+        min-width: 0;
+    }
+}
+
