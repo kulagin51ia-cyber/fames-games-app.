@@ -1414,3 +1414,157 @@ button:disabled {
     }
 }
 
+
+/* =========================================
+   FAMES EMPIRE — LANDSCAPE GAMEPLAY FIX
+========================================= */
+
+@media (orientation: landscape) and (max-height: 650px) and (min-width: 600px) {
+
+    /* MAIN LAYOUT */
+
+    .app {
+        grid-template-columns: minmax(0, 1fr) minmax(285px, 1.05fr);
+        grid-template-rows: 36px auto minmax(0, 1fr) auto auto;
+        gap: 5px 12px;
+        padding: 6px 10px;
+    }
+
+    /* REMOVE UNNECESSARY TOP INFORMATION */
+
+    .game-status,
+    .players-section {
+        display: none !important;
+    }
+
+    /* HEADER */
+
+    .topbar {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .game-heading {
+        grid-column: 2;
+        grid-row: 2;
+        margin: 0;
+    }
+
+    .game-heading-label {
+        display: none;
+    }
+
+    .game-heading h1 {
+        font-size: 17px;
+    }
+
+    .game-heading p {
+        display: none;
+    }
+
+    /* BOARD */
+
+    .board-section {
+        grid-column: 1;
+        grid-row: 1 / 6;
+        min-height: 0;
+        justify-content: center;
+    }
+
+    /* GAME CONTROL PANEL */
+
+    .turn-panel {
+        grid-column: 2;
+        grid-row: 3;
+
+        display: flex;
+        flex-direction: column;
+
+        min-height: 0;
+        max-height: 100%;
+        overflow: hidden;
+
+        margin: 0;
+        padding: 10px;
+    }
+
+    .turn-header {
+        flex: 0 0 auto;
+        margin-bottom: 7px;
+    }
+
+    .turn-header h2 {
+        font-size: 15px;
+    }
+
+    .roll-button {
+        flex: 0 0 auto;
+        min-height: 42px;
+    }
+
+    .action-buttons {
+        flex: 0 0 auto;
+        margin-top: 7px;
+    }
+
+    .action-button {
+        min-height: 40px;
+        font-size: 9px;
+    }
+
+    .game-message {
+        flex: 0 1 auto;
+        min-height: 32px;
+        max-height: 65px;
+        overflow-y: auto;
+        margin-top: 7px;
+        padding: 7px;
+        font-size: 10px;
+    }
+
+    /* PROPERTY INFORMATION */
+
+    .property-panel {
+        grid-column: 2;
+        grid-row: 4;
+
+        min-height: 0;
+        max-height: 19vh;
+        overflow-y: auto;
+
+        margin: 0;
+        padding: 7px 10px;
+    }
+
+    .property-panel .section-title {
+        margin-bottom: 4px;
+    }
+
+    .property-content {
+        padding: 7px;
+    }
+
+    .property-name {
+        font-size: 14px;
+    }
+
+    .property-price {
+        margin-top: 3px;
+        font-size: 13px;
+    }
+
+    .property-owner {
+        margin-top: 3px;
+        font-size: 9px;
+    }
+
+    /* FOOTER */
+
+    .game-footer {
+        grid-column: 2;
+        grid-row: 5;
+        padding: 2px;
+        font-size: 6px;
+    }
+}
+
