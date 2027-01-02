@@ -637,29 +637,8 @@
             drawPlatformSide(platform, "left");
             drawPlatformSide(platform, "right");
 
-            const gapLeft = platform.gapX - GAP_WIDTH / 2;
-            const gapRight = platform.gapX + GAP_WIDTH / 2;
-
-            const leftY =
-                platformYAt(platform, "left", gapLeft) - cameraY;
-
-            const rightY =
-                platformYAt(platform, "right", gapRight) - cameraY;
-
-            ctx.strokeStyle = "rgba(0,200,120,0.65)";
-            ctx.lineWidth = 1.5;
-            ctx.setLineDash([4, 5]);
-
-            ctx.beginPath();
-
-            ctx.moveTo(gapLeft, leftY - 12);
-            ctx.lineTo(gapLeft, leftY + 18);
-
-            ctx.moveTo(gapRight, rightY - 12);
-            ctx.lineTo(gapRight, rightY + 18);
-
-            ctx.stroke();
-            ctx.setLineDash([]);
+            // Green dashed gap markers removed.
+            // The holes remain completely clear.
         });
 
         const finishY = TRACK_LENGTH - 100 - cameraY;
