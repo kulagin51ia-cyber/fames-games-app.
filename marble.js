@@ -1,12 +1,13 @@
 
 
 
+
 (() => {
     "use strict";
 
     // =========================================
     // FAMES MARBLE RACE
-    // Fixed tilted platforms / Bouncy flag marbles
+    // Fixed inward-sloping platforms / Bouncy marbles
     // =========================================
 
     const tg = window.Telegram?.WebApp;
@@ -82,8 +83,8 @@
     const PLATFORM_THICKNESS = 15;
     const GAP_WIDTH = 70;
 
-    // Fixed platform inclination.
-    const PLATFORM_ANGLE = 20 * Math.PI / 180;
+    // 12 degrees, both sides slope toward the hole.
+    const PLATFORM_ANGLE = 12 * Math.PI / 180;
 
     // Bouncy marble physics.
     const GRAVITY = 1.15;
@@ -183,9 +184,6 @@
     // PLATFORM POSITIONS
     // =========================================
 
-    // Holes are fixed and alternate between different
-    // positions across the track.
-
     function getGapPosition(index) {
         const positions = [
             0.50,
@@ -214,16 +212,28 @@
         return minX + (maxX - minX) * ratio;
     }
 
-    function getPlatformAngle(index) {
-        // Alternating direction creates a zigzag track.
-        return index % 2 === 0
+    // Each side has its own angle:
+    // left side slopes down to the right;
+    // right side slopes down to the left.
+    function getPlatformAngle(index, side) {
+        return side === "left"
             ? PLATFORM_ANGLE
             : -PLATFORM_ANGLE;
     }
 
-    function platformYAt(platform, x) {
+    function platformYAt(platform, side, x) {
+        const gapEdge = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : platform.gapX + GAP_WIDTH / 2;
+
+        const angle = getPlatformAngle(
+            platform.index,
+            side
+        );
+
+        // Both sides meet at the same height at the hole.
         return platform.y +
-            Math.tan(platform.angle) * (x - width / 2);
+            Math.tan(angle) * (x - gapEdge);
     }
 
     // =========================================
@@ -231,7 +241,7 @@
     // =========================================
 
     function createPlatformSide(platform, side) {
-        const { Bodies } = Matter;
+        const { Bodies, Body } = Matter;
 
         const leftEdge = TRACK_LEFT;
         const rightEdge = width - TRACK_RIGHT;
@@ -251,12 +261,23 @@
 
         if (horizontalWidth < 10) return null;
 
-        // Rectangle length is adjusted for its 20-degree angle.
+        const angle = getPlatformAngle(
+            platform.index,
+            side
+        );
+
         const actualLength =
-            horizontalWidth / Math.cos(platform.angle);
+            horizontalWidth / Math.cos(angle);
 
         const centerX = (startX + endX) / 2;
-        const centerY = platformYAt(platform, centerX);
+
+        const gapEdge = side === "left"
+            ? gapLeft
+            : gapRight;
+
+        const centerY =
+            platform.y +
+            Math.tan(angle) * (centerX - gapEdge);
 
         const body = Bodies.rectangle(
             centerX,
@@ -266,13 +287,14 @@
             {
                 isStatic: true,
                 label: "fixedPlatform",
+
                 restitution: 0.88,
                 friction: 0.018,
                 frictionStatic: 0.025
             }
         );
 
-        Matter.Body.setAngle(body, platform.angle);
+        Body.setAngle(body, angle);
 
         return body;
     }
@@ -324,9 +346,6 @@
         cameraY = 0;
         cameraTargetY = 0;
 
-        const centerX = width / 2;
-
-        // Side walls.
         const wallThickness = 18;
 
         const leftWall = Bodies.rectangle(
@@ -359,7 +378,7 @@
         ]);
 
         // =====================================
-        // FIXED TILTED PLATFORMS
+        // FIXED INWARD-SLOPING PLATFORMS
         // =====================================
 
         const platformCount = Math.floor(
@@ -368,9 +387,10 @@
 
         for (let i = 0; i < platformCount; i++) {
             const platform = {
+                index: i,
                 y: 270 + i * PLATFORM_SPACING,
                 gapX: getGapPosition(i),
-                angle: getPlatformAngle(i),
+
                 leftBody: null,
                 rightBody: null
             };
@@ -401,7 +421,6 @@
                 {
                     label: "marble",
 
-                    // Strong bounce on platform contact.
                     restitution: BALL_RESTITUTION,
 
                     friction: 0.006,
@@ -446,7 +465,6 @@
 
             const body = ball.body;
 
-            // Gentle air movement.
             const breeze =
                 Math.sin(time * 1.25 + ball.drift) * 0.000018;
 
@@ -529,8 +547,6 @@
             const x = ball.body.position.x;
             const y = ball.body.position.y;
 
-            // Only leaving the track sideways eliminates a marble.
-            // Being outside the camera view does not.
             if (
                 x < -55 ||
                 x > width + 55
@@ -611,7 +627,6 @@
         platforms.forEach(platform => {
             const centerY = platform.y - cameraY;
 
-            // Skip platforms far outside the visible screen.
             if (
                 centerY < -height * 1.5 ||
                 centerY > height * 2
@@ -622,12 +637,14 @@
             drawPlatformSide(platform, "left");
             drawPlatformSide(platform, "right");
 
-            // Mark the hole edges.
             const gapLeft = platform.gapX - GAP_WIDTH / 2;
             const gapRight = platform.gapX + GAP_WIDTH / 2;
 
-            const leftY = platformYAt(platform, gapLeft) - cameraY;
-            const rightY = platformYAt(platform, gapRight) - cameraY;
+            const leftY =
+                platformYAt(platform, "left", gapLeft) - cameraY;
+
+            const rightY =
+                platformYAt(platform, "right", gapRight) - cameraY;
 
             ctx.strokeStyle = "rgba(0,200,120,0.65)";
             ctx.lineWidth = 1.5;
@@ -663,17 +680,20 @@
 
         if (endX <= startX) return;
 
-        const angle = platform.angle;
+        const angle = getPlatformAngle(
+            platform.index,
+            side
+        );
 
         const startY =
-            platformYAt(platform, startX) - cameraY;
+            platformYAt(platform, side, startX) - cameraY;
 
         const endY =
-            platformYAt(platform, endX) - cameraY;
+            platformYAt(platform, side, endX) - cameraY;
 
         const thickness = PLATFORM_THICKNESS;
 
-        // Normal vector gives the platform its real thickness.
+        // Thickness perpendicular to the platform surface.
         const nx = Math.sin(angle) * thickness;
         const ny = Math.cos(angle) * thickness;
 
@@ -707,7 +727,6 @@
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Green edge highlight.
         ctx.beginPath();
         ctx.moveTo(startX, startY);
         ctx.lineTo(endX, endY);
@@ -767,7 +786,6 @@
                 return;
             }
 
-            // Motion trail.
             ball.trail.push({ x, y });
 
             if (ball.trail.length > 6) {
@@ -848,25 +866,10 @@
                 BALL_RADIUS + 2
             );
 
-            shade.addColorStop(
-                0,
-                "rgba(255,255,255,0.30)"
-            );
-
-            shade.addColorStop(
-                0.48,
-                "rgba(255,255,255,0.02)"
-            );
-
-            shade.addColorStop(
-                0.78,
-                "rgba(0,0,0,0.08)"
-            );
-
-            shade.addColorStop(
-                1,
-                "rgba(0,0,0,0.55)"
-            );
+            shade.addColorStop(0, "rgba(255,255,255,0.30)");
+            shade.addColorStop(0.48, "rgba(255,255,255,0.02)");
+            shade.addColorStop(0.78, "rgba(0,0,0,0.08)");
+            shade.addColorStop(1, "rgba(0,0,0,0.55)");
 
             ctx.fillStyle = shade;
 
@@ -914,7 +917,6 @@
             ctx.lineWidth = 1;
             ctx.stroke();
 
-            // Leader label.
             if (leader === ball) {
                 ctx.fillStyle = "#00C878";
                 ctx.font = "bold 9px Arial";
@@ -943,7 +945,6 @@
 
         lastFrame = timestamp;
 
-        // Platforms are static: no geometry updates.
         updateBallMovement(timestamp);
 
         Matter.Engine.update(
@@ -1127,4 +1128,3 @@
     }
 
 })();
-
