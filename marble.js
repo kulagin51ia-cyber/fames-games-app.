@@ -1,10 +1,11 @@
 
+
 (() => {
     "use strict";
 
     // =========================================
     // FAMES MARBLE RACE
-    // Physics prototype — Level 1
+    // Long scrolling track — moving gaps
     // =========================================
 
     const tg = window.Telegram?.WebApp;
@@ -54,21 +55,37 @@
     let selectedLevel = 1;
     let engine = null;
     let balls = [];
-    let obstacles = [];
-    let paddles = [];
+    let platforms = [];
     let animationId = null;
+
     let raceRunning = false;
     let raceFinished = false;
     let winner = null;
+
     let lastFrame = 0;
     let raceStartTime = 0;
+
     let width = 0;
     let height = 0;
     let dpr = 1;
+
+    let cameraY = 0;
+    let cameraTargetY = 0;
+
     let stuckTimers = new Map();
 
-    const GRAVITY = 1.15;
-    const BALL_RADIUS = 11;
+    const TRACK_LENGTH = 12000;
+    const TRACK_LEFT = 17;
+    const TRACK_RIGHT = 17;
+
+    const BALL_RADIUS = 12;
+    const PLATFORM_SPACING = 340;
+    const PLATFORM_THICKNESS = 13;
+    const GAP_WIDTH = 72;
+
+    const GRAVITY = 0.48;
+    const MAX_FALL_SPEED = 6.2;
+    const MAX_SIDE_SPEED = 4.5;
 
     // =========================================
     // LOAD MATTER.JS
@@ -82,6 +99,7 @@
             }
 
             const script = document.createElement("script");
+
             script.src =
                 "https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js";
 
@@ -153,6 +171,54 @@
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    window.addEventListener("resize", () => {
+        if (!raceRunning) return;
+
+        resizeCanvas();
+    });
+
+    // =========================================
+    // PLATFORM HELPERS
+    // =========================================
+
+    function gapPosition(platform, time) {
+        const minX = TRACK_LEFT + GAP_WIDTH / 2 + 5;
+        const maxX = width - TRACK_RIGHT - GAP_WIDTH / 2 - 5;
+
+        const range = maxX - minX;
+
+        const movement =
+            Math.sin(time * platform.speed + platform.phase) *
+            platform.amplitude;
+
+        const secondMovement =
+            Math.sin(time * platform.speed * 0.43 + platform.phase * 1.7) *
+            platform.amplitude * 0.28;
+
+        return Math.max(
+            minX,
+            Math.min(
+                maxX,
+                platform.baseX + movement + secondMovement
+            )
+        );
+    }
+
+    function resizePlatformBody(body, oldWidth, newWidth, centerX, y) {
+        const { Body } = Matter;
+
+        if (oldWidth > 0 && newWidth > 0) {
+            Body.scale(body, newWidth / oldWidth, 1);
+        }
+
+        Body.setPosition(body, {
+            x: centerX,
+            y
+        });
+
+        return newWidth;
+    }
+
     // =========================================
     // CREATE ENGINE
     // =========================================
@@ -169,32 +235,50 @@
 
         engine.gravity.x = 0;
         engine.gravity.y = GRAVITY;
-        engine.positionIterations = 8;
+        engine.gravity.scale = 0.001;
+
+        engine.positionIterations = 10;
         engine.velocityIterations = 8;
         engine.enableSleeping = false;
 
         balls = [];
-        obstacles = [];
-        paddles = [];
+        platforms = [];
         stuckTimers.clear();
 
-        const wallThickness = 24;
+        cameraY = 0;
+        cameraTargetY = 0;
 
-        // Side walls
+        const trackWidth = width - TRACK_LEFT - TRACK_RIGHT;
+        const centerX = width / 2;
+
+        // =====================================
+        // LONG SIDE WALLS
+        // =====================================
+
+        const wallThickness = 18;
+
         const leftWall = Bodies.rectangle(
-            wallThickness / 2,
-            height / 2,
+            TRACK_LEFT,
+            TRACK_LENGTH / 2,
             wallThickness,
-            height * 2,
-            { isStatic: true, label: "wall" }
+            TRACK_LENGTH + 500,
+            {
+                isStatic: true,
+                label: "wall",
+                restitution: 0.35
+            }
         );
 
         const rightWall = Bodies.rectangle(
-            width - wallThickness / 2,
-            height / 2,
+            width - TRACK_RIGHT,
+            TRACK_LENGTH / 2,
             wallThickness,
-            height * 2,
-            { isStatic: true, label: "wall" }
+            TRACK_LENGTH + 500,
+            {
+                isStatic: true,
+                label: "wall",
+                restitution: 0.35
+            }
         );
 
         Composite.add(engine.world, [
@@ -203,120 +287,133 @@
         ]);
 
         // =====================================
-        // OBSTACLES
+        // LONG TRACK WITH MOVING GAPS
         // =====================================
 
-        const center = width / 2;
-        const usableWidth = width - 65;
+        const platformCount =
+            Math.floor((TRACK_LENGTH - 500) / PLATFORM_SPACING);
 
-        const rows = 9;
-        const startY = 145;
-        const spacingY = Math.max(
-            48,
-            Math.min(64, (height - 240) / rows)
-        );
+        for (let i = 0; i < platformCount; i++) {
+            const y = 280 + i * PLATFORM_SPACING;
 
-        for (let row = 0; row < rows; row++) {
-            const count = row % 2 === 0 ? 5 : 4;
+            // First gap: center
+            // Second gap: near right edge
+            // Next gaps alternate across the track
 
-            for (let i = 0; i < count; i++) {
-                const gap = usableWidth / (count + 1);
+            let baseX;
 
-                const x = 32 + gap * (i + 1) +
-                    (row % 2 ? gap / 2 : 0);
+            if (i === 0) {
+                baseX = centerX;
+            } else if (i === 1) {
+                baseX = width - 65;
+            } else if (i === 2) {
+                baseX = 65;
+            } else {
+                const positions = [
+                    0.30,
+                    0.72,
+                    0.48,
+                    0.82,
+                    0.22,
+                    0.58,
+                    0.38
+                ];
 
-                const y = startY + row * spacingY;
-
-                const peg = Bodies.circle(
-                    Math.min(width - 30, x),
-                    y,
-                    8,
-                    {
-                        isStatic: true,
-                        label: "obstacle",
-                        restitution: 0.8,
-                        friction: 0.02
-                    }
-                );
-
-                obstacles.push(peg);
+                baseX =
+                    TRACK_LEFT +
+                    trackWidth * positions[(i - 3) % positions.length];
             }
+
+            const platform = {
+                y,
+                baseX,
+                speed: 0.00055 + (i % 4) * 0.00012,
+                phase: i * 1.83,
+                amplitude: Math.min(
+                    85,
+                    Math.max(28, trackWidth * 0.19)
+                ),
+                leftBody: null,
+                rightBody: null,
+                leftWidth: 0,
+                rightWidth: 0,
+                gapX: baseX
+            };
+
+            const initialGap = gapPosition(platform, 0);
+
+            const leftWidth = Math.max(
+                1,
+                initialGap - GAP_WIDTH / 2 - TRACK_LEFT
+            );
+
+            const rightWidth = Math.max(
+                1,
+                width - TRACK_RIGHT -
+                (initialGap + GAP_WIDTH / 2)
+            );
+
+            const leftBody = Bodies.rectangle(
+                TRACK_LEFT + leftWidth / 2,
+                y,
+                leftWidth,
+                PLATFORM_THICKNESS,
+                {
+                    isStatic: true,
+                    label: "platform",
+                    restitution: 0.48,
+                    friction: 0.015
+                }
+            );
+
+            const rightBody = Bodies.rectangle(
+                initialGap + GAP_WIDTH / 2 + rightWidth / 2,
+                y,
+                rightWidth,
+                PLATFORM_THICKNESS,
+                {
+                    isStatic: true,
+                    label: "platform",
+                    restitution: 0.48,
+                    friction: 0.015
+                }
+            );
+
+            platform.leftBody = leftBody;
+            platform.rightBody = rightBody;
+
+            platform.leftWidth = leftWidth;
+            platform.rightWidth = rightWidth;
+
+            platform.gapX = initialGap;
+
+            platforms.push(platform);
+
+            Composite.add(engine.world, [
+                leftBody,
+                rightBody
+            ]);
         }
 
-        // Rotating obstacle bars
-        const paddleY1 = height * 0.57;
-        const paddleY2 = height * 0.72;
-
-        const paddle1 = Bodies.rectangle(
-            center,
-            paddleY1,
-            width * 0.58,
-            9,
-            {
-                isStatic: true,
-                label: "paddle",
-                restitution: 0.85
-            }
-        );
-
-        const paddle2 = Bodies.rectangle(
-            center,
-            paddleY2,
-            width * 0.48,
-            9,
-            {
-                isStatic: true,
-                label: "paddle",
-                restitution: 0.85
-            }
-        );
-
-        paddles = [
-            { body: paddle1, speed: 0.018, angle: 0 },
-            { body: paddle2, speed: -0.024, angle: 0 }
-        ];
-
-        // Finish area
-        const finishY = height - 38;
-
-        const finishLeft = Bodies.rectangle(
-            0,
-            finishY,
-            30,
-            10,
-            { isStatic: true, label: "finishWall" }
-        );
-
-        const finishRight = Bodies.rectangle(
-            width,
-            finishY,
-            30,
-            10,
-            { isStatic: true, label: "finishWall" }
-        );
-
-        Composite.add(engine.world, [
-            ...obstacles,
-            paddle1,
-            paddle2,
-            finishLeft,
-            finishRight
-        ]);
-
         // =====================================
-        // CREATE 20 BALLS
+        // CREATE 20 FLAG MARBLES
         // =====================================
 
-        const spacing = (width - 65) / 5;
+        const columns = 5;
+        const rows = 4;
+
+        const availableWidth = width - 70;
+        const spacingX = availableWidth / columns;
 
         countries.forEach((country, index) => {
-            const column = index % 5;
-            const row = Math.floor(index / 5);
+            const column = index % columns;
+            const row = Math.floor(index / columns);
 
             const x =
-                32 + spacing * (column + 0.5);
+                35 + spacingX * (column + 0.5);
 
-            const y = 42 + row * 25;
+            const y =
+                55 + row * 28;
 
             const body = Bodies.circle(
                 x,
@@ -324,11 +421,12 @@
                 BALL_RADIUS,
                 {
                     label: "marble",
-                    restitution: 0.72,
-                    friction: 0.015,
-                    frictionAir: 0.001,
-                    density: 0.004,
-                    slop: 0.01
+                    restitution: 0.56,
+                    friction: 0.006,
+                    frictionStatic: 0.01,
+                    frictionAir: 0.0028,
+                    density: 0.0028,
+                    slop: 0.02
                 }
             );
 
@@ -336,36 +434,160 @@
                 body,
                 flag: country[0],
                 name: country[1],
+
                 finished: false,
                 eliminated: false,
                 finishTime: null,
-                trail: []
+
+                trail: [],
+                drift: Math.random() * Math.PI * 2,
+                wobble: Math.random() * Math.PI * 2
             };
 
             balls.push(ball);
+
             Composite.add(engine.world, body);
         });
     }
 
     // =========================================
-    // ROTATING OBSTACLES
+    // UPDATE MOVING GAPS
     // =========================================
 
-    function updatePaddles(delta) {
+    function updatePlatforms(timestamp) {
         const { Body } = Matter;
 
-        paddles.forEach(paddle => {
-            paddle.angle += paddle.speed * delta / 16.67;
+        const time = timestamp - raceStartTime;
 
-            Body.setAngle(
-                paddle.body,
-                paddle.angle
+        platforms.forEach(platform => {
+            const gapX = gapPosition(platform, time);
+
+            platform.gapX = gapX;
+
+            const leftWidth = Math.max(
+                1,
+                gapX - GAP_WIDTH / 2 - TRACK_LEFT
+            );
+
+            const rightWidth = Math.max(
+                1,
+                width - TRACK_RIGHT -
+                (gapX + GAP_WIDTH / 2)
+            );
+
+            platform.leftWidth = resizePlatformBody(
+                platform.leftBody,
+                platform.leftWidth,
+                leftWidth,
+                TRACK_LEFT + leftWidth / 2,
+                platform.y
+            );
+
+            platform.rightWidth = resizePlatformBody(
+                platform.rightBody,
+                platform.rightWidth,
+                rightWidth,
+                gapX + GAP_WIDTH / 2 + rightWidth / 2,
+                platform.y
             );
         });
     }
 
     // =========================================
-    // BALL STATUS
+    // LIGHT FLOATING MOVEMENT
+    // =========================================
+
+    function updateBallMovement(timestamp) {
+        const { Body } = Matter;
+
+        const time = (timestamp - raceStartTime) / 1000;
+
+        balls.forEach(ball => {
+            if (ball.finished || ball.eliminated) return;
+
+            const body = ball.body;
+
+            const x = body.position.x;
+            const y = body.position.y;
+
+            // Gentle air movement
+            const breeze =
+                Math.sin(time * 1.4 + ball.drift) * 0.000018;
+
+            const wobble =
+                Math.sin(time * 2.1 + ball.wobble) * 0.000008;
+
+            Body.applyForce(
+                body,
+                body.position,
+                {
+                    x: breeze + wobble,
+                    y: 0
+                }
+            );
+
+            // Prevent excessively fast falling
+            if (body.velocity.y > MAX_FALL_SPEED) {
+                Body.setVelocity(body, {
+                    x: body.velocity.x,
+                    y: MAX_FALL_SPEED
+                });
+            }
+
+            if (body.velocity.y < -MAX_FALL_SPEED) {
+                Body.setVelocity(body, {
+                    x: body.velocity.x,
+                    y: -MAX_FALL_SPEED
+                });
+            }
+
+            if (body.velocity.x > MAX_SIDE_SPEED) {
+                Body.setVelocity(body, {
+                    x: MAX_SIDE_SPEED,
+                    y: body.velocity.y
+                });
+            }
+
+            if (body.velocity.x < -MAX_SIDE_SPEED) {
+                Body.setVelocity(body, {
+                    x: -MAX_SIDE_SPEED,
+                    y: body.velocity.y
+                });
+            }
+        });
+    }
+
+    // =========================================
+    // CAMERA
+    // =========================================
+
+    function updateCamera() {
+        const activeBalls = balls.filter(
+            ball => !ball.eliminated && !ball.finished
+        );
+
+        if (activeBalls.length === 0) return;
+
+        // Leader = participant furthest down the track
+        let leader = activeBalls[0];
+
+        activeBalls.forEach(ball => {
+            if (ball.body.position.y > leader.body.position.y) {
+                leader = ball;
+            }
+        });
+
+        cameraTargetY = Math.max(
+            0,
+            leader.body.position.y - height * 0.34
+        );
+
+        // Smooth camera following
+        cameraY += (cameraTargetY - cameraY) * 0.075;
+    }
+
+    // =========================================
+    // BALL STATUS AND ELIMINATION
     // =========================================
 
     function checkBalls() {
@@ -375,18 +597,23 @@
             if (ball.finished || ball.eliminated) return;
 
             const body = ball.body;
+
             const x = body.position.x;
             const y = body.position.y;
 
-            // Out of track
+            // Left or right out of track
             if (
-                x < -30 ||
-                x > width + 30 ||
-                y > height + 80 ||
-                y < -100
+                x < -40 ||
+                x > width + 40 ||
+                y > TRACK_LENGTH + 100
             ) {
-                ball.eliminated = true;
-                updateRemaining();
+                eliminateBall(ball);
+                return;
+            }
+
+            // Left far behind the leader
+            if (y < cameraY - height * 0.55) {
+                eliminateBall(ball);
                 return;
             }
 
@@ -396,17 +623,13 @@
                 body.velocity.y
             );
 
-            if (speed < 0.12 && y < height - 80) {
+            if (speed < 0.13) {
                 if (!stuckTimers.has(ball)) {
                     stuckTimers.set(ball, now);
                 }
 
-                const stuckFor =
-                    now - stuckTimers.get(ball);
-
-                if (stuckFor > 12000) {
-                    ball.eliminated = true;
-                    updateRemaining();
+                if (now - stuckTimers.get(ball) > 10000) {
+                    eliminateBall(ball);
                     return;
                 }
             } else {
@@ -414,7 +637,7 @@
             }
 
             // Finish line
-            if (y >= height - 55) {
+            if (y >= TRACK_LENGTH - 100) {
                 ball.finished = true;
                 ball.finishTime = now;
 
@@ -428,187 +651,279 @@
         });
     }
 
+    function eliminateBall(ball) {
+        if (ball.eliminated || ball.finished) return;
+
+        ball.eliminated = true;
+
+        stuckTimers.delete(ball);
+
+        updateRemaining();
+    }
+
     // =========================================
-    // DRAW TRACK
+    // DRAW BACKGROUND
     // =========================================
 
-    function drawTrack() {
-        ctx.fillStyle = "#0A100C";
+    function drawBackground() {
+        ctx.fillStyle = "#080D0A";
         ctx.fillRect(0, 0, width, height);
 
-        // Background grid
-        ctx.strokeStyle = "rgba(0,200,120,0.055)";
+        ctx.strokeStyle = "rgba(0,200,120,0.045)";
         ctx.lineWidth = 1;
 
-        for (let x = 20; x < width; x += 25) {
+        const gridSize = 30;
+        const offset = cameraY % gridSize;
+
+        for (let x = 0; x < width; x += gridSize) {
             ctx.beginPath();
             ctx.moveTo(x, 0);
             ctx.lineTo(x, height);
             ctx.stroke();
         }
 
-        for (let y = 0; y < height; y += 25) {
+        for (
+            let y = -offset;
+            y < height;
+            y += gridSize
+        ) {
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(width, y);
             ctx.stroke();
         }
+    }
+
+    // =========================================
+    // DRAW TRACK
+    // =========================================
+
+    function drawTrack() {
+        drawBackground();
+
+        const screenLeft = TRACK_LEFT;
+        const screenRight = width - TRACK_RIGHT;
 
         // Track rails
-        const gradient = ctx.createLinearGradient(
+        const railGradient = ctx.createLinearGradient(
             0, 0, width, 0
         );
 
-        gradient.addColorStop(0, "#087A4B");
-        gradient.addColorStop(0.5, "#00C878");
-        gradient.addColorStop(1, "#087A4B");
+        railGradient.addColorStop(0, "#075B3A");
+        railGradient.addColorStop(0.5, "#00C878");
+        railGradient.addColorStop(1, "#075B3A");
+
+        ctx.fillStyle = railGradient;
+
+        ctx.fillRect(screenLeft, 0, 4, height);
+        ctx.fillRect(screenRight - 4, 0, 4, height);
+
+        // Platforms
+        platforms.forEach(platform => {
+            const screenY = platform.y - cameraY;
+
+            if (
+                screenY < -30 ||
+                screenY > height + 30
+            ) return;
+
+            const gapLeft = platform.gapX - GAP_WIDTH / 2;
+            const gapRight = platform.gapX + GAP_WIDTH / 2;
+
+            drawPlatformSegment(
+                screenLeft,
+                screenY,
+                gapLeft - screenLeft
+            );
+
+            drawPlatformSegment(
+                gapRight,
+                screenY,
+                screenRight - gapRight
+            );
+
+            // Moving gap indicator
+            ctx.strokeStyle = "rgba(0,200,120,0.4)";
+            ctx.lineWidth = 1;
+
+            ctx.setLineDash([4, 5]);
+
+            ctx.beginPath();
+            ctx.moveTo(gapLeft, screenY - 17);
+            ctx.lineTo(gapLeft, screenY + 17);
+
+            ctx.moveTo(gapRight, screenY - 17);
+            ctx.lineTo(gapRight, screenY + 17);
+
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+        });
+
+        // Finish
+        const finishScreenY = TRACK_LENGTH - 100 - cameraY;
+
+        if (
+            finishScreenY > -30 &&
+            finishScreenY < height + 30
+        ) {
+            drawFinishLine(finishScreenY);
+        }
+    }
+
+    function drawPlatformSegment(x, y, segmentWidth) {
+        if (segmentWidth <= 0) return;
+
+        const gradient = ctx.createLinearGradient(
+            x, y - 7,
+            x, y + 7
+        );
+
+        gradient.addColorStop(0, "#D5E4DA");
+        gradient.addColorStop(0.35, "#748C7C");
+        gradient.addColorStop(1, "#26392D");
 
         ctx.fillStyle = gradient;
 
-        ctx.fillRect(8, 0, 4, height);
-        ctx.fillRect(width - 12, 0, 4, height);
+        ctx.shadowColor = "rgba(0,200,120,0.25)";
+        ctx.shadowBlur = 9;
 
-        // Obstacles
-        obstacles.forEach(obstacle => {
-            const x = obstacle.position.x;
-            const y = obstacle.position.y;
+        ctx.fillRect(
+            x,
+            y - PLATFORM_THICKNESS / 2,
+            segmentWidth,
+            PLATFORM_THICKNESS
+        );
 
-            ctx.beginPath();
-            ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.shadowBlur = 0;
 
-            const shine = ctx.createRadialGradient(
-                x - 3, y - 3, 1,
-                x, y, 9
-            );
+        ctx.fillStyle = "rgba(255,255,255,0.24)";
 
-            shine.addColorStop(0, "#D7E5DC");
-            shine.addColorStop(0.35, "#718C7A");
-            shine.addColorStop(1, "#26392D");
+        ctx.fillRect(
+            x,
+            y - PLATFORM_THICKNESS / 2,
+            segmentWidth,
+            2
+        );
+    }
 
-            ctx.fillStyle = shine;
-            ctx.fill();
-
-            ctx.strokeStyle = "#00C878";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-        });
-
-        // Rotating bars
-        paddles.forEach(paddle => {
-            const body = paddle.body;
-
-            ctx.save();
-            ctx.translate(
-                body.position.x,
-                body.position.y
-            );
-            ctx.rotate(body.angle);
-
-            ctx.fillStyle = "#A9B7AD";
-            ctx.shadowColor = "#00C878";
-            ctx.shadowBlur = 12;
-
-            ctx.fillRect(
-                -body.bounds.max.x / 2,
-                -4,
-                body.bounds.max.x,
-                8
-            );
-
-            ctx.restore();
-        });
-
-        // Finish line
-        const finishY = height - 38;
-
-        ctx.fillStyle = "#E8F0EB";
-
+    function drawFinishLine(y) {
         const square = 12;
 
-        for (let x = 12; x < width - 12; x += square) {
-            for (let y = finishY - 6; y < finishY + 6; y += square) {
+        for (
+            let x = TRACK_LEFT;
+            x < width - TRACK_RIGHT;
+            x += square
+        ) {
+            for (
+                let row = 0;
+                row < 2;
+                row++
+            ) {
                 if (
-                    (Math.floor(x / square) +
-                     Math.floor(y / square)) % 2 === 0
+                    (Math.floor(x / square) + row) % 2 === 0
                 ) {
-                    ctx.fillRect(x, y, square, square);
+                    ctx.fillStyle = "#E8F0EB";
+                } else {
+                    ctx.fillStyle = "#17221B";
                 }
+
+                ctx.fillRect(
+                    x,
+                    y - 12 + row * square,
+                    square,
+                    square
+                );
             }
         }
 
         ctx.fillStyle = "#00C878";
-        ctx.font = "bold 10px Arial";
+        ctx.font = "bold 12px Arial";
         ctx.textAlign = "center";
+
         ctx.fillText(
             "FINISH",
             width / 2,
-            finishY - 13
+            y - 19
         );
     }
 
     // =========================================
-    // DRAW BALLS
+    // DRAW FLAG MARBLES
     // =========================================
 
     function drawBalls() {
         balls.forEach(ball => {
             if (ball.eliminated) return;
 
-            const { x, y } = ball.body.position;
+            const x = ball.body.position.x;
+            const y = ball.body.position.y - cameraY;
+
+            if (
+                y < -40 ||
+                y > height + 40
+            ) return;
 
             // Motion trail
             ball.trail.push({ x, y });
 
-            if (ball.trail.length > 5) {
+            if (ball.trail.length > 7) {
                 ball.trail.shift();
             }
 
             ball.trail.forEach((point, index) => {
+                const alpha =
+                    0.025 + index * 0.018;
+
                 ctx.beginPath();
 
                 ctx.arc(
                     point.x,
                     point.y,
-                    BALL_RADIUS * (index + 1) / 9,
+                    BALL_RADIUS * (index + 1) / 10,
                     0,
                     Math.PI * 2
                 );
 
                 ctx.fillStyle =
-                    `rgba(0,200,120,${0.05 + index * 0.025})`;
+                    `rgba(0,200,120,${alpha})`;
 
                 ctx.fill();
             });
 
-            // Ball shadow
+            // Shadow
             ctx.beginPath();
-            ctx.arc(
+
+            ctx.ellipse(
                 x + 2,
-                y + 3,
-                BALL_RADIUS,
+                y + 5,
+                BALL_RADIUS * 0.9,
+                BALL_RADIUS * 0.45,
+                0,
                 0,
                 Math.PI * 2
             );
 
-            ctx.fillStyle = "rgba(0,0,0,0.45)";
+            ctx.fillStyle = "rgba(0,0,0,0.35)";
             ctx.fill();
 
-            // Ball body
+            // Glass-like marble
             const gradient = ctx.createRadialGradient(
-                x - 4,
-                y - 5,
+                x - 5,
+                y - 6,
                 1,
                 x,
                 y,
-                BALL_RADIUS + 1
+                BALL_RADIUS + 2
             );
 
             gradient.addColorStop(0, "#FFFFFF");
-            gradient.addColorStop(0.25, "#BFCFC4");
-            gradient.addColorStop(0.65, "#71877A");
-            gradient.addColorStop(1, "#263A2D");
+            gradient.addColorStop(0.25, "#D8E9DF");
+            gradient.addColorStop(0.65, "#829B8A");
+            gradient.addColorStop(1, "#24392C");
 
             ctx.beginPath();
+
             ctx.arc(
                 x,
                 y,
@@ -620,20 +935,69 @@
             ctx.fillStyle = gradient;
             ctx.fill();
 
-            ctx.strokeStyle = "rgba(255,255,255,0.65)";
+            ctx.strokeStyle = "rgba(255,255,255,0.7)";
             ctx.lineWidth = 1;
+
             ctx.stroke();
 
             // Country flag
-            ctx.font = "14px Arial";
+            ctx.save();
+
+            ctx.beginPath();
+            ctx.arc(
+                x,
+                y,
+                BALL_RADIUS - 1,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.clip();
+
+            ctx.font = "15px Arial";
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
+
             ctx.fillText(
                 ball.flag,
                 x,
                 y + 0.5
             );
+
+            ctx.restore();
+
+            // Leader indicator
+            if (
+                !ball.eliminated &&
+                !ball.finished &&
+                Math.abs(ball.body.position.y - getLeaderY()) < 2
+            ) {
+                ctx.fillStyle = "#00C878";
+                ctx.font = "bold 9px Arial";
+                ctx.textAlign = "center";
+
+                ctx.fillText(
+                    "LEADER",
+                    x,
+                    y - 19
+                );
+            }
         });
+    }
+
+    function getLeaderY() {
+        let leaderY = -Infinity;
+
+        balls.forEach(ball => {
+            if (ball.eliminated || ball.finished) return;
+
+            leaderY = Math.max(
+                leaderY,
+                ball.body.position.y
+            );
+        });
+
+        return leaderY;
     }
 
     // =========================================
@@ -650,13 +1014,15 @@
 
         lastFrame = timestamp;
 
-        updatePaddles(delta);
+        updatePlatforms(timestamp);
+        updateBallMovement(timestamp);
 
         Matter.Engine.update(
             engine,
             Math.max(8, delta)
         );
 
+        updateCamera();
         checkBalls();
 
         drawTrack();
