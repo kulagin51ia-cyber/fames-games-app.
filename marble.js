@@ -1,11 +1,12 @@
 
 
+
 (() => {
     "use strict";
 
     // =========================================
     // FAMES MARBLE RACE
-    // Long scrolling track — moving gaps
+    // Curved platforms / Flag marbles / Scrolling camera
     // =========================================
 
     const tg = window.Telegram?.WebApp;
@@ -20,7 +21,7 @@
         } catch (e) {}
     }
 
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
 
     const menuScreen = $("menuScreen");
     const raceScreen = $("raceScreen");
@@ -52,7 +53,6 @@
         ["🇺🇦", "Украина"]
     ];
 
-    let selectedLevel = 1;
     let engine = null;
     let balls = [];
     let platforms = [];
@@ -72,20 +72,21 @@
     let cameraY = 0;
     let cameraTargetY = 0;
 
-    let stuckTimers = new Map();
-
     const TRACK_LENGTH = 12000;
     const TRACK_LEFT = 17;
     const TRACK_RIGHT = 17;
 
-    const BALL_RADIUS = 12;
-    const PLATFORM_SPACING = 340;
-    const PLATFORM_THICKNESS = 13;
-    const GAP_WIDTH = 72;
+    const BALL_RADIUS = 13;
 
-    const GRAVITY = 0.48;
-    const MAX_FALL_SPEED = 6.2;
-    const MAX_SIDE_SPEED = 4.5;
+    const PLATFORM_SPACING = 310;
+    const PLATFORM_THICKNESS = 13;
+    const GAP_WIDTH = 66;
+    const CURVE_DEPTH = 48;
+    const SEGMENTS_PER_SIDE = 8;
+
+    const GRAVITY = 1.15;
+    const MAX_FALL_SPEED = 5.8;
+    const MAX_SIDE_SPEED = 4.0;
 
     // =========================================
     // LOAD MATTER.JS
@@ -111,7 +112,7 @@
     }
 
     // =========================================
-    // SCREEN MANAGEMENT
+    // SCREENS
     // =========================================
 
     function showScreen(screen) {
@@ -148,8 +149,6 @@
             });
 
             button.classList.add("active");
-
-            selectedLevel = Number(button.dataset.level);
         });
     });
 
@@ -172,51 +171,176 @@
     }
 
     window.addEventListener("resize", () => {
-        if (!raceRunning) return;
-
-        resizeCanvas();
+        if (raceRunning) resizeCanvas();
     });
 
     // =========================================
-    // PLATFORM HELPERS
+    // GAP MOVEMENT
     // =========================================
 
     function gapPosition(platform, time) {
-        const minX = TRACK_LEFT + GAP_WIDTH / 2 + 5;
-        const maxX = width - TRACK_RIGHT - GAP_WIDTH / 2 - 5;
-
-        const range = maxX - minX;
+        const minX = TRACK_LEFT + GAP_WIDTH / 2 + 8;
+        const maxX = width - TRACK_RIGHT - GAP_WIDTH / 2 - 8;
 
         const movement =
             Math.sin(time * platform.speed + platform.phase) *
             platform.amplitude;
 
-        const secondMovement =
-            Math.sin(time * platform.speed * 0.43 + platform.phase * 1.7) *
-            platform.amplitude * 0.28;
+        const secondary =
+            Math.sin(
+                time * platform.speed * 0.43 +
+                platform.phase * 1.7
+            ) * platform.amplitude * 0.22;
 
         return Math.max(
             minX,
-            Math.min(
-                maxX,
-                platform.baseX + movement + secondMovement
-            )
+            Math.min(maxX, platform.baseX + movement + secondary)
         );
     }
 
-    function resizePlatformBody(body, oldWidth, newWidth, centerX, y) {
-        const { Body } = Matter;
+    // =========================================
+    // CURVED PLATFORM GEOMETRY
+    // =========================================
 
-        if (oldWidth > 0 && newWidth > 0) {
-            Body.scale(body, newWidth / oldWidth, 1);
+    function curveY(platform, x, side) {
+        const gapEdge = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : platform.gapX + GAP_WIDTH / 2;
+
+        const outerEdge = side === "left"
+            ? TRACK_LEFT
+            : width - TRACK_RIGHT;
+
+        const sideWidth = Math.max(
+            1,
+            Math.abs(gapEdge - outerEdge)
+        );
+
+        const distance = Math.abs(gapEdge - x);
+        const ratio = Math.min(1, distance / sideWidth);
+
+        // Outer edge is higher; the surface slopes down to the gap.
+        return platform.y + CURVE_DEPTH * (1 - ratio * ratio);
+    }
+
+    function curveSlope(platform, x, side) {
+        const gapEdge = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : platform.gapX + GAP_WIDTH / 2;
+
+        const outerEdge = side === "left"
+            ? TRACK_LEFT
+            : width - TRACK_RIGHT;
+
+        const sideWidth = Math.max(
+            1,
+            Math.abs(gapEdge - outerEdge)
+        );
+
+        if (side === "left") {
+            return (
+                2 * CURVE_DEPTH * (gapEdge - x) /
+                (sideWidth * sideWidth)
+            );
         }
 
-        Body.setPosition(body, {
-            x: centerX,
-            y
-        });
+        return (
+            -2 * CURVE_DEPTH * (x - gapEdge) /
+            (sideWidth * sideWidth)
+        );
+    }
 
-        return newWidth;
+    function createPlatformSide(platform, side) {
+        const { Bodies } = Matter;
+
+        const outerEdge = side === "left"
+            ? TRACK_LEFT
+            : width - TRACK_RIGHT;
+
+        const gapEdge = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : platform.gapX + GAP_WIDTH / 2;
+
+        const bodies = [];
+
+        for (let i = 0; i < SEGMENTS_PER_SIDE; i++) {
+            const body = Bodies.rectangle(
+                outerEdge,
+                platform.y,
+                20,
+                PLATFORM_THICKNESS,
+                {
+                    isStatic: true,
+                    label: "curvedPlatform",
+                    restitution: 0.28,
+                    friction: 0.025,
+                    frictionStatic: 0.035
+                }
+            );
+
+            bodies.push({
+                body,
+                currentWidth: 20
+            });
+        }
+
+        return bodies;
+    }
+
+    function updatePlatformSide(platform, side, segments) {
+        const { Body } = Matter;
+
+        const outerEdge = side === "left"
+            ? TRACK_LEFT
+            : width - TRACK_RIGHT;
+
+        const gapEdge = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : platform.gapX + GAP_WIDTH / 2;
+
+        const totalWidth = Math.abs(gapEdge - outerEdge);
+        const segmentWidth = totalWidth / SEGMENTS_PER_SIDE;
+
+        segments.forEach((segment, index) => {
+            const start = side === "left"
+                ? outerEdge + index * segmentWidth
+                : outerEdge - (index + 1) * segmentWidth;
+
+            const centerX = start + segmentWidth / 2;
+
+            const centerY = curveY(
+                platform,
+                centerX,
+                side
+            );
+
+            const slope = curveSlope(
+                platform,
+                centerX,
+                side
+            );
+
+            const angle = Math.atan(slope);
+
+            const safeWidth = Math.max(2, segmentWidth + 2);
+
+            if (segment.currentWidth > 0) {
+                Body.scale(
+                    segment.body,
+                    safeWidth / segment.currentWidth,
+                    1
+                );
+            }
+
+            segment.currentWidth = safeWidth;
+
+            Body.setPosition(segment.body, {
+                x: centerX,
+                y: centerY
+            });
+
+            Body.setAngle(segment.body, angle);
+        });
     }
 
     // =========================================
@@ -227,7 +351,6 @@
         const {
             Engine,
             Bodies,
-            Body,
             Composite
         } = Matter;
 
@@ -243,18 +366,13 @@
 
         balls = [];
         platforms = [];
-        stuckTimers.clear();
 
         cameraY = 0;
         cameraTargetY = 0;
 
-        const trackWidth = width - TRACK_LEFT - TRACK_RIGHT;
         const centerX = width / 2;
 
-        // =====================================
-        // LONG SIDE WALLS
-        // =====================================
-
+        // Side walls
         const wallThickness = 18;
 
         const leftWall = Bodies.rectangle(
@@ -265,7 +383,7 @@
             {
                 isStatic: true,
                 label: "wall",
-                restitution: 0.35
+                restitution: 0.32
             }
         );
 
@@ -277,7 +395,7 @@
             {
                 isStatic: true,
                 label: "wall",
-                restitution: 0.35
+                restitution: 0.32
             }
         );
 
@@ -287,18 +405,15 @@
         ]);
 
         // =====================================
-        // LONG TRACK WITH MOVING GAPS
+        // CURVED PLATFORMS WITH MOVING GAPS
         // =====================================
 
-        const platformCount =
-            Math.floor((TRACK_LENGTH - 500) / PLATFORM_SPACING);
+        const platformCount = Math.floor(
+            (TRACK_LENGTH - 500) / PLATFORM_SPACING
+        );
 
         for (let i = 0; i < platformCount; i++) {
-            const y = 280 + i * PLATFORM_SPACING;
-
-            // First gap: center
-            // Second gap: near right edge
-            // Next gaps alternate across the track
+            const y = 270 + i * PLATFORM_SPACING;
 
             let baseX;
 
@@ -321,87 +436,60 @@
 
                 baseX =
                     TRACK_LEFT +
-                    trackWidth * positions[(i - 3) % positions.length];
+                    (width - TRACK_LEFT - TRACK_RIGHT) *
+                    positions[(i - 3) % positions.length];
             }
 
             const platform = {
                 y,
                 baseX,
-                speed: 0.00055 + (i % 4) * 0.00012,
+                speed: 0.00042 + (i % 4) * 0.0001,
                 phase: i * 1.83,
                 amplitude: Math.min(
-                    85,
-                    Math.max(28, trackWidth * 0.19)
+                    75,
+                    Math.max(22, width * 0.17)
                 ),
-                leftBody: null,
-                rightBody: null,
-                leftWidth: 0,
-                rightWidth: 0,
-                gapX: baseX
+                gapX: baseX,
+                leftSegments: [],
+                rightSegments: []
             };
 
-            const initialGap = gapPosition(platform, 0);
+            platform.gapX = gapPosition(platform, 0);
 
-            const leftWidth = Math.max(
-                1,
-                initialGap - GAP_WIDTH / 2 - TRACK_LEFT
+            platform.leftSegments =
+                createPlatformSide(platform, "left");
+
+            platform.rightSegments =
+                createPlatformSide(platform, "right");
+
+            updatePlatformSide(
+                platform,
+                "left",
+                platform.leftSegments
             );
 
-            const rightWidth = Math.max(
-                1,
-                width - TRACK_RIGHT -
-                (initialGap + GAP_WIDTH / 2)
+            updatePlatformSide(
+                platform,
+                "right",
+                platform.rightSegments
             );
-
-            const leftBody = Bodies.rectangle(
-                TRACK_LEFT + leftWidth / 2,
-                y,
-                leftWidth,
-                PLATFORM_THICKNESS,
-                {
-                    isStatic: true,
-                    label: "platform",
-                    restitution: 0.48,
-                    friction: 0.015
-                }
-            );
-
-            const rightBody = Bodies.rectangle(
-                initialGap + GAP_WIDTH / 2 + rightWidth / 2,
-                y,
-                rightWidth,
-                PLATFORM_THICKNESS,
-                {
-                    isStatic: true,
-                    label: "platform",
-                    restitution: 0.48,
-                    friction: 0.015
-                }
-            );
-
-            platform.leftBody = leftBody;
-            platform.rightBody = rightBody;
-
-            platform.leftWidth = leftWidth;
-            platform.rightWidth = rightWidth;
-
-            platform.gapX = initialGap;
 
             platforms.push(platform);
 
-            Composite.add(engine.world, [
-                leftBody,
-                rightBody
-            ]);
+            Composite.add(
+                engine.world,
+                [
+                    ...platform.leftSegments.map(s => s.body),
+                    ...platform.rightSegments.map(s => s.body)
+                ]
+            );
         }
 
         // =====================================
-        // CREATE 20 FLAG MARBLES
+        // 20 COUNTRY MARBLES
         // =====================================
 
         const columns = 5;
-        const rows = 4;
-
         const availableWidth = width - 70;
         const spacingX = availableWidth / columns;
 
@@ -409,11 +497,8 @@
             const column = index % columns;
             const row = Math.floor(index / columns);
 
-            const x =
-                35 + spacingX * (column + 0.5);
-
-            const y =
-                55 + row * 28;
+            const x = 35 + spacingX * (column + 0.5);
+            const y = 48 + row * 29;
 
             const body = Bodies.circle(
                 x,
@@ -421,80 +506,57 @@
                 BALL_RADIUS,
                 {
                     label: "marble",
-                    restitution: 0.56,
-                    friction: 0.006,
-                    frictionStatic: 0.01,
-                    frictionAir: 0.0028,
-                    density: 0.0028,
+                    restitution: 0.48,
+                    friction: 0.008,
+                    frictionStatic: 0.012,
+                    frictionAir: 0.0035,
+                    density: 0.0026,
                     slop: 0.02
                 }
             );
 
-            const ball = {
+            balls.push({
                 body,
                 flag: country[0],
                 name: country[1],
-
                 finished: false,
                 eliminated: false,
                 finishTime: null,
-
                 trail: [],
                 drift: Math.random() * Math.PI * 2,
                 wobble: Math.random() * Math.PI * 2
-            };
-
-            balls.push(ball);
+            });
 
             Composite.add(engine.world, body);
         });
     }
 
     // =========================================
-    // UPDATE MOVING GAPS
+    // UPDATE PLATFORMS
     // =========================================
 
     function updatePlatforms(timestamp) {
-        const { Body } = Matter;
-
         const time = timestamp - raceStartTime;
 
         platforms.forEach(platform => {
-            const gapX = gapPosition(platform, time);
+            platform.gapX = gapPosition(platform, time);
 
-            platform.gapX = gapX;
-
-            const leftWidth = Math.max(
-                1,
-                gapX - GAP_WIDTH / 2 - TRACK_LEFT
+            updatePlatformSide(
+                platform,
+                "left",
+                platform.leftSegments
             );
 
-            const rightWidth = Math.max(
-                1,
-                width - TRACK_RIGHT -
-                (gapX + GAP_WIDTH / 2)
-            );
-
-            platform.leftWidth = resizePlatformBody(
-                platform.leftBody,
-                platform.leftWidth,
-                leftWidth,
-                TRACK_LEFT + leftWidth / 2,
-                platform.y
-            );
-
-            platform.rightWidth = resizePlatformBody(
-                platform.rightBody,
-                platform.rightWidth,
-                rightWidth,
-                gapX + GAP_WIDTH / 2 + rightWidth / 2,
-                platform.y
+            updatePlatformSide(
+                platform,
+                "right",
+                platform.rightSegments
             );
         });
     }
 
     // =========================================
-    // LIGHT FLOATING MOVEMENT
+    // AIR-LIKE BALL MOVEMENT
     // =========================================
 
     function updateBallMovement(timestamp) {
@@ -507,15 +569,11 @@
 
             const body = ball.body;
 
-            const x = body.position.x;
-            const y = body.position.y;
-
-            // Gentle air movement
             const breeze =
-                Math.sin(time * 1.4 + ball.drift) * 0.000018;
+                Math.sin(time * 1.25 + ball.drift) * 0.000025;
 
             const wobble =
-                Math.sin(time * 2.1 + ball.wobble) * 0.000008;
+                Math.sin(time * 2.0 + ball.wobble) * 0.000012;
 
             Body.applyForce(
                 body,
@@ -526,120 +584,89 @@
                 }
             );
 
-            // Prevent excessively fast falling
-            if (body.velocity.y > MAX_FALL_SPEED) {
-                Body.setVelocity(body, {
-                    x: body.velocity.x,
-                    y: MAX_FALL_SPEED
-                });
-            }
+            // Keep the movement smooth and controlled.
+            const vx = Math.max(
+                -MAX_SIDE_SPEED,
+                Math.min(MAX_SIDE_SPEED, body.velocity.x)
+            );
 
-            if (body.velocity.y < -MAX_FALL_SPEED) {
-                Body.setVelocity(body, {
-                    x: body.velocity.x,
-                    y: -MAX_FALL_SPEED
-                });
-            }
+            const vy = Math.max(
+                -MAX_FALL_SPEED,
+                Math.min(MAX_FALL_SPEED, body.velocity.y)
+            );
 
-            if (body.velocity.x > MAX_SIDE_SPEED) {
+            if (
+                vx !== body.velocity.x ||
+                vy !== body.velocity.y
+            ) {
                 Body.setVelocity(body, {
-                    x: MAX_SIDE_SPEED,
-                    y: body.velocity.y
-                });
-            }
-
-            if (body.velocity.x < -MAX_SIDE_SPEED) {
-                Body.setVelocity(body, {
-                    x: -MAX_SIDE_SPEED,
-                    y: body.velocity.y
+                    x: vx,
+                    y: vy
                 });
             }
         });
     }
 
     // =========================================
-    // CAMERA
+    // LEADER AND CAMERA
     // =========================================
 
-    function updateCamera() {
-        const activeBalls = balls.filter(
-            ball => !ball.eliminated && !ball.finished
-        );
+    function getLeader() {
+        let leader = null;
 
-        if (activeBalls.length === 0) return;
+        balls.forEach(ball => {
+            if (ball.eliminated || ball.finished) return;
 
-        // Leader = participant furthest down the track
-        let leader = activeBalls[0];
-
-        activeBalls.forEach(ball => {
-            if (ball.body.position.y > leader.body.position.y) {
+            if (
+                !leader ||
+                ball.body.position.y > leader.body.position.y
+            ) {
                 leader = ball;
             }
         });
+
+        return leader;
+    }
+
+    function updateCamera() {
+        const leader = getLeader();
+
+        if (!leader) return;
 
         cameraTargetY = Math.max(
             0,
             leader.body.position.y - height * 0.34
         );
 
-        // Smooth camera following
         cameraY += (cameraTargetY - cameraY) * 0.075;
     }
 
     // =========================================
-    // BALL STATUS AND ELIMINATION
+    // BALL STATUS
     // =========================================
 
     function checkBalls() {
-        const now = performance.now();
-
         balls.forEach(ball => {
             if (ball.finished || ball.eliminated) return;
 
-            const body = ball.body;
+            const x = ball.body.position.x;
+            const y = ball.body.position.y;
 
-            const x = body.position.x;
-            const y = body.position.y;
-
-            // Left or right out of track
+            // Only a genuine exit from the track eliminates a ball.
+            // Being above the camera never eliminates a participant.
             if (
-                x < -40 ||
-                x > width + 40 ||
-                y > TRACK_LENGTH + 100
+                x < -55 ||
+                x > width + 55
             ) {
-                eliminateBall(ball);
+                ball.eliminated = true;
+                updateRemaining();
                 return;
-            }
-
-            // Left far behind the leader
-            if (y < cameraY - height * 0.55) {
-                eliminateBall(ball);
-                return;
-            }
-
-            // Stuck detection
-            const speed = Math.hypot(
-                body.velocity.x,
-                body.velocity.y
-            );
-
-            if (speed < 0.13) {
-                if (!stuckTimers.has(ball)) {
-                    stuckTimers.set(ball, now);
-                }
-
-                if (now - stuckTimers.get(ball) > 10000) {
-                    eliminateBall(ball);
-                    return;
-                }
-            } else {
-                stuckTimers.delete(ball);
             }
 
             // Finish line
             if (y >= TRACK_LENGTH - 100) {
                 ball.finished = true;
-                ball.finishTime = now;
+                ball.finishTime = performance.now();
 
                 if (!winner) {
                     winner = ball;
@@ -651,18 +678,8 @@
         });
     }
 
-    function eliminateBall(ball) {
-        if (ball.eliminated || ball.finished) return;
-
-        ball.eliminated = true;
-
-        stuckTimers.delete(ball);
-
-        updateRemaining();
-    }
-
     // =========================================
-    // DRAW BACKGROUND
+    // BACKGROUND
     // =========================================
 
     function drawBackground() {
@@ -682,11 +699,7 @@
             ctx.stroke();
         }
 
-        for (
-            let y = -offset;
-            y < height;
-            y += gridSize
-        ) {
+        for (let y = -offset; y < height; y += gridSize) {
             ctx.beginPath();
             ctx.moveTo(0, y);
             ctx.lineTo(width, y);
@@ -695,16 +708,12 @@
     }
 
     // =========================================
-    // DRAW TRACK
+    // DRAW CURVED TRACK
     // =========================================
 
     function drawTrack() {
         drawBackground();
 
-        const screenLeft = TRACK_LEFT;
-        const screenRight = width - TRACK_RIGHT;
-
-        // Track rails
         const railGradient = ctx.createLinearGradient(
             0, 0, width, 0
         );
@@ -715,96 +724,101 @@
 
         ctx.fillStyle = railGradient;
 
-        ctx.fillRect(screenLeft, 0, 4, height);
-        ctx.fillRect(screenRight - 4, 0, 4, height);
+        ctx.fillRect(TRACK_LEFT, 0, 4, height);
+        ctx.fillRect(width - TRACK_RIGHT - 4, 0, 4, height);
 
-        // Platforms
         platforms.forEach(platform => {
-            const screenY = platform.y - cameraY;
+            const y = platform.y - cameraY;
 
-            if (
-                screenY < -30 ||
-                screenY > height + 30
-            ) return;
+            if (y < -100 || y > height + 100) return;
+
+            drawCurvedSide(platform, "left");
+            drawCurvedSide(platform, "right");
 
             const gapLeft = platform.gapX - GAP_WIDTH / 2;
             const gapRight = platform.gapX + GAP_WIDTH / 2;
 
-            drawPlatformSegment(
-                screenLeft,
-                screenY,
-                gapLeft - screenLeft
-            );
-
-            drawPlatformSegment(
-                gapRight,
-                screenY,
-                screenRight - gapRight
-            );
-
-            // Moving gap indicator
-            ctx.strokeStyle = "rgba(0,200,120,0.4)";
-            ctx.lineWidth = 1;
-
+            ctx.strokeStyle = "rgba(0,200,120,0.55)";
+            ctx.lineWidth = 1.5;
             ctx.setLineDash([4, 5]);
 
             ctx.beginPath();
-            ctx.moveTo(gapLeft, screenY - 17);
-            ctx.lineTo(gapLeft, screenY + 17);
+            ctx.moveTo(gapLeft, y - 10);
+            ctx.lineTo(gapLeft, y + CURVE_DEPTH + 10);
 
-            ctx.moveTo(gapRight, screenY - 17);
-            ctx.lineTo(gapRight, screenY + 17);
+            ctx.moveTo(gapRight, y - 10);
+            ctx.lineTo(gapRight, y + CURVE_DEPTH + 10);
 
             ctx.stroke();
-
             ctx.setLineDash([]);
         });
 
-        // Finish
-        const finishScreenY = TRACK_LENGTH - 100 - cameraY;
+        const finishY = TRACK_LENGTH - 100 - cameraY;
 
-        if (
-            finishScreenY > -30 &&
-            finishScreenY < height + 30
-        ) {
-            drawFinishLine(finishScreenY);
+        if (finishY > -30 && finishY < height + 30) {
+            drawFinishLine(finishY);
         }
     }
 
-    function drawPlatformSegment(x, y, segmentWidth) {
-        if (segmentWidth <= 0) return;
+    function drawCurvedSide(platform, side) {
+        const y = platform.y - cameraY;
+
+        const outerX = side === "left"
+            ? TRACK_LEFT
+            : width - TRACK_RIGHT;
+
+        const gapX = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : platform.gapX + GAP_WIDTH / 2;
+
+        const outerY = y;
+        const innerY = y + CURVE_DEPTH;
 
         const gradient = ctx.createLinearGradient(
-            x, y - 7,
-            x, y + 7
+            0,
+            outerY - 5,
+            0,
+            innerY + 10
         );
 
         gradient.addColorStop(0, "#D5E4DA");
-        gradient.addColorStop(0.35, "#748C7C");
+        gradient.addColorStop(0.4, "#748C7C");
         gradient.addColorStop(1, "#26392D");
 
-        ctx.fillStyle = gradient;
+        ctx.beginPath();
 
-        ctx.shadowColor = "rgba(0,200,120,0.25)";
-        ctx.shadowBlur = 9;
+        ctx.moveTo(outerX, outerY);
 
-        ctx.fillRect(
-            x,
-            y - PLATFORM_THICKNESS / 2,
-            segmentWidth,
-            PLATFORM_THICKNESS
+        const controlX = (outerX + gapX) / 2;
+        const controlY = y + CURVE_DEPTH * 1.5;
+
+        ctx.quadraticCurveTo(
+            controlX,
+            controlY,
+            gapX,
+            innerY
         );
 
+        ctx.lineTo(gapX, innerY + PLATFORM_THICKNESS);
+
+        ctx.quadraticCurveTo(
+            controlX,
+            controlY + PLATFORM_THICKNESS,
+            outerX,
+            outerY + PLATFORM_THICKNESS
+        );
+
+        ctx.closePath();
+
+        ctx.fillStyle = gradient;
+        ctx.shadowColor = "rgba(0,200,120,0.3)";
+        ctx.shadowBlur = 10;
+        ctx.fill();
         ctx.shadowBlur = 0;
 
-        ctx.fillStyle = "rgba(255,255,255,0.24)";
-
-        ctx.fillRect(
-            x,
-            y - PLATFORM_THICKNESS / 2,
-            segmentWidth,
-            2
-        );
+        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
     }
 
     function drawFinishLine(y) {
@@ -815,18 +829,11 @@
             x < width - TRACK_RIGHT;
             x += square
         ) {
-            for (
-                let row = 0;
-                row < 2;
-                row++
-            ) {
-                if (
+            for (let row = 0; row < 2; row++) {
+                ctx.fillStyle =
                     (Math.floor(x / square) + row) % 2 === 0
-                ) {
-                    ctx.fillStyle = "#E8F0EB";
-                } else {
-                    ctx.fillStyle = "#17221B";
-                }
+                        ? "#E8F0EB"
+                        : "#17221B";
 
                 ctx.fillRect(
                     x,
@@ -841,11 +848,7 @@
         ctx.font = "bold 12px Arial";
         ctx.textAlign = "center";
 
-        ctx.fillText(
-            "FINISH",
-            width / 2,
-            y - 19
-        );
+        ctx.fillText("FINISH", width / 2, y - 19);
     }
 
     // =========================================
@@ -853,28 +856,27 @@
     // =========================================
 
     function drawBalls() {
+        const leader = getLeader();
+
         balls.forEach(ball => {
             if (ball.eliminated) return;
 
             const x = ball.body.position.x;
             const y = ball.body.position.y - cameraY;
 
-            if (
-                y < -40 ||
-                y > height + 40
-            ) return;
+            // Off-screen participants remain in the physics simulation.
+            if (y < -BALL_RADIUS * 3 || y > height + BALL_RADIUS * 3) {
+                return;
+            }
 
             // Motion trail
             ball.trail.push({ x, y });
 
-            if (ball.trail.length > 7) {
+            if (ball.trail.length > 6) {
                 ball.trail.shift();
             }
 
             ball.trail.forEach((point, index) => {
-                const alpha =
-                    0.025 + index * 0.018;
-
                 ctx.beginPath();
 
                 ctx.arc(
@@ -886,7 +888,7 @@
                 );
 
                 ctx.fillStyle =
-                    `rgba(0,200,120,${alpha})`;
+                    `rgba(0,200,120,${0.025 + index * 0.018})`;
 
                 ctx.fill();
             });
@@ -904,11 +906,43 @@
                 Math.PI * 2
             );
 
-            ctx.fillStyle = "rgba(0,0,0,0.35)";
+            ctx.fillStyle = "rgba(0,0,0,0.4)";
             ctx.fill();
 
-            // Glass-like marble
-            const gradient = ctx.createRadialGradient(
+            // The flag covers the whole visible marble.
+            ctx.save();
+
+            ctx.beginPath();
+            ctx.arc(
+                x,
+                y,
+                BALL_RADIUS,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.clip();
+
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(
+                x - BALL_RADIUS,
+                y - BALL_RADIUS,
+                BALL_RADIUS * 2,
+                BALL_RADIUS * 2
+            );
+
+            ctx.font = `${BALL_RADIUS * 2.05}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            ctx.fillText(
+                ball.flag,
+                x,
+                y + 1
+            );
+
+            // Curved glass shading
+            const shade = ctx.createRadialGradient(
                 x - 5,
                 y - 6,
                 1,
@@ -917,11 +951,43 @@
                 BALL_RADIUS + 2
             );
 
-            gradient.addColorStop(0, "#FFFFFF");
-            gradient.addColorStop(0.25, "#D8E9DF");
-            gradient.addColorStop(0.65, "#829B8A");
-            gradient.addColorStop(1, "#24392C");
+            shade.addColorStop(0, "rgba(255,255,255,0.30)");
+            shade.addColorStop(0.48, "rgba(255,255,255,0.02)");
+            shade.addColorStop(0.78, "rgba(0,0,0,0.08)");
+            shade.addColorStop(1, "rgba(0,0,0,0.55)");
 
+            ctx.fillStyle = shade;
+
+            ctx.beginPath();
+            ctx.arc(
+                x,
+                y,
+                BALL_RADIUS,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fill();
+
+            // Small glass reflection
+            ctx.beginPath();
+
+            ctx.ellipse(
+                x - 4,
+                y - 6,
+                4,
+                2,
+                -0.5,
+                0,
+                Math.PI * 2
+            );
+
+            ctx.fillStyle = "rgba(255,255,255,0.75)";
+            ctx.fill();
+
+            ctx.restore();
+
+            // Glass outline
             ctx.beginPath();
 
             ctx.arc(
@@ -932,46 +998,12 @@
                 Math.PI * 2
             );
 
-            ctx.fillStyle = gradient;
-            ctx.fill();
-
-            ctx.strokeStyle = "rgba(255,255,255,0.7)";
+            ctx.strokeStyle = "rgba(255,255,255,0.75)";
             ctx.lineWidth = 1;
-
             ctx.stroke();
 
-            // Country flag
-            ctx.save();
-
-            ctx.beginPath();
-            ctx.arc(
-                x,
-                y,
-                BALL_RADIUS - 1,
-                0,
-                Math.PI * 2
-            );
-
-            ctx.clip();
-
-            ctx.font = "15px Arial";
-            ctx.textAlign = "center";
-            ctx.textBaseline = "middle";
-
-            ctx.fillText(
-                ball.flag,
-                x,
-                y + 0.5
-            );
-
-            ctx.restore();
-
-            // Leader indicator
-            if (
-                !ball.eliminated &&
-                !ball.finished &&
-                Math.abs(ball.body.position.y - getLeaderY()) < 2
-            ) {
+            // Leader label
+            if (leader === ball) {
                 ctx.fillStyle = "#00C878";
                 ctx.font = "bold 9px Arial";
                 ctx.textAlign = "center";
@@ -979,25 +1011,10 @@
                 ctx.fillText(
                     "LEADER",
                     x,
-                    y - 19
+                    y - 20
                 );
             }
         });
-    }
-
-    function getLeaderY() {
-        let leaderY = -Infinity;
-
-        balls.forEach(ball => {
-            if (ball.eliminated || ball.finished) return;
-
-            leaderY = Math.max(
-                leaderY,
-                ball.body.position.y
-            );
-        });
-
-        return leaderY;
     }
 
     // =========================================
@@ -1048,7 +1065,6 @@
 
             requestAnimationFrame(() => {
                 resizeCanvas();
-
                 createEngine();
 
                 raceRunning = true;
@@ -1107,7 +1123,7 @@
     }
 
     // =========================================
-    // RESTART
+    // RESTART AND EXIT
     // =========================================
 
     function restartRace() {
@@ -1120,10 +1136,6 @@
         showScreen(menuScreen);
     }
 
-    // =========================================
-    // EXIT
-    // =========================================
-
     function exitRace() {
         raceRunning = false;
 
@@ -1134,20 +1146,9 @@
         showScreen(menuScreen);
     }
 
-    $("startButton").addEventListener(
-        "click",
-        startRace
-    );
-
-    $("restartButton").addEventListener(
-        "click",
-        restartRace
-    );
-
-    $("exitRaceButton").addEventListener(
-        "click",
-        exitRace
-    );
+    $("startButton").addEventListener("click", startRace);
+    $("restartButton").addEventListener("click", restartRace);
+    $("exitRaceButton").addEventListener("click", exitRace);
 
     $("backButton").addEventListener("click", () => {
         if (!raceScreen.classList.contains("hidden")) {
@@ -1162,12 +1163,12 @@
     });
 
     // =========================================
-    // VIDEO ACTIONS — NEXT DEVELOPMENT STAGE
+    // VIDEO ACTIONS
     // =========================================
 
     $("downloadButton").addEventListener("click", () => {
         alert(
-            "Запись гонки добавим на следующем этапе разработки."
+            "Запись гонки добавим отдельным этапом разработки."
         );
     });
 
