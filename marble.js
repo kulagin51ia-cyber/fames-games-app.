@@ -6,7 +6,7 @@
 
     // =========================================
     // FAMES MARBLE RACE
-    // Curved platforms / Flag marbles / Scrolling camera
+    // Fixed tilted platforms / Bouncy flag marbles
     // =========================================
 
     const tg = window.Telegram?.WebApp;
@@ -79,14 +79,19 @@
     const BALL_RADIUS = 13;
 
     const PLATFORM_SPACING = 310;
-    const PLATFORM_THICKNESS = 13;
-    const GAP_WIDTH = 66;
-    const CURVE_DEPTH = 48;
-    const SEGMENTS_PER_SIDE = 8;
+    const PLATFORM_THICKNESS = 15;
+    const GAP_WIDTH = 70;
 
+    // Fixed platform inclination.
+    const PLATFORM_ANGLE = 20 * Math.PI / 180;
+
+    // Bouncy marble physics.
     const GRAVITY = 1.15;
-    const MAX_FALL_SPEED = 5.8;
-    const MAX_SIDE_SPEED = 4.0;
+    const MAX_FALL_SPEED = 8.5;
+    const MAX_SIDE_SPEED = 6.0;
+
+    const BALL_RESTITUTION = 0.91;
+    const BALL_AIR_FRICTION = 0.0018;
 
     // =========================================
     // LOAD MATTER.JS
@@ -175,172 +180,121 @@
     });
 
     // =========================================
-    // GAP MOVEMENT
+    // PLATFORM POSITIONS
     // =========================================
 
-    function gapPosition(platform, time) {
-        const minX = TRACK_LEFT + GAP_WIDTH / 2 + 8;
-        const maxX = width - TRACK_RIGHT - GAP_WIDTH / 2 - 8;
+    // Holes are fixed and alternate between different
+    // positions across the track.
 
-        const movement =
-            Math.sin(time * platform.speed + platform.phase) *
-            platform.amplitude;
+    function getGapPosition(index) {
+        const positions = [
+            0.50,
+            0.82,
+            0.19,
+            0.64,
+            0.36,
+            0.91,
+            0.27,
+            0.72,
+            0.45,
+            0.13,
+            0.56,
+            0.85,
+            0.32,
+            0.68,
+            0.23,
+            0.77
+        ];
 
-        const secondary =
-            Math.sin(
-                time * platform.speed * 0.43 +
-                platform.phase * 1.7
-            ) * platform.amplitude * 0.22;
+        const ratio = positions[index % positions.length];
 
-        return Math.max(
-            minX,
-            Math.min(maxX, platform.baseX + movement + secondary)
-        );
+        const minX = TRACK_LEFT + GAP_WIDTH / 2 + 5;
+        const maxX = width - TRACK_RIGHT - GAP_WIDTH / 2 - 5;
+
+        return minX + (maxX - minX) * ratio;
+    }
+
+    function getPlatformAngle(index) {
+        // Alternating direction creates a zigzag track.
+        return index % 2 === 0
+            ? PLATFORM_ANGLE
+            : -PLATFORM_ANGLE;
+    }
+
+    function platformYAt(platform, x) {
+        return platform.y +
+            Math.tan(platform.angle) * (x - width / 2);
     }
 
     // =========================================
-    // CURVED PLATFORM GEOMETRY
+    // CREATE FIXED PLATFORM
     // =========================================
-
-    function curveY(platform, x, side) {
-        const gapEdge = side === "left"
-            ? platform.gapX - GAP_WIDTH / 2
-            : platform.gapX + GAP_WIDTH / 2;
-
-        const outerEdge = side === "left"
-            ? TRACK_LEFT
-            : width - TRACK_RIGHT;
-
-        const sideWidth = Math.max(
-            1,
-            Math.abs(gapEdge - outerEdge)
-        );
-
-        const distance = Math.abs(gapEdge - x);
-        const ratio = Math.min(1, distance / sideWidth);
-
-        // Outer edge is higher; the surface slopes down to the gap.
-        return platform.y + CURVE_DEPTH * (1 - ratio * ratio);
-    }
-
-    function curveSlope(platform, x, side) {
-        const gapEdge = side === "left"
-            ? platform.gapX - GAP_WIDTH / 2
-            : platform.gapX + GAP_WIDTH / 2;
-
-        const outerEdge = side === "left"
-            ? TRACK_LEFT
-            : width - TRACK_RIGHT;
-
-        const sideWidth = Math.max(
-            1,
-            Math.abs(gapEdge - outerEdge)
-        );
-
-        if (side === "left") {
-            return (
-                2 * CURVE_DEPTH * (gapEdge - x) /
-                (sideWidth * sideWidth)
-            );
-        }
-
-        return (
-            -2 * CURVE_DEPTH * (x - gapEdge) /
-            (sideWidth * sideWidth)
-        );
-    }
 
     function createPlatformSide(platform, side) {
         const { Bodies } = Matter;
 
-        const outerEdge = side === "left"
-            ? TRACK_LEFT
-            : width - TRACK_RIGHT;
+        const leftEdge = TRACK_LEFT;
+        const rightEdge = width - TRACK_RIGHT;
 
-        const gapEdge = side === "left"
-            ? platform.gapX - GAP_WIDTH / 2
-            : platform.gapX + GAP_WIDTH / 2;
+        const gapLeft = platform.gapX - GAP_WIDTH / 2;
+        const gapRight = platform.gapX + GAP_WIDTH / 2;
+
+        const startX = side === "left"
+            ? leftEdge
+            : gapRight;
+
+        const endX = side === "left"
+            ? gapLeft
+            : rightEdge;
+
+        const horizontalWidth = endX - startX;
+
+        if (horizontalWidth < 10) return null;
+
+        // Rectangle length is adjusted for its 20-degree angle.
+        const actualLength =
+            horizontalWidth / Math.cos(platform.angle);
+
+        const centerX = (startX + endX) / 2;
+        const centerY = platformYAt(platform, centerX);
+
+        const body = Bodies.rectangle(
+            centerX,
+            centerY,
+            actualLength,
+            PLATFORM_THICKNESS,
+            {
+                isStatic: true,
+                label: "fixedPlatform",
+                restitution: 0.88,
+                friction: 0.018,
+                frictionStatic: 0.025
+            }
+        );
+
+        Matter.Body.setAngle(body, platform.angle);
+
+        return body;
+    }
+
+    function createPlatform(platform) {
+        platform.leftBody =
+            createPlatformSide(platform, "left");
+
+        platform.rightBody =
+            createPlatformSide(platform, "right");
 
         const bodies = [];
 
-        for (let i = 0; i < SEGMENTS_PER_SIDE; i++) {
-            const body = Bodies.rectangle(
-                outerEdge,
-                platform.y,
-                20,
-                PLATFORM_THICKNESS,
-                {
-                    isStatic: true,
-                    label: "curvedPlatform",
-                    restitution: 0.28,
-                    friction: 0.025,
-                    frictionStatic: 0.035
-                }
-            );
-
-            bodies.push({
-                body,
-                currentWidth: 20
-            });
+        if (platform.leftBody) {
+            bodies.push(platform.leftBody);
         }
 
-        return bodies;
-    }
+        if (platform.rightBody) {
+            bodies.push(platform.rightBody);
+        }
 
-    function updatePlatformSide(platform, side, segments) {
-        const { Body } = Matter;
-
-        const outerEdge = side === "left"
-            ? TRACK_LEFT
-            : width - TRACK_RIGHT;
-
-        const gapEdge = side === "left"
-            ? platform.gapX - GAP_WIDTH / 2
-            : platform.gapX + GAP_WIDTH / 2;
-
-        const totalWidth = Math.abs(gapEdge - outerEdge);
-        const segmentWidth = totalWidth / SEGMENTS_PER_SIDE;
-
-        segments.forEach((segment, index) => {
-            const start = side === "left"
-                ? outerEdge + index * segmentWidth
-                : outerEdge - (index + 1) * segmentWidth;
-
-            const centerX = start + segmentWidth / 2;
-
-            const centerY = curveY(
-                platform,
-                centerX,
-                side
-            );
-
-            const slope = curveSlope(
-                platform,
-                centerX,
-                side
-            );
-
-            const angle = Math.atan(slope);
-
-            const safeWidth = Math.max(2, segmentWidth + 2);
-
-            if (segment.currentWidth > 0) {
-                Body.scale(
-                    segment.body,
-                    safeWidth / segment.currentWidth,
-                    1
-                );
-            }
-
-            segment.currentWidth = safeWidth;
-
-            Body.setPosition(segment.body, {
-                x: centerX,
-                y: centerY
-            });
-
-            Body.setAngle(segment.body, angle);
-        });
+        Matter.Composite.add(engine.world, bodies);
     }
 
     // =========================================
@@ -360,8 +314,8 @@
         engine.gravity.y = GRAVITY;
         engine.gravity.scale = 0.001;
 
-        engine.positionIterations = 10;
-        engine.velocityIterations = 8;
+        engine.positionIterations = 12;
+        engine.velocityIterations = 10;
         engine.enableSleeping = false;
 
         balls = [];
@@ -372,7 +326,7 @@
 
         const centerX = width / 2;
 
-        // Side walls
+        // Side walls.
         const wallThickness = 18;
 
         const leftWall = Bodies.rectangle(
@@ -383,7 +337,7 @@
             {
                 isStatic: true,
                 label: "wall",
-                restitution: 0.32
+                restitution: 0.65
             }
         );
 
@@ -395,7 +349,7 @@
             {
                 isStatic: true,
                 label: "wall",
-                restitution: 0.32
+                restitution: 0.65
             }
         );
 
@@ -405,7 +359,7 @@
         ]);
 
         // =====================================
-        // CURVED PLATFORMS WITH MOVING GAPS
+        // FIXED TILTED PLATFORMS
         // =====================================
 
         const platformCount = Math.floor(
@@ -413,76 +367,16 @@
         );
 
         for (let i = 0; i < platformCount; i++) {
-            const y = 270 + i * PLATFORM_SPACING;
-
-            let baseX;
-
-            if (i === 0) {
-                baseX = centerX;
-            } else if (i === 1) {
-                baseX = width - 65;
-            } else if (i === 2) {
-                baseX = 65;
-            } else {
-                const positions = [
-                    0.30,
-                    0.72,
-                    0.48,
-                    0.82,
-                    0.22,
-                    0.58,
-                    0.38
-                ];
-
-                baseX =
-                    TRACK_LEFT +
-                    (width - TRACK_LEFT - TRACK_RIGHT) *
-                    positions[(i - 3) % positions.length];
-            }
-
             const platform = {
-                y,
-                baseX,
-                speed: 0.00042 + (i % 4) * 0.0001,
-                phase: i * 1.83,
-                amplitude: Math.min(
-                    75,
-                    Math.max(22, width * 0.17)
-                ),
-                gapX: baseX,
-                leftSegments: [],
-                rightSegments: []
+                y: 270 + i * PLATFORM_SPACING,
+                gapX: getGapPosition(i),
+                angle: getPlatformAngle(i),
+                leftBody: null,
+                rightBody: null
             };
 
-            platform.gapX = gapPosition(platform, 0);
-
-            platform.leftSegments =
-                createPlatformSide(platform, "left");
-
-            platform.rightSegments =
-                createPlatformSide(platform, "right");
-
-            updatePlatformSide(
-                platform,
-                "left",
-                platform.leftSegments
-            );
-
-            updatePlatformSide(
-                platform,
-                "right",
-                platform.rightSegments
-            );
-
+            createPlatform(platform);
             platforms.push(platform);
-
-            Composite.add(
-                engine.world,
-                [
-                    ...platform.leftSegments.map(s => s.body),
-                    ...platform.rightSegments.map(s => s.body)
-                ]
-            );
         }
 
         // =====================================
@@ -506,12 +400,16 @@
                 BALL_RADIUS,
                 {
                     label: "marble",
-                    restitution: 0.48,
-                    friction: 0.008,
-                    frictionStatic: 0.012,
-                    frictionAir: 0.0035,
-                    density: 0.0026,
-                    slop: 0.02
+
+                    // Strong bounce on platform contact.
+                    restitution: BALL_RESTITUTION,
+
+                    friction: 0.006,
+                    frictionStatic: 0.01,
+                    frictionAir: BALL_AIR_FRICTION,
+
+                    density: 0.0022,
+                    slop: 0.015
                 }
             );
 
@@ -519,10 +417,13 @@
                 body,
                 flag: country[0],
                 name: country[1],
+
                 finished: false,
                 eliminated: false,
                 finishTime: null,
+
                 trail: [],
+
                 drift: Math.random() * Math.PI * 2,
                 wobble: Math.random() * Math.PI * 2
             });
@@ -532,31 +433,7 @@
     }
 
     // =========================================
-    // UPDATE PLATFORMS
-    // =========================================
-
-    function updatePlatforms(timestamp) {
-        const time = timestamp - raceStartTime;
-
-        platforms.forEach(platform => {
-            platform.gapX = gapPosition(platform, time);
-
-            updatePlatformSide(
-                platform,
-                "left",
-                platform.leftSegments
-            );
-
-            updatePlatformSide(
-                platform,
-                "right",
-                platform.rightSegments
-            );
-        });
-    }
-
-    // =========================================
-    // AIR-LIKE BALL MOVEMENT
+    // BALL MOVEMENT
     // =========================================
 
     function updateBallMovement(timestamp) {
@@ -569,11 +446,12 @@
 
             const body = ball.body;
 
+            // Gentle air movement.
             const breeze =
-                Math.sin(time * 1.25 + ball.drift) * 0.000025;
+                Math.sin(time * 1.25 + ball.drift) * 0.000018;
 
             const wobble =
-                Math.sin(time * 2.0 + ball.wobble) * 0.000012;
+                Math.sin(time * 2.0 + ball.wobble) * 0.000009;
 
             Body.applyForce(
                 body,
@@ -584,7 +462,6 @@
                 }
             );
 
-            // Keep the movement smooth and controlled.
             const vx = Math.max(
                 -MAX_SIDE_SPEED,
                 Math.min(MAX_SIDE_SPEED, body.velocity.x)
@@ -652,8 +529,8 @@
             const x = ball.body.position.x;
             const y = ball.body.position.y;
 
-            // Only a genuine exit from the track eliminates a ball.
-            // Being above the camera never eliminates a participant.
+            // Only leaving the track sideways eliminates a marble.
+            // Being outside the camera view does not.
             if (
                 x < -55 ||
                 x > width + 55
@@ -663,7 +540,6 @@
                 return;
             }
 
-            // Finish line
             if (y >= TRACK_LENGTH - 100) {
                 ball.finished = true;
                 ball.finishTime = performance.now();
@@ -708,7 +584,7 @@
     }
 
     // =========================================
-    // DRAW CURVED TRACK
+    // DRAW TRACK
     // =========================================
 
     function drawTrack() {
@@ -725,29 +601,45 @@
         ctx.fillStyle = railGradient;
 
         ctx.fillRect(TRACK_LEFT, 0, 4, height);
-        ctx.fillRect(width - TRACK_RIGHT - 4, 0, 4, height);
+        ctx.fillRect(
+            width - TRACK_RIGHT - 4,
+            0,
+            4,
+            height
+        );
 
         platforms.forEach(platform => {
-            const y = platform.y - cameraY;
+            const centerY = platform.y - cameraY;
 
-            if (y < -100 || y > height + 100) return;
+            // Skip platforms far outside the visible screen.
+            if (
+                centerY < -height * 1.5 ||
+                centerY > height * 2
+            ) {
+                return;
+            }
 
-            drawCurvedSide(platform, "left");
-            drawCurvedSide(platform, "right");
+            drawPlatformSide(platform, "left");
+            drawPlatformSide(platform, "right");
 
+            // Mark the hole edges.
             const gapLeft = platform.gapX - GAP_WIDTH / 2;
             const gapRight = platform.gapX + GAP_WIDTH / 2;
 
-            ctx.strokeStyle = "rgba(0,200,120,0.55)";
+            const leftY = platformYAt(platform, gapLeft) - cameraY;
+            const rightY = platformYAt(platform, gapRight) - cameraY;
+
+            ctx.strokeStyle = "rgba(0,200,120,0.65)";
             ctx.lineWidth = 1.5;
             ctx.setLineDash([4, 5]);
 
             ctx.beginPath();
-            ctx.moveTo(gapLeft, y - 10);
-            ctx.lineTo(gapLeft, y + CURVE_DEPTH + 10);
 
-            ctx.moveTo(gapRight, y - 10);
-            ctx.lineTo(gapRight, y + CURVE_DEPTH + 10);
+            ctx.moveTo(gapLeft, leftY - 12);
+            ctx.lineTo(gapLeft, leftY + 18);
+
+            ctx.moveTo(gapRight, rightY - 12);
+            ctx.lineTo(gapRight, rightY + 18);
 
             ctx.stroke();
             ctx.setLineDash([]);
@@ -760,64 +652,68 @@
         }
     }
 
-    function drawCurvedSide(platform, side) {
-        const y = platform.y - cameraY;
-
-        const outerX = side === "left"
+    function drawPlatformSide(platform, side) {
+        const startX = side === "left"
             ? TRACK_LEFT
-            : width - TRACK_RIGHT;
-
-        const gapX = side === "left"
-            ? platform.gapX - GAP_WIDTH / 2
             : platform.gapX + GAP_WIDTH / 2;
 
-        const outerY = y;
-        const innerY = y + CURVE_DEPTH;
+        const endX = side === "left"
+            ? platform.gapX - GAP_WIDTH / 2
+            : width - TRACK_RIGHT;
+
+        if (endX <= startX) return;
+
+        const angle = platform.angle;
+
+        const startY =
+            platformYAt(platform, startX) - cameraY;
+
+        const endY =
+            platformYAt(platform, endX) - cameraY;
+
+        const thickness = PLATFORM_THICKNESS;
+
+        // Normal vector gives the platform its real thickness.
+        const nx = Math.sin(angle) * thickness;
+        const ny = Math.cos(angle) * thickness;
 
         const gradient = ctx.createLinearGradient(
             0,
-            outerY - 5,
+            Math.min(startY, endY) - 5,
             0,
-            innerY + 10
+            Math.max(startY, endY) + thickness + 8
         );
 
         gradient.addColorStop(0, "#D5E4DA");
-        gradient.addColorStop(0.4, "#748C7C");
+        gradient.addColorStop(0.35, "#819789");
         gradient.addColorStop(1, "#26392D");
 
         ctx.beginPath();
 
-        ctx.moveTo(outerX, outerY);
-
-        const controlX = (outerX + gapX) / 2;
-        const controlY = y + CURVE_DEPTH * 1.5;
-
-        ctx.quadraticCurveTo(
-            controlX,
-            controlY,
-            gapX,
-            innerY
-        );
-
-        ctx.lineTo(gapX, innerY + PLATFORM_THICKNESS);
-
-        ctx.quadraticCurveTo(
-            controlX,
-            controlY + PLATFORM_THICKNESS,
-            outerX,
-            outerY + PLATFORM_THICKNESS
-        );
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.lineTo(endX + nx, endY + ny);
+        ctx.lineTo(startX + nx, startY + ny);
 
         ctx.closePath();
 
         ctx.fillStyle = gradient;
-        ctx.shadowColor = "rgba(0,200,120,0.3)";
-        ctx.shadowBlur = 10;
+        ctx.shadowColor = "rgba(0,200,120,0.25)";
+        ctx.shadowBlur = 9;
         ctx.fill();
         ctx.shadowBlur = 0;
 
-        ctx.strokeStyle = "rgba(255,255,255,0.35)";
+        ctx.strokeStyle = "rgba(255,255,255,0.38)";
         ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Green edge highlight.
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+
+        ctx.strokeStyle = "rgba(0,200,120,0.8)";
+        ctx.lineWidth = 2;
         ctx.stroke();
     }
 
@@ -864,12 +760,14 @@
             const x = ball.body.position.x;
             const y = ball.body.position.y - cameraY;
 
-            // Off-screen participants remain in the physics simulation.
-            if (y < -BALL_RADIUS * 3 || y > height + BALL_RADIUS * 3) {
+            if (
+                y < -BALL_RADIUS * 3 ||
+                y > height + BALL_RADIUS * 3
+            ) {
                 return;
             }
 
-            // Motion trail
+            // Motion trail.
             ball.trail.push({ x, y });
 
             if (ball.trail.length > 6) {
@@ -893,7 +791,7 @@
                 ctx.fill();
             });
 
-            // Shadow
+            // Shadow.
             ctx.beginPath();
 
             ctx.ellipse(
@@ -909,7 +807,7 @@
             ctx.fillStyle = "rgba(0,0,0,0.4)";
             ctx.fill();
 
-            // The flag covers the whole visible marble.
+            // Flag marble.
             ctx.save();
 
             ctx.beginPath();
@@ -924,6 +822,7 @@
             ctx.clip();
 
             ctx.fillStyle = "#FFFFFF";
+
             ctx.fillRect(
                 x - BALL_RADIUS,
                 y - BALL_RADIUS,
@@ -931,17 +830,15 @@
                 BALL_RADIUS * 2
             );
 
-            ctx.font = `${BALL_RADIUS * 2.05}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+            ctx.font =
+                `${BALL_RADIUS * 2.05}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+
             ctx.textAlign = "center";
             ctx.textBaseline = "middle";
 
-            ctx.fillText(
-                ball.flag,
-                x,
-                y + 1
-            );
+            ctx.fillText(ball.flag, x, y + 1);
 
-            // Curved glass shading
+            // Glass shading.
             const shade = ctx.createRadialGradient(
                 x - 5,
                 y - 6,
@@ -951,10 +848,25 @@
                 BALL_RADIUS + 2
             );
 
-            shade.addColorStop(0, "rgba(255,255,255,0.30)");
-            shade.addColorStop(0.48, "rgba(255,255,255,0.02)");
-            shade.addColorStop(0.78, "rgba(0,0,0,0.08)");
-            shade.addColorStop(1, "rgba(0,0,0,0.55)");
+            shade.addColorStop(
+                0,
+                "rgba(255,255,255,0.30)"
+            );
+
+            shade.addColorStop(
+                0.48,
+                "rgba(255,255,255,0.02)"
+            );
+
+            shade.addColorStop(
+                0.78,
+                "rgba(0,0,0,0.08)"
+            );
+
+            shade.addColorStop(
+                1,
+                "rgba(0,0,0,0.55)"
+            );
 
             ctx.fillStyle = shade;
 
@@ -969,7 +881,7 @@
 
             ctx.fill();
 
-            // Small glass reflection
+            // Reflection.
             ctx.beginPath();
 
             ctx.ellipse(
@@ -987,7 +899,7 @@
 
             ctx.restore();
 
-            // Glass outline
+            // Marble outline.
             ctx.beginPath();
 
             ctx.arc(
@@ -1002,7 +914,7 @@
             ctx.lineWidth = 1;
             ctx.stroke();
 
-            // Leader label
+            // Leader label.
             if (leader === ball) {
                 ctx.fillStyle = "#00C878";
                 ctx.font = "bold 9px Arial";
@@ -1031,7 +943,7 @@
 
         lastFrame = timestamp;
 
-        updatePlatforms(timestamp);
+        // Platforms are static: no geometry updates.
         updateBallMovement(timestamp);
 
         Matter.Engine.update(
@@ -1215,3 +1127,4 @@
     }
 
 })();
+
